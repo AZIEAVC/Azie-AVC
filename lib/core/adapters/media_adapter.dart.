@@ -1,0 +1,74 @@
+import '../network/network_quality.dart';
+
+/// Supported media delivery modes adapted to current bandwidth conditions.
+enum MediaProfile {
+  hdAudioVideo,
+  audioOnlyFallback,
+  suspendedOffline,
+}
+
+/// Abstract adapter boundary for underlying audiovisual transport engines.
+abstract class MediaTransportAdapter {
+  MediaProfile get activeProfile;
+  bool get isMicMuted;
+  bool get isCameraEnabled;
+
+  Future<void> adaptToNetwork(ConnectionQuality quality);
+  Future<void> setMicMuted(bool muted);
+  Future<void> setCameraEnabled(bool enabled);
+  Future<void> disconnect();
+}
+
+/// Lightweight local adapter implementation for UI wiring, simulation, and offline resilience.
+class AdaptiveMediaAdapter implements MediaTransportAdapter {
+  MediaProfile _activeProfile = MediaProfile.audioOnlyFallback;
+  bool _isMicMuted = false;
+  bool _isCameraEnabled = false;
+
+  @override
+  MediaProfile get activeProfile => _activeProfile;
+
+  @override
+  bool get isMicMuted => _isMicMuted;
+
+  @override
+  bool get isCameraEnabled => _isCameraEnabled;
+
+  @override
+  Future<void> adaptToNetwork(ConnectionQuality quality) async {
+    switch (quality) {
+      case ConnectionQuality.optimal:
+        _activeProfile = MediaProfile.hdAudioVideo;
+        break;
+      case ConnectionQuality.constrained:
+        _activeProfile = MediaProfile.audioOnlyFallback;
+        _isCameraEnabled = false;
+        break;
+      case ConnectionQuality.offline:
+        _activeProfile = MediaProfile.suspendedOffline;
+        _isCameraEnabled = false;
+        break;
+    }
+  }
+
+  @override
+  Future<void> setMicMuted(bool muted) async {
+    _isMicMuted = muted;
+  }
+
+  @override
+  Future<void> setCameraEnabled(bool enabled) async {
+    if (_activeProfile != MediaProfile.hdAudioVideo) {
+      _isCameraEnabled = false;
+      return;
+    }
+    _isCameraEnabled = enabled;
+  }
+
+  @override
+  Future<void> disconnect() async {
+    _activeProfile = MediaProfile.suspendedOffline;
+    _isCameraEnabled = false;
+    _isMicMuted = true;
+  }
+}
