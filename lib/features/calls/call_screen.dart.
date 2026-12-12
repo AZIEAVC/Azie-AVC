@@ -1,0 +1,166 @@
+import 'package:flutter/material.dart';
+
+import '../../core/adapters/media_adapter.dart';
+import '../../core/network/network_quality.dart';
+import '../../core/security/session_guard.dart';
+import 'session_controller.dart';
+
+/// Active audiovisual session screen driven by [CallSessionController].
+class CallScreen extends StatefulWidget {
+  final CallSessionController controller;
+  final String sessionId;
+  final SessionToken token;
+
+  const CallScreen({
+    super.key,
+    required this.controller,
+    required this.sessionId,
+    required this.token,
+  });
+
+  @override
+  State<CallScreen> createState() => _CallScreenState();
+}
+
+class _CallScreenState extends State<CallScreen> {
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.startSession(
+      sessionId: widget.sessionId,
+      token: widget.token,
+    );
+  }
+
+  String _profileLabel(MediaProfile profile) {
+    switch (profile) {
+      case MediaProfile.hdAudioVideo:
+        return 'HD Audio & Video';
+      case MediaProfile.audioOnlyFallback:
+        return 'Audio-Only Fallback (Low Bandwidth)';
+      case MediaProfile.suspendedOffline:
+        return 'Media Suspended (Offline Queue Active)';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.controller,
+      builder: (context, _) {
+        final status = widget.controller.status;
+        final quality = widget.controller.quality;
+        final profile = widget.controller.mediaProfile;
+        final canToggleCamera = profile == MediaProfile.hdAudioVideo;
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(
+              'Session ${widget.controller.maskedSessionId ?? ''}',
+            ),
+            automaticallyImplyLeading: false,
+          ),
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Status: ${status.name.toUpperCase()}',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text('Network: ${quality.label}'),
+                          const SizedBox(height: 4),
+                          Text('Media Mode: ${_profileLabel(profile)}'),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  Center(
+                    child: CircleAvatar(
+                      radius: 48,
+                      child: Icon(
+                        widget.controller.isCameraEnabled
+                            ? Icons.videocam
+                            : Icons.headset_mic,
+                        size: 40,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Center(
+                    child: Text(
+                      widget.controller.isCameraEnabled
+                          ? 'Camera & Microphone Ready'
+                          : 'Audio-First Stream Active',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                  const Spacer(),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      IconButton.filledTonal(
+                        onPressed: widget.controller.toggleMic,
+                        iconSize: 28,
+                        icon: Icon(
+                          widget.controller.isMicMuted
+                              ? Icons.mic_off
+                              : Icons.mic,
+                        ),
+                        tooltip: widget.controller.isMicMuted
+                            ? 'Unmute Microphone'
+                            : 'Mute Microphone',
+                      ),
+                      IconButton.filledTonal(
+                        onPressed: canToggleCamera
+                            ? widget.controller.toggleCamera
+                            : null,
+                        iconSize: 28,
+                        icon: Icon(
+                          widget.controller.isCameraEnabled
+                              ? Icons.videocam
+                              : Icons.videocam_off,
+                        ),
+                        tooltip: canToggleCamera
+                            ? 'Toggle Camera'
+                            : 'Camera disabled in low-bandwidth mode',
+                      ),
+                      IconButton.filled(
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.redAccent,
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: () async {
+                          await widget.controller.endSession();
+                          if (context.mounted) {
+                            Navigator.of(context).pop();
+                          }
+                        },
+                        iconSize: 28,
+                        icon: const Icon(Icons.call_end),
+                        tooltip: 'End Session',
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
