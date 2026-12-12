@@ -1,0 +1,131 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../../core/adapters/media_adapter.dart';
+import '../../core/network/network_quality.dart';
+import '../../core/security/session_guard.dart';
+import '../../core/storage/offline_queue.dart';
+
+/// Lifecycle status of an audiovisual session.
+enum CallSessionStatus {
+  idle,
+  unauthorized,
+  connecting,
+  active,
+  reconnecting,
+  ended,
+}
+
+/// Coordinates network adaptation, media controls, session security, and offline deferral.
+class CallSessionController extends ChangeNotifier {
+  final NetworkQualityService _networkService;
+  final MediaTransportAdapter _mediaAdapter;
+  final SessionGuard _sessionGuard;
+  final OfflineQueueRepository _offlineQueue;
+
+  StreamSubscription<ConnectionQuality>? _qualitySubscription;
+  CallSessionStatus _status = CallSessionStatus.idle;
+  ConnectionQuality _quality = ConnectionQuality.constrained;
+  String? _activeSessionId;
+
+  CallSessionController({
+    required NetworkQualityService networkService,
+    required MediaTransportAdapter mediaAdapter,
+    required SessionGuard sessionGuard,
+    required OfflineQueueRepository offlineQueue,
+  })  : _networkService = networkService,
+        _mediaAdapter = mediaAdapter,
+        _sessionGuard = sessionGuard,
+        _offlineQueue = offlineQueue;
+
+  CallSessionStatus get status => _status;
+  ConnectionQuality get quality => _quality;
+  MediaProfile get mediaProfile => _mediaAdapter.activeProfile;
+  bool get isMicMuted => _mediaAdapter.isMicMuted;
+  bool get isCameraEnabled => _mediaAdapter.isCameraEnabled;
+  String? get maskedSessionId =>
+      _activeSessionId == null ? null : _sessionGuard.redactIdentifier(_activeSessionId!);
+
+  Future<bool> startSession({
+    required String sessionId,
+    required SessionToken? token,
+  }) async {
+    if (!_sessionGuard.canAccessFeature(token, 'calls:join')) {
+      _status = CallSessionStatus.unauthorized;
+      notifyListeners();
+      return false;
+    }
+
+    _activeSessionId = sessionId;
+    _status = CallSessionStatus.connecting;
+    notifyListeners();
+
+    _quality = await _networkService.checkQuality();
+    await _mediaAdapter.adaptToNetwork(_quality);
+
+    if (_quality == ConnectionQuality.offline) {
+      _status = CallSessionStatus.reconnecting;
+      await _recordDeferredEvent('session_join_deferred', sessionId);
+    } else {
+      _status = CallSessionStatus.active;
+    }
+
+    _qualitySubscription?.cancel();
+    _qualitySubscription = _networkService.onQualityChanged.listen(_handleNetworkShift);
+    notifyListeners();
+    return true;
+  }
+
+  Future<void> _handleNetworkShift(ConnectionQuality updated) async {
+    _quality = updated;
+    await _mediaAdapter.adaptToNetwork(updated);
+
+    if (_status == CallSessionStatus.active && updated == ConnectionQuality.offline) {
+      _status = CallSessionStatus.reconnecting;
+      if (_activeSessionId != null) {
+        await _recordDeferredEvent('session_drop_detected', _activeSessionId!);
+      }
+    } else if (_status == CallSessionStatus.reconnecting &&
+        updated != ConnectionQuality.offline) {
+      _status = CallSessionStatus.active;
+    }
+
+    notifyListeners();
+  }
+
+  Future<void> toggleMic() async {
+    await _mediaAdapter.setMicMuted(!_mediaAdapter.isMicMuted);
+    notifyListeners();
+  }
+
+  Future<void> toggleCamera() async {
+    await _mediaAdapter.setCameraEnabled(!_mediaAdapter.isCameraEnabled);
+    notifyListeners();
+  }
+
+  Future<void> endSession() async {
+    await _qualitySubscription?.cancel();
+    _qualitySubscription = null;
+    await _mediaAdapter.disconnect();
+    _status = CallSessionStatus.ended;
+    notifyListeners();
+  }
+
+  Future<void> _recordDeferredEvent(String type, String sessionId) async {
+    await _offlineQueue.enqueue(
+      QueuedAction(
+        id: '${DateTime.now().microsecondsSinceEpoch}',
+        type: type,
+        payload: {'sessionId': _sessionGuard.redactIdentifier(sessionId)},
+        createdAt: DateTime.now().toUtc(),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _qualitySubscription?.cancel();
+    super.dispose();
+  }
+}
