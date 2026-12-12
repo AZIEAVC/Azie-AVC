@@ -8,6 +8,7 @@ import 'core/security/session_guard.dart';
 import 'core/storage/offline_queue.dart';
 import 'features/calls/call_screen.dart';
 import 'features/calls/session_controller.dart';
+import 'features/collaboration/workspace_screen.dart';
 import 'features/collaboration/workspace_sync.dart';
 
 void main() {
@@ -111,119 +112,17 @@ class _LobbyScreenState extends State<LobbyScreen> {
     await _workspaceController.refreshQueueCount();
   }
 
-  Future<void> _openWorkspaceSheet() async {
-    final noteInput = TextEditingController();
-
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (sheetContext) {
-        return Padding(
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            top: 20,
-            bottom: MediaQuery.of(sheetContext).viewInsets.bottom + 20,
-          ),
-          child: ListenableBuilder(
-            listenable: _workspaceController,
-            builder: (context, _) {
-              final notes = _workspaceController.notes;
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Shared Workspace',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      Text('Queued: ${_workspaceController.pendingSyncCount}'),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: noteInput,
-                    decoration: const InputDecoration(
-                      labelText: 'Add session note or cue',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: FilledButton(
-                          onPressed: () async {
-                            final saved = await _workspaceController.addNote(
-                              body: noteInput.text,
-                              token: _localToken,
-                            );
-                            if (saved) {
-                              noteInput.clear();
-                            }
-                          },
-                          child: const Text('Save Note'),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      OutlinedButton(
-                        onPressed: _workspaceController.isSyncing
-                            ? null
-                            : () async {
-                                final synced =
-                                    await _workspaceController.flushPendingSync();
-                                if (!context.mounted) return;
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Synced $synced queued item(s).'),
-                                  ),
-                                );
-                              },
-                        child: const Text('Sync Queue'),
-                      ),
-                    ],
-                  ),
-                  if (_workspaceController.lastError != null) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      _workspaceController.lastError!,
-                      style: const TextStyle(color: Colors.redAccent),
-                    ),
-                  ],
-                  const SizedBox(height: 14),
-                  if (notes.isEmpty)
-                    const Text('No workspace notes yet.')
-                  else
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxHeight: 220),
-                      child: ListView.builder(
-                        shrinkWrap: true,
-                        itemCount: notes.length,
-                        itemBuilder: (context, index) {
-                          final note = notes[index];
-                          return ListTile(
-                            dense: true,
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(note.body),
-                            subtitle: Text(
-                              '${note.authorMaskedId} • ${note.isSynced ? 'Synced' : 'Queued'}',
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                ],
-              );
-            },
-          ),
-        );
-      },
+  Future<void> _openWorkspaceScreen() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => WorkspaceScreen(
+          controller: _workspaceController,
+          token: _localToken,
+        ),
+      ),
     );
-
-    noteInput.dispose();
+    if (!mounted) return;
+    await _workspaceController.refreshQueueCount();
   }
 
   @override
@@ -314,12 +213,17 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 label: const Text('Start Audiovisual Session'),
               ),
               const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: _openWorkspaceSheet,
-                icon: const Icon(Icons.workspaces_outline),
-                label: Text(
-                  'Open Shared Workspace (${_workspaceController.pendingSyncCount} queued)',
-                ),
+              ListenableBuilder(
+                listenable: _workspaceController,
+                builder: (context, _) {
+                  return OutlinedButton.icon(
+                    onPressed: _openWorkspaceScreen,
+                    icon: const Icon(Icons.workspaces_outline),
+                    label: Text(
+                      'Open Shared Workspace (${_workspaceController.pendingSyncCount} queued)',
+                    ),
+                  );
+                },
               ),
             ],
           ),
