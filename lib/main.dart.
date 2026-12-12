@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 
 import 'core/adapters/media_adapter.dart';
 import 'core/network/network_quality.dart';
 import 'core/security/session_guard.dart';
+import 'core/storage/file_offline_queue.dart';
 import 'core/storage/offline_queue.dart';
 import 'features/calls/call_screen.dart';
 import 'features/calls/session_controller.dart';
@@ -13,6 +15,18 @@ import 'features/collaboration/workspace_sync.dart';
 
 void main() {
   runApp(const AzieAvcApp());
+}
+
+/// Resolves the local JSON file used by [FileOfflineQueue].
+///
+/// Swap the directory lookup to `getApplicationDocumentsDirectory()` from
+/// `package:path_provider` once added to `pubspec.yaml` for durable app data.
+Future<File> _resolveOfflineQueueFile() async {
+  final baseDir = Directory('${Directory.systemTemp.path}/azie_avc');
+  if (!await baseDir.exists()) {
+    await baseDir.create(recursive: true);
+  }
+  return File('${baseDir.path}/offline_queue.json');
 }
 
 class AzieAvcApp extends StatelessWidget {
@@ -58,7 +72,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
   void initState() {
     super.initState();
     _networkService = NetworkQualityService();
-    _offlineQueue = InMemoryOfflineQueue();
+    _offlineQueue = FileOfflineQueue(fileProvider: _resolveOfflineQueueFile);
     _sessionGuard = const LocalSessionGuard();
     _mediaAdapter = AdaptiveMediaAdapter();
 
