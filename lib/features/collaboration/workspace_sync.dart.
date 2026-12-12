@@ -1,0 +1,159 @@
+import 'package:flutter/foundation.dart';
+
+import '../../core/network/network_quality.dart';
+import '../../core/security/session_guard.dart';
+import '../../core/storage/offline_queue.dart';
+
+/// Represents a single shared workspace note or session marker.
+class WorkspaceNote {
+  final String id;
+  final String authorMaskedId;
+  final String body;
+  final DateTime updatedAt;
+  final bool isSynced;
+
+  const WorkspaceNote({
+    required this.id,
+    required this.authorMaskedId,
+    required this.body,
+    required this.updatedAt,
+    this.isSynced = false,
+  });
+
+  WorkspaceNote copyWith({
+    String? body,
+    DateTime? updatedAt,
+    bool? isSynced,
+  }) {
+    return WorkspaceNote(
+      id: id,
+      authorMaskedId: authorMaskedId,
+      body: body ?? this.body,
+      updatedAt: updatedAt ?? this.updatedAt,
+      isSynced: isSynced ?? this.isSynced,
+    );
+  }
+}
+
+/// Manages local workspace notes and queues remote sync when offline or constrained.
+class WorkspaceSyncController extends ChangeNotifier {
+  final NetworkQualityService _networkService;
+  final SessionGuard _sessionGuard;
+  final OfflineQueueRepository _offlineQueue;
+
+  final List<WorkspaceNote> _notes = [];
+  ConnectionQuality _quality = ConnectionQuality.constrained;
+  int _pendingSyncCount = 0;
+  bool _isSyncing = false;
+  String? _lastError;
+
+  WorkspaceSyncController({
+    required NetworkQualityService networkService,
+    required SessionGuard sessionGuard,
+    required OfflineQueueRepository offlineQueue,
+  })  : _networkService = networkService,
+        _sessionGuard = sessionGuard,
+        _offlineQueue = offlineQueue;
+
+  List<WorkspaceNote> get notes => List.unmodifiable(_notes);
+  ConnectionQuality get quality => _quality;
+  int get pendingSyncCount => _pendingSyncCount;
+  bool get isSyncing => _isSyncing;
+  String? get lastError => _lastError;
+
+  Future<void> refreshQueueCount() async {
+    _pendingSyncCount = await _offlineQueue.pendingCount;
+    notifyListeners();
+  }
+
+  Future<bool> addNote({
+    required String body,
+    required SessionToken? token,
+  }) async {
+    final trimmed = body.trim();
+    if (trimmed.isEmpty) {
+      _lastError = 'Note cannot be empty.';
+      notifyListeners();
+      return false;
+    }
+
+    if (!_sessionGuard.canAccessFeature(token, 'workspace:edit')) {
+      _lastError = 'Missing workspace:edit permission or valid session.';
+      notifyListeners();
+      return false;
+    }
+
+    _lastError = null;
+    _quality = await _networkService.checkQuality();
+    final now = DateTime.now().toUtc();
+    final noteId = 'note_${now.microsecondsSinceEpoch}';
+    final maskedAuthor = _sessionGuard.redactIdentifier(token!.subjectId);
+
+    final shouldSyncImmediately = _quality == ConnectionQuality.optimal;
+    final note = WorkspaceNote(
+      id: noteId,
+      authorMaskedId: maskedAuthor,
+      body: trimmed,
+      updatedAt: now,
+      isSynced: shouldSyncImmediately,
+    );
+
+    _notes.insert(0, note);
+
+    if (!shouldSyncImmediately) {
+      await _offlineQueue.enqueue(
+        QueuedAction(
+          id: noteId,
+          type: 'workspace_note_upsert',
+          payload: {
+            'noteId': noteId,
+            'author': maskedAuthor,
+            'body': trimmed,
+            'mode': _quality.name,
+          },
+          createdAt: now,
+        ),
+      );
+    }
+
+    await refreshQueueCount();
+    return true;
+  }
+
+  Future<int> flushPendingSync() async {
+    if (_isSyncing) return 0;
+
+    _quality = await _networkService.checkQuality();
+    if (_quality == ConnectionQuality.offline) {
+      _lastError = 'Cannot sync while offline. Changes remain queued.';
+      notifyListeners();
+      return 0;
+    }
+
+    _isSyncing = true;
+    _lastError = null;
+    notifyListeners();
+
+    var syncedItems = 0;
+    final pending = await _offlineQueue.pendingActions();
+
+    for (final action in pending) {
+      if (action.type == 'workspace_note_upsert') {
+        final noteId = action.payload['noteId'] as String?;
+        await _offlineQueue.markCompleted(action.id);
+        syncedItems += 1;
+
+        if (noteId != null) {
+          final index = _notes.indexWhere((n) => n.id == noteId);
+          if (index != -1) {
+            _notes[index] = _notes[index].copyWith(isSynced: true);
+          }
+        }
+      }
+    }
+
+    _isSyncing = false;
+    await refreshQueueCount();
+    return syncedItems;
+  }
+}
