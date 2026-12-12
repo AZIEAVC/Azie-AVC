@@ -1,0 +1,170 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'core/network/network_quality.dart';
+
+void main() {
+  runApp(const AzieAvcApp());
+}
+
+class AzieAvcApp extends StatelessWidget {
+  const AzieAvcApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Azie-AVC',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF0F766E),
+          brightness: Brightness.dark,
+        ),
+        useMaterial3: true,
+      ),
+      home: const LobbyScreen(),
+    );
+  }
+}
+
+class LobbyScreen extends StatefulWidget {
+  const LobbyScreen({super.key});
+
+  @override
+  State<LobbyScreen> createState() => _LobbyScreenState();
+}
+
+class _LobbyScreenState extends State<LobbyScreen> {
+  final NetworkQualityService _networkService = NetworkQualityService();
+  StreamSubscription<ConnectionQuality>? _qualitySubscription;
+  ConnectionQuality _quality = ConnectionQuality.constrained;
+
+  @override
+  void initState() {
+    super.initState();
+    _initNetworkMonitoring();
+  }
+
+  Future<void> _initNetworkMonitoring() async {
+    final initialQuality = await _networkService.checkQuality();
+    if (!mounted) return;
+    setState(() => _quality = initialQuality);
+
+    _qualitySubscription = _networkService.onQualityChanged.listen((updated) {
+      if (!mounted) return;
+      setState(() => _quality = updated);
+    });
+  }
+
+  @override
+  void dispose() {
+    _qualitySubscription?.cancel();
+    super.dispose();
+  }
+
+  IconData _statusIcon(ConnectionQuality quality) {
+    switch (quality) {
+      case ConnectionQuality.optimal:
+        return Icons.wifi;
+      case ConnectionQuality.constrained:
+        return Icons.network_check;
+      case ConnectionQuality.offline:
+        return Icons.cloud_off;
+    }
+  }
+
+  Color _statusColor(ConnectionQuality quality) {
+    switch (quality) {
+      case ConnectionQuality.optimal:
+        return Colors.tealAccent;
+      case ConnectionQuality.constrained:
+        return Colors.amberAccent;
+      case ConnectionQuality.offline:
+        return Colors.redAccent;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = _statusColor(_quality);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Azie-AVC'),
+        centerTitle: false,
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      Icon(_statusIcon(_quality), color: color, size: 28),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Adaptive Network Mode',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              _quality.label,
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                color: color,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              FilledButton.icon(
+                onPressed: _quality == ConnectionQuality.offline
+                    ? null
+                    : () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'Ready to start session in ${_quality.name} mode.',
+                            ),
+                          ),
+                        );
+                      },
+                icon: const Icon(Icons.video_call),
+                label: const Text('Start Audiovisual Session'),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Offline workspace queue ready.'),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.workspaces_outline),
+                label: const Text('Open Shared Workspace'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
