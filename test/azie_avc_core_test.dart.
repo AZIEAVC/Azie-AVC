@@ -1,0 +1,119 @@
+import 'package:azie_avc/core/network/network_quality.dart';
+import 'package:azie_avc/core/security/session_guard.dart';
+import 'package:azie_avc/core/storage/offline_queue.dart';
+import 'package:azie_avc/features/collaboration/workspace_sync.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Test double that avoids platform connectivity channels during pure unit tests.
+class _FakeNetworkQualityService extends NetworkQualityService {
+  ConnectionQuality currentQuality;
+
+  _FakeNetworkQualityService(this.currentQuality);
+
+  @override
+  Future<ConnectionQuality> checkQuality() async => currentQuality;
+}
+
+void main() {
+  group('LocalSessionGuard', () {
+    const guard = LocalSessionGuard();
+    final referenceTime = DateTime.utc(2026, 12, 13, 0, 0, 0);
+
+    test('evaluates valid, expired, and missing tokens accurately', () {
+      final validToken = SessionToken(
+        tokenId: 'tok_01',
+        subjectId: 'usr_orvapps_01',
+        expiresAt: referenceTime.add(const Duration(hours: 1)),
+        scopes: const {'calls:join', 'workspace:edit'},
+      );
+      final expiredToken = SessionToken(
+        tokenId: 'tok_02',
+        subjectId: 'usr_orvapps_01',
+        expiresAt: referenceTime.subtract(const Duration(minutes: 5)),
+        scopes: const {'workspace:edit'},
+      );
+
+      expect(guard.evaluate(null, now: referenceTime), SessionAuthState.unauthenticated);
+      expect(guard.evaluate(expiredToken, now: referenceTime), SessionAuthState.expired);
+      expect(guard.evaluate(validToken, now: referenceTime), SessionAuthState.authenticated);
+      expect(
+        guard.canAccessFeature(validToken, 'workspace:edit', now: referenceTime),
+        isTrue,
+      );
+      expect(
+        guard.canAccessFeature(expiredToken, 'workspace:edit', now: referenceTime),
+        isFalse,
+      );
+    });
+
+    test('redacts sensitive identifiers cleanly', () {
+      expect(guard.redactIdentifier('usr_orvapps_lead'), 'us****ad');
+      expect(guard.redactIdentifier('abc'), '****');
+    });
+  });
+
+  group('InMemoryOfflineQueue', () {
+    test('enqueues, updates retry count, and marks items completed', () async {
+      final queue = InMemoryOfflineQueue();
+      final action = QueuedAction(
+        id: 'act_1',
+        type: 'workspace_note_upsert',
+        payload: const {'noteId': 'note_1'},
+        createdAt: DateTime.utc(2026, 12, 13, 0, 0, 0),
+      );
+
+      await queue.enqueue(action);
+      expect(await queue.pendingCount, 1);
+
+      await queue.updateAction(action.incrementRetry());
+      final pending = await queue.pendingActions();
+      expect(pending.first.retryCount, 1);
+
+      await queue.markCompleted('act_1');
+      expect(await queue.pendingCount, 0);
+    });
+  });
+
+  group('WorkspaceSyncController', () {
+    test('queues note when offline and flushes when connectivity recovers', () async {
+      final fakeNetwork = _FakeNetworkQualityService(ConnectionQuality.offline);
+      final queue = InMemoryOfflineQueue();
+      const guard = LocalSessionGuard();
+      final controller = WorkspaceSyncController(
+        networkService: fakeNetwork,
+        sessionGuard: guard,
+        offlineQueue: queue,
+      );
+
+      final token = SessionToken(
+        tokenId: 'tok_sync_01',
+        subjectId: 'usr_orvapps_editor',
+        expiresAt: DateTime.now().toUtc().add(const Duration(hours: 2)),
+        scopes: const {'workspace:edit'},
+      );
+
+      final saved = await controller.addNote(
+        body: 'Capture audio cue at 01:15',
+        token: token,
+      );
+      expect(saved, isTrue);
+      expect(controller.notes.length, 1);
+      expect(controller.notes.first.isSynced, isFalse);
+      expect(controller.pendingSyncCount, 1);
+
+      // Still offline: flush should defer and keep item queued.
+      final offlineFlushCount = await controller.flushPendingSync();
+      expect(offlineFlushCount, 0);
+      expect(controller.pendingSyncCount, 1);
+
+      // Restore connection and flush pending queue.
+      fakeNetwork.currentQuality = ConnectionQuality.optimal;
+      final onlineFlushCount = await controller.flushPendingSync();
+      expect(onlineFlushCount, 1);
+      expect(controller.pendingSyncCount, 0);
+      expect(controller.notes.first.isSynced, isTrue);
+
+      controller.dispose();
+    });
+  });
+}
