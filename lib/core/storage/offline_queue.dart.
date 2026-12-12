@@ -1,0 +1,66 @@
+/// Represents a single deferred action recorded while offline or on low bandwidth.
+class QueuedAction {
+  final String id;
+  final String type;
+  final Map<String, dynamic> payload;
+  final DateTime createdAt;
+  final int retryCount;
+
+  const QueuedAction({
+    required this.id,
+    required this.type,
+    required this.payload,
+    required this.createdAt,
+    this.retryCount = 0,
+  });
+
+  QueuedAction incrementRetry() {
+    return QueuedAction(
+      id: id,
+      type: type,
+      payload: payload,
+      createdAt: createdAt,
+      retryCount: retryCount + 1,
+    );
+  }
+}
+
+/// Abstract contract for local persistence so storage backends can be swapped cleanly.
+abstract class OfflineQueueRepository {
+  Future<void> enqueue(QueuedAction action);
+  Future<List<QueuedAction>> pendingActions();
+  Future<void> markCompleted(String actionId);
+  Future<void> updateAction(QueuedAction action);
+  Future<int> get pendingCount;
+}
+
+/// In-memory implementation ready for immediate use and unit testing before disk adapters attach.
+class InMemoryOfflineQueue implements OfflineQueueRepository {
+  final List<QueuedAction> _queue = [];
+
+  @override
+  Future<void> enqueue(QueuedAction action) async {
+    _queue.add(action);
+  }
+
+  @override
+  Future<List<QueuedAction>> pendingActions() async {
+    return List.unmodifiable(_queue);
+  }
+
+  @override
+  Future<void> markCompleted(String actionId) async {
+    _queue.removeWhere((item) => item.id == actionId);
+  }
+
+  @override
+  Future<void> updateAction(QueuedAction action) async {
+    final index = _queue.indexWhere((item) => item.id == action.id);
+    if (index != -1) {
+      _queue[index] = action;
+    }
+  }
+
+  @override
+  Future<int> get pendingCount async => _queue.length;
+}
