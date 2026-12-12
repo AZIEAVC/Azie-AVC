@@ -1,0 +1,186 @@
+import 'package:flutter/material.dart';
+
+import '../../core/network/network_quality.dart';
+import '../../core/security/session_guard.dart';
+import 'workspace_sync.dart';
+
+/// Full screen for creating, inspecting, and syncing shared workspace notes.
+class WorkspaceScreen extends StatefulWidget {
+  final WorkspaceSyncController controller;
+  final SessionToken token;
+
+  const WorkspaceScreen({
+    super.key,
+    required this.controller,
+    required this.token,
+  });
+
+  @override
+  State<WorkspaceScreen> createState() => _WorkspaceScreenState();
+}
+
+class _WorkspaceScreenState extends State<WorkspaceScreen> {
+  final TextEditingController _noteController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.refreshQueueCount();
+  }
+
+  Future<void> _submitNote() async {
+    final saved = await widget.controller.addNote(
+      body: _noteController.text,
+      token: widget.token,
+    );
+    if (saved) {
+      _noteController.clear();
+    }
+  }
+
+  Future<void> _syncQueue() async {
+    final syncedCount = await widget.controller.flushPendingSync();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          syncedCount == 0
+              ? 'No items synced.'
+              : 'Synced $syncedCount queued note(s).',
+        ),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _noteController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.controller,
+      builder: (context, _) {
+        final notes = widget.controller.notes;
+        final quality = widget.controller.quality;
+        final queuedCount = widget.controller.pendingSyncCount;
+
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Shared Workspace'),
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: Center(
+                  child: Chip(
+                    label: Text('Queued: $queuedCount'),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.sync),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              'Sync mode: ${quality.label}',
+                              style: const TextStyle(fontSize: 14),
+                            ),
+                          ),
+                          TextButton.icon(
+                            onPressed: widget.controller.isSyncing
+                                ? null
+                                : _syncQueue,
+                            icon: const Icon(Icons.cloud_upload_outlined, size: 18),
+                            label: Text(
+                              widget.controller.isSyncing ? 'Syncing...' : 'Sync',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _noteController,
+                    maxLines: 2,
+                    decoration: const InputDecoration(
+                      labelText: 'Write workspace cue or note',
+                      hintText: 'Saved locally first if offline or constrained',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: _submitNote,
+                    icon: const Icon(Icons.add_comment_outlined),
+                    label: const Text('Save Workspace Note'),
+                  ),
+                  if (widget.controller.lastError != null) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      widget.controller.lastError!,
+                      style: const TextStyle(color: Colors.redAccent),
+                    ),
+                  ],
+                  const SizedBox(height: 20),
+                  Text(
+                    'Session Notes (${notes.length})',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: notes.isEmpty
+                        ? const Center(
+                            child: Text(
+                              'No notes yet. Add a note to test local save and offline queueing.',
+                              textAlign: TextAlign.center,
+                            ),
+                          )
+                        : ListView.separated(
+                            itemCount: notes.length,
+                            separatorBuilder: (_, __) => const Divider(height: 1),
+                            itemBuilder: (context, index) {
+                              final note = notes[index];
+                              return ListTile(
+                                contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 6,
+                                ),
+                                leading: Icon(
+                                  note.isSynced
+                                      ? Icons.cloud_done
+                                      : Icons.schedule,
+                                  color: note.isSynced
+                                      ? Colors.tealAccent
+                                      : Colors.amberAccent,
+                                ),
+                                title: Text(note.body),
+                                subtitle: Text(
+                                  'Author: ${note.authorMaskedId} • ${note.isSynced ? 'Synced' : 'Pending Sync'}',
+                                ),
+                              );
+                            },
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
