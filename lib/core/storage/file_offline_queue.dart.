@@ -1,0 +1,139 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'offline_queue.dart';
+
+/// JSON helpers for persisting [QueuedAction] items across app restarts.
+extension QueuedActionJson on QueuedAction {
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'type': type,
+      'payload': payload,
+      'createdAt': createdAt.toUtc().toIso8601String(),
+      'retryCount': retryCount,
+    };
+  }
+
+  static QueuedAction fromJson(Map<String, dynamic> json) {
+    final rawPayload = json['payload'];
+    final Map<String, dynamic> parsedPayload = rawPayload is Map
+        ? rawPayload.map((key, value) => MapEntry(key.toString(), value))
+        : <String, dynamic>{};
+
+    final rawCreatedAt = json['createdAt'] as String?;
+    final parsedDate =
+        rawCreatedAt != null ? DateTime.tryParse(rawCreatedAt) : null;
+
+    return QueuedAction(
+      id: json['id']?.toString() ?? '',
+      type: json['type']?.toString() ?? 'unknown',
+      payload: parsedPayload,
+      createdAt: (parsedDate ?? DateTime.now().toUtc()).toUtc(),
+      retryCount: (json['retryCount'] as num?)?.toInt() ?? 0,
+    );
+  }
+}
+
+/// File-backed [OfflineQueueRepository] storing queued actions as a JSON array.
+class FileOfflineQueue implements OfflineQueueRepository {
+  final Future<File> Function() _fileProvider;
+  List<QueuedAction>? _cache;
+  Future<void> _writeLock = Future.value();
+
+  FileOfflineQueue({
+    required Future<File> Function() fileProvider,
+  }) : _fileProvider = fileProvider;
+
+  /// Convenience constructor for tests or when a [File] instance is already resolved.
+  factory FileOfflineQueue.fromFile(File file) {
+    return FileOfflineQueue(fileProvider: () async => file);
+  }
+
+  Future<List<QueuedAction>> _loadItems() async {
+    if (_cache != null) {
+      return _cache!;
+    }
+
+    final file = await _fileProvider();
+    if (!await file.exists()) {
+      _cache = [];
+      return _cache!;
+    }
+
+    try {
+      final content = await file.readAsString();
+      if (content.trim().isEmpty) {
+        _cache = [];
+        return _cache!;
+      }
+
+      final decoded = jsonDecode(content);
+      if (decoded is! List) {
+        _cache = [];
+        return _cache!;
+      }
+
+      _cache = decoded
+          .whereType()
+          .map(
+            (entry) => QueuedActionJson.fromJson(
+              entry.map((key, value) => MapEntry(key.toString(), value)),
+            ),
+          )
+          .where((item) => item.id.isNotEmpty)
+          .toList();
+    } catch (_) {
+      // Recover safely if a partial write or malformed JSON ever occurs.
+      _cache = [];
+    }
+
+    return _cache!;
+  }
+
+  Future<void> _persistItems(List<QueuedAction> items) async {
+    _writeLock = _writeLock.then((_) async {
+      final file = await _fileProvider();
+      await file.parent.create(recursive: true);
+      final encoded = jsonEncode(items.map((item) => item.toJson()).toList());
+      await file.writeAsString(encoded, flush: true);
+    });
+    await _writeLock;
+  }
+
+  @override
+  Future<void> enqueue(QueuedAction action) async {
+    final items = await _loadItems();
+    items.add(action);
+    await _persistItems(items);
+  }
+
+  @override
+  Future<List<QueuedAction>> pendingActions() async {
+    final items = await _loadItems();
+    return List.unmodifiable(items);
+  }
+
+  @override
+  Future<void> markCompleted(String actionId) async {
+    final items = await _loadItems();
+    items.removeWhere((item) => item.id == actionId);
+    await _persistItems(items);
+  }
+
+  @override
+  Future<void> updateAction(QueuedAction action) async {
+    final items = await _loadItems();
+    final index = items.indexWhere((item) => item.id == action.id);
+    if (index != -1) {
+      items[index] = action;
+      await _persistItems(items);
+    }
+  }
+
+  @override
+  Future<int> get pendingCount async {
+    final items = await _loadItems();
+    return items.length;
+  }
+}
