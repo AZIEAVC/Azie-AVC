@@ -1,0 +1,110 @@
+import 'dart:io';
+
+import 'package:azie_avc/core/storage/file_offline_queue.dart';
+import 'package:azie_avc/core/storage/offline_queue.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('FileOfflineQueue persistence', () {
+    late Directory tempDir;
+    late File queueFile;
+
+    setUp(() async {
+      tempDir = await Directory.systemTemp.createTemp('azie_avc_queue_test_');
+      queueFile = File('${tempDir.path}/offline_queue.json');
+    });
+
+    tearDown(() async {
+      if (await tempDir.exists()) {
+        await tempDir.delete(recursive: true);
+      }
+    });
+
+    test('persists queued actions across separate instances on disk', () async {
+      final firstInstance = FileOfflineQueue.fromFile(queueFile);
+      final actionA = QueuedAction(
+        id: 'act_101',
+        type: 'workspace_note_upsert',
+        payload: const {
+          'noteId': 'note_101',
+          'body': 'Check low-latency audio routing',
+        },
+        createdAt: DateTime.utc(2026, 12, 13, 0, 10, 0),
+        retryCount: 0,
+      );
+      final actionB = QueuedAction(
+        id: 'act_102',
+        type: 'session_drop_detected',
+        payload: const {'sessionId': 'ro****01'},
+        createdAt: DateTime.utc(2026, 12, 13, 0, 12, 0),
+        retryCount: 1,
+      );
+
+      await firstInstance.enqueue(actionA);
+      await firstInstance.enqueue(actionB);
+
+      expect(await queueFile.exists(), isTrue);
+      expect(await firstInstance.pendingCount, 2);
+
+      // Simulate a fresh process/instance reading from the same file on disk.
+      final secondInstance = FileOfflineQueue.fromFile(queueFile);
+      final restored = await secondInstance.pendingActions();
+
+      expect(restored.length, 2);
+      expect(restored[0].id, 'act_101');
+      expect(restored[0].type, 'workspace_note_upsert');
+      expect(restored[0].payload['noteId'], 'note_101');
+      expect(restored[0].createdAt, DateTime.utc(2026, 12, 13, 0, 10, 0));
+      expect(restored[0].retryCount, 0);
+
+      expect(restored[1].id, 'act_102');
+      expect(restored[1].retryCount, 1);
+    });
+
+    test('persists retry updates and completed removals across instances', () async {
+      final writer = FileOfflineQueue.fromFile(queueFile);
+      final original = QueuedAction(
+        id: 'act_201',
+        type: 'workspace_note_upsert',
+        payload: const {'noteId': 'note_201'},
+        createdAt: DateTime.utc(2026, 12, 13, 0, 15, 0),
+      );
+
+      await writer.enqueue(original);
+      await writer.updateAction(original.incrementRetry());
+
+      final readerAfterRetry = FileOfflineQueue.fromFile(queueFile);
+      final updatedItems = await readerAfterRetry.pendingActions();
+      expect(updatedItems.single.retryCount, 1);
+
+      await readerAfterRetry.markCompleted('act_201');
+
+      final readerAfterCompletion = FileOfflineQueue.fromFile(queueFile);
+      expect(await readerAfterCompletion.pendingCount, 0);
+      expect(await readerAfterCompletion.pendingActions(), isEmpty);
+    });
+
+    test('recovers safely when queue file contains malformed JSON', () async {
+      await queueFile.parent.create(recursive: true);
+      await queueFile.writeAsString('{corrupt-json-payload');
+
+      final queue = FileOfflineQueue.fromFile(queueFile);
+      expect(await queue.pendingCount, 0);
+      expect(await queue.pendingActions(), isEmpty);
+
+      // Should still allow writing valid items afterward.
+      await queue.enqueue(
+        QueuedAction(
+          id: 'act_301',
+          type: 'workspace_note_upsert',
+          payload: const {'noteId': 'note_301'},
+          createdAt: DateTime.utc(2026, 12, 13, 0, 20, 0),
+        ),
+      );
+
+      final reloaded = FileOfflineQueue.fromFile(queueFile);
+      expect(await reloaded.pendingCount, 1);
+      expect((await reloaded.pendingActions()).single.id, 'act_301');
+    });
+  });
+}
