@@ -1,0 +1,76 @@
+/// Represents the authorization state of a local user or session credential.
+enum SessionAuthState {
+  unauthenticated,
+  authenticated,
+  expired,
+}
+
+/// Lightweight, privacy-safe representation of an active session token.
+class SessionToken {
+  final String tokenId;
+  final String subjectId;
+  final DateTime expiresAt;
+  final Set<String> scopes;
+
+  const SessionToken({
+    required this.tokenId,
+    required this.subjectId,
+    required this.expiresAt,
+    this.scopes = const {},
+  });
+
+  bool isExpiredAt(DateTime referenceTime) {
+    return !expiresAt.isAfter(referenceTime);
+  }
+
+  bool hasScope(String scope) {
+    return scopes.contains(scope);
+  }
+}
+
+/// Abstract security boundary for verifying access and redacting sensitive values.
+abstract class SessionGuard {
+  SessionAuthState evaluate(SessionToken? token, {DateTime? now});
+  bool canAccessFeature(SessionToken? token, String requiredScope, {DateTime? now});
+  String redactIdentifier(String rawId);
+}
+
+/// Default offline-capable session guard for local validation before backend handshakes.
+class LocalSessionGuard implements SessionGuard {
+  const LocalSessionGuard();
+
+  @override
+  SessionAuthState evaluate(SessionToken? token, {DateTime? now}) {
+    if (token == null || token.tokenId.trim().isEmpty) {
+      return SessionAuthState.unauthenticated;
+    }
+    final checkTime = now ?? DateTime.now().toUtc();
+    if (token.isExpiredAt(checkTime)) {
+      return SessionAuthState.expired;
+    }
+    return SessionAuthState.authenticated;
+  }
+
+  @override
+  bool canAccessFeature(
+    SessionToken? token,
+    String requiredScope, {
+    DateTime? now,
+  }) {
+    if (evaluate(token, now: now) != SessionAuthState.authenticated) {
+      return false;
+    }
+    return token!.hasScope(requiredScope);
+  }
+
+  @override
+  String redactIdentifier(String rawId) {
+    final trimmed = rawId.trim();
+    if (trimmed.length <= 4) {
+      return '****';
+    }
+    final prefix = trimmed.substring(0, 2);
+    final suffix = trimmed.substring(trimmed.length - 2);
+    return '$prefix****$suffix';
+  }
+}
