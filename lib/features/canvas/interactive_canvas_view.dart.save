@@ -1,0 +1,627 @@
+flutter pub get
+flutter analyze
+
+git status
+git add .
+git commit -m "Scaffold azie_avc modules in Termux"
+
+mkdir -p lib/app lib/features/studio lib/features/canvas lib/features/simulations lib/features/slides
+
+cat << 'EOF' > lib/app/app_theme.dart
+import 'package:flutter/material.dart';
+
+class AppTheme {
+  static ThemeData light() {
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color(0xFF1D4ED8),
+        brightness: Brightness.light,
+      ),
+    );
+  }
+
+  static ThemeData dark() {
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color(0xFF60A5FA),
+        brightness: Brightness.dark,
+      ),
+    );
+  }
+}
+EOF
+
+cat << 'EOF' > lib/app/app_shell.dart
+import 'package:flutter/material.dart';
+import '../features/studio/text_to_pages_view.dart';
+import '../features/canvas/interactive_canvas_view.dart';
+import '../features/simulations/simulation_lab_view.dart';
+import '../features/slides/slide_deck_view.dart';
+
+class AppShell extends StatefulWidget {
+  const AppShell({super.key});
+
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  int _selectedIndex = 0;
+
+  static const _destinations = [
+    NavigationDestination(
+      icon: Icon(Icons.auto_stories_outlined),
+      selectedIcon: Icon(Icons.auto_stories),
+      label: 'Pages',
+    ),
+    NavigationDestination(
+      icon: Icon(Icons.draw_outlined),
+      selectedIcon: Icon(Icons.draw),
+      label: 'Canvas',
+    ),
+    NavigationDestination(
+      icon: Icon(Icons.science_outlined),
+      selectedIcon: Icon(Icons.science),
+      label: 'Sim      selectedIcon: Icon(Icons.slideshow),
+      label: 'Slides',
+    ),
+  ];
+
+  static const List<Widget> _pages = [
+    TextToPagesView(),
+    InteractiveCanvasView(),
+    SimulationLabView(),
+    SlideDeckView(),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final useRail = width >= 600;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Azie AVC'),
+        centerTitle: false,
+      ),
+      body: Row(
+        children: [
+          if (useRail)
+            NavigationRail(
+              selectedIndex: _selectedIndex,
+              onDestinationSelected: (index) {
+                setState(() => _selectedIndex = index);
+              },
+              labelType: NavigationRailLabelType.all,
+              destinations: _destinations
+                  .map(
+                    (d) => NavigationRailDestination(
+                      icon: d.icon,
+                      selectedIcon: d.selectedIcon,
+                      label: Text(d.label),
+                    ),
+                  )
+                  .toList(),
+            ),
+          if (useRail) const VerticalDivider(thickness: 1, width: 1),
+          Expanded(child: _pages[_selectedIndex]),
+        ],
+      ),
+      bottomNavigationBar: useRail
+ 
+        'Page 1: Introduction\nPaste or type long-form study notes, explanations, or scripts here. Separate sections with a blank line.\n\n'
+        'Page 2: Diagrams & Forces\nUse the Canvas tab for free-body arrows, shapes, and handwritten annotations alongside your notes.\n\n'
+        'Page 3: Simulations & Slides\nAdjust variables in Sim Lab or organize key takeaways into presentation cards.',
+  );
+
+  int _currentPage = 0;
+
+  List<String> get _pages {
+    final parts = _controller.text
+        .split(RegExp(r'\n\s*\n'))
+        .map((p) => p.trim())
+        .where((p) => p.isNotEmpty)
+        .toList();
+    return parts.isEmpty ? ['Empty document'] : parts;
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = _pages;
+    final safeIndex = _currentPage.clamp(0, pages.length - 1);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isWide = constraints.maxWidth >= 760;
+
+        final editorPane = Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Source Text', style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 8),
+              Expanded(
+                child: TextField(
+                  controller: _controller,
+                  maxLines: null,
+                  expands: true,
+                  textAlignVertical: TextAlignVertical.top,
+                  onChanged: (_) => setState(() {}),
+                  decoration: const InputDecoration(
+                    border: OutlineInputBorder(),
+                    hintText: 'Paste text here (blank lines create new pages)...',
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+
+        final previewPane = Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Page ${safeIndex + 1} of ${pages.length}',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  Row(
+                    children: [
+                      IconButton(
+                        onPressed: safeIndex > 0
+                            ? () => setState(() => _currentPage = safeIndex - 1)
+                            : null,
+                        icon: const Icon(Icons.chevron_left),
+                      ),
+                      IconButton(
+                        onPressed: safeIndex < pages.length - 1
+                            ? () => setState(() => _currentPage = safeIndex + 1)
+                            : null,
+                        icon: const Icon(Icons.chevron_right),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Expanded(
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: SingleChildScrollView(
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: Text(
+                          pages[safeIndex],
+                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                height: 1.5,
+                              ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+
+        if (isWide) {
+          return Row(
+            children: [
+              Expanded(child: editorPane),
+              const VerticalDivider(width: 1),
+              Expanded(child: previewPane),
+            ],
+          );
+        }
+
+        return Column(
+          children: [
+            Expanded(flex: 1, child: editorPane),
+            const Divider(height: 1),
+            Expanded(flex: 1, child: previewPane),
+          ],
+        );
+      },
+    );
+  }
+}
+EOF
+
+cat << 'EOF' > lib/features/canvas/interactive_canvas_view.dart
+import 'package:flutter/material.dart';
+
+enum CanvasTool { pen, arrow }
+
+class DrawnShape {
+  DrawnShape({
+    required this.tool,
+    required this.points,
+    required this.color,
+    required this.strokeWidth,
+  });
+
+  final CanvasTool tool;
+  final List<Offset> points;
+  final Color color;
+  final double strokeWidth;
+}
+
+class InteractitDetails details) {
+    final pos = details.localPosition;
+    setState(() {
+      _shapes.add(
+        DrawnShape(
+          tool: _tool,
+          points: _tool == CanvasTool.pen ? [pos] : [pos, pos],
+          color: _color,
+          strokeWidth: _strokeWidth,
+        ),
+      );
+    });
+  }
+
+  void _onPanUpdate(DragUpdateDetails details) {
+    if (_shapes.isEmpty) return;
+    final pos = details.localPosition;
+    setState(() {
+      final current = _shapes.last;
+      if (current.tool == CanvasTool.pen) {
+        current.points.add(pos);
+      } else if (current.points.length >= 2) {
+        current.points[1] = pos;
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              SegmentedButton<CanvasTool>(
+                segments: const [
+                  ButtonSegment(
+                    value: CanvasTool.pen,
+                    icon: Icon(Icons.edit),
+                    label: Text('Pen'),
+                  ),
+                  ButtonSegment(
+                    value: CanvasTool.arrow,
+                    icon: Icon(Icons.arrow_forward),
+                    label: Text('Vector'),
+                  ),
+                ],
+                selected: {_tool},
+                onSelectionChanged: (selection) {
+                  setState(() => _tool = selection.first);
+                },
+              ),
+              IconButton.outlined(
+                tooltip: 'Blue',
+                onPressed: () => setState(() => _color = const Color(0xFF1D4ED8)),
+                icon: const Icon(Icons.circle, color: Color(0xFF1D4ED8)),
+              ),
+              IconButton.outlined(
+                tooltip: 'Red',
+                onPressed: () => setState(() => _color = const Color(0xFFDC2626)),
+                icon: const Icon(Icons.circle, color: Color(0xFFDC2626)),
+              ),
+              IconButton.outlined(
+                tooltip: 'Green',
+                onPressed: () => setState(() => _color = const Color(0xFF16A34A)),
+                icon: const Icon(Icons.circle, color: Color(0xFF16A34A)),
+              ),
+              SizedBox(
+                width: 130,
+                child: Slider(
+                  min: 1.5,
+                  max: 9.0,
+                  value: _strokeWidth,
+                  onChanged: (v) => setState(() => _strokeWidth = v),
+                ),
+              ),
+              IconButton.filledTonal(
+                tooltip: 'Undo',
+                onPressed: _shapes.isNotEmpty
+                    ? () => setState(() => _shapes.removeLast())
+                    : null,
+                icon: const Icon(Icons.undo),
+              ),
+              IconButton.filledTonal(
+                tooltip: 'Clear',
+                onPressed: _shapes.isNotEmpty
+                    ? () =>setState(() => _shapes.clear())
+                    : null,
+                icon: const Icon(Icons.delete_outline),
+              ),
+            ],
+          ),
+        ),
+        const Divider(height: 1),
+        Expanded(
+          child: ClipRect(
+            child: GestureDetector(
+              onPanStart: _onPanStart,
+              onPanUpdate: _onPanUpdate,
+              child: CustomPaint(
+                painter: _DiagramPainter(shapes: _shapes),
+                child: const SizedBox.expand(),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _DiagramPainter extends CustomPainter {
+  _DiagramPainter({required this.shapes});
+
+  final List<DrawnShape> shapes;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final gridPaint = Paint()
+      ..color = Colors.grey.withValues(alpha: 0.14)
+      ..strokeWidth = 1;
+    const step = 32.0;
+    for (double x = 0; x <= size.width; x += step) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
+    }
+    for (double y = 0; y <= size.height; y += step) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
+    }
+
+    for (final shape in shapes) {
+      final paint = Paint()
+        ..color = shape.color
+        ..strokeWidth = shape.strokeWidth
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..style = PaintingStyle.stroke;
+
+      if (shape.tool == CanvasTool.pen && shape.points.isNotEmpty) {
+        if (shape.points.length == 1) {
+          canvas.drawCircle(
+            shape.points.first,
+            shape.strokeWidth / 2,
+            paint..style = PaintingStyle.fill,
+          );
+        } else {
+          final path = Path()..moveTo(shape.points.first.dx, shape.points.first.dy);
+          for (int i = 1; i < shape.points.length; i++) {
+            path.lineTo(shape.points[i].dx, shape.points[i].dy);
+          }
+          canvas.drawPath(path, paint);
+        }
+      } else if (shape.tool == CanvasTool.arrow && shape.points.length >= 2) {
+        final start = shape.points[0];
+        final end = shape.points[1];
+        canvas.drawLine(start, end, paint);
+
+        final dx = end.dx - start.dx;
+        final dy = end.dy - start.dy;
+        final len = Offset(dx, dy).distance;
+        if (len > 4) {
+          final ux = dx / len;
+          final uy = dy / len;
+          const headSize = 1
+            end.dx - headSize * (ux * 0.866 - uy * 0.5),
+            end.dy - headSize * (uy * 0.866 + ux * 0.5),
+          );
+          final p2 = Offset(
+            end.dx - headSize * (ux * 0.866 + uy * 0.5),
+            end.dy - headSize * (uy * 0.866 - ux * 0.5),
+          );
+          canvas.drawLine(end, p1, paint);
+          canvas.drawLine(end, p2, paint);
+        }
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DiagramPainter oldDelegate) => true;
+}
+EOF
+
+cat << 'EOF' > lig: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Simulation Sandbox', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 12),
+          Text('Initial Speed: ${_velocity.toStringAsFixed(1)} m/s'),
+          Slider(
+            min: 5,
+            max: 60,
+            value: _velocity,
+            onChanged: (v) => setState(() => _velocity = v),
+          ),
+          Text('Launch Angle: ${_angleDeg.toStringAsFixed(0)}°'),
+          Slider(
+            min: 10,
+            max: 80,
+            value: _angleDeg,
+            onChanged: (v) => setState(() => _angleDeg = v),
+          ),              leading: const Icon(Icons.insights),
+              title: const Text('Estimated Reference Metric'),
+              subtitle: Text('Sample output: ${rangeApprox.toStringAsFixed(2)} units'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+EOF
+
+cat << 'EOF' > lib/features/slides/slide_deck_view.dart
+import 'package:flutter/material.dart';
+
+class SlideDeckView extends StatefulWidget {
+  const SlideDeckView({super.key});
+
+  @override
+  State<SlideDeckView> createState() => _SlideDeckViewState();
+}
+
+class _SlideDeckViewState extends State<SlideDeckView> {
+  final List<String> _slides = [
+    'Overview & Core Objective',
+    'Key Concepts & Diagrams',
+    'Summary & Next Steps',
+  ];
+
+  void _addSlide() {
+    setState(() {
+      _slides.add('New Slide ${_slides.length + 1}');
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Slide Deck',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              FilledButton.icon(
+                onPressed: _addSlide,
+                icon: const Icon(Icons.add),
+                label: const Text('Add Slide'),
+              ),
+            ],
+          ),
+
+cat << 'EOF' > lib/features/slides/slide_deck_view.dart
+import 'package:flutter/material.dart';
+
+class SlideDeckView extends StatefulWidget {
+  const SlideDeckView({super.key});
+
+  @override
+  State<SlideDeckView> createState() => _SlideDeckViewState();
+}
+
+class _SlideDeckViewState extends State<SlideDeckView> {
+  final List<String> _slides = [
+    'Overview & Core Objective',
+    'Key Concepts & Diagrams',
+    'Summary & Next Steps',
+  ];
+
+  void _addSlide() {
+    setState(() {
+      _slides.add('New Slide ${_slides.length + 1}');
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Slide Deck',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              FilledButton.icon(
+                onPressed: _addSlide,
+                icon: const Icon(Icons.add),
+                label: const Text('Add Slide'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: ListView.separated(
+              itemCount: _slides.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 8),
+              itemBuilder: (context, index) {
+                return Card(
+                  child: ListTile(
+                    leading: CircleAvatar(child: Text('${index + 1}')),
+                    title: Text(_slides[index]),
+                    subtitle: const Text('Tap to customize in a later build step'),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+EOF
+
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Slide Deck', style: Theme.of(context).textTheme.titleLarge),
+              FilledButton.icon(
+                onPressed: _addSlide,
+                icon: const Icon(Icons.add),
+                label: const Text('Add Slide'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: ListView.separated(
+              itemCount: _slides.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 8),
+              itemBuilder: (context, index) {
+                return Card(
+                  child: ListTile(
+                    leading: CircleAvatar(child: Text('${index + 1}')),
+                    title: Text(_slides[index]),
+                    subtitle: const Text('Tap to customize in a later build step'),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+EOF
+
+find lib -type f | sort
+git add .
+git commit -m "Add core Azie AVC modules in Termux"
+
