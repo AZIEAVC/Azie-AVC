@@ -16,7 +16,7 @@ class WorkspaceStore {
 
   File get file => File(filePath);
 
-  Future> loadWorkspace() async {
+  Future<Map<String, dynamic>> loadWorkspace() async {
     try {
       final target = file;
       if (!await target.exists()) {
