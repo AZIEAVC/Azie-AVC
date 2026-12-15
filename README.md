@@ -1,3 +1,5 @@
+![Azie AVC Banner](assets/banner.jpg)
+
 # azie-avc
 
 Offline-first Flutter educational workspace for **Bahir Dar Special Boarding School**, built for reliable local use alongside cross-device workflows.
