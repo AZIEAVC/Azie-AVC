@@ -60,7 +60,7 @@ class WorkspaceStore {
       }
 
       if (decoded['format'] == azieFormat && decoded['ciphertext'] is String) {
-        return restoreFromAzieBackup(raw, passphrase: _effectivePassphrase);
+        return await restoreFromAzieBackup(raw, passphrase: _effectivePassphrase);
       }
 
       return _mergeWithDefaults(decoded);
