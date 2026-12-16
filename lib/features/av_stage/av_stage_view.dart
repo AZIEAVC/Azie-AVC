@@ -462,16 +462,6 @@ class _AvStageViewState extends State<AvStageView> {
                 ),
               ),
               const SizedBox(height: 12),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-            ),
               Card(
                 elevation: 1,
                 child: Padding(
@@ -594,5 +584,15 @@ class _AvStageViewState extends State<AvStageView> {
                                 ? 'On Stage'
                                 : 'Bring Up',
                           ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
