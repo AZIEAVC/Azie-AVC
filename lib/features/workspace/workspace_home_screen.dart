@@ -99,91 +99,6 @@ class _WorkspaceHomeScreenState extends State<WorkspaceHomeScreen> {
   }
 
 
-  Future<void> _showBackupRestoreDialog() async {
-    final exportedJson = await _store.exportWorkspaceJson();
-    if (!mounted) return;
-    final controller = TextEditingController(text: exportedJson);
-
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Workspace JSON Backup & Restore'),
-          content: SizedBox(
-            width: 520,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Copy the JSON below to back up your offline workspace, or paste a saved backup JSON and tap Restore.',
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: controller,
-                  maxLines: 10,
-                  style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
-                    hintText: 'Paste workspace JSON here...',
-                  ),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton.icon(
-              onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: controller.text));
-                if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Workspace JSON copied to clipboard')),
-                );
-              },
-              icon: const Icon(Icons.copy),
-              label: const Text('Copy JSON'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Close'),
-            ),
-            FilledButton.icon(
-              onPressed: () async {
-                try {
-                  final restored = await _store.importWorkspaceJson(controller.text);
-                  final activeKey = (restored['activeModule'] as String?) ?? 'simulation_lab';
-                  final idx = _moduleKeys.indexOf(activeKey);
-                  if (!mounted) return;
-                  setState(() {
-                    _workspaceData = restored;
-                    if (idx >= 0) _selectedIndex = idx;
-                    _workspaceRevision++;
-                    _pagesRevision++;
-                    _deckRevision++;
-                    _stageRevision++;
-                  });
-                  if (dialogContext.mounted) {
-                    Navigator.of(dialogContext).pop();
-                  }
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Workspace restored from JSON')),
-                  );
-                } catch (e) {
-                  if (!mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Invalid workspace JSON: $e')),
-                  );
-                }
-              },
-              icon: const Icon(Icons.restore),
-              label: const Text('Restore JSON'),
-            ),
-          ],
-        );
-      },
-    );
-    controller.dispose();
-  }
 
   Future<void> _handleThemeTogglePressed() async {
     final nextDark = !_isDarkMode;
@@ -932,72 +847,28 @@ class _WorkspaceHomeScreenState extends State<WorkspaceHomeScreen> {
     }
 
     try {
-      final decoded = jsonDecode(rawText);
-      if (decoded is! Map) {
-        return 'Clipboard JSON must be a top-level object.';
-      }
-
-      final defaults = WorkspaceStore.defaultWorkspace();
-      final incoming = Map<String, dynamic>.from(decoded);
-
-      final defaultModules = Map<String, dynamic>.from(
-        (defaults['modules'] as Map?)?.cast<String, dynamic>() ??
-            <String, dynamic>{},
-      );
-      final incomingModules = incoming['modules'] is Map
-          ? Map<String, dynamic>.from(incoming['modules'] as Map)
-          : <String, dynamic>{};
-
-      final mergedModules = <String, dynamic>{...defaultModules};
-      for (final key in _moduleKeys) {
-        if (incomingModules[key] is Map) {
-          mergedModules[key] = {
-            ...(defaultModules[key] is Map
-                ? Map<String, dynamic>.from(defaultModules[key] as Map)
-                : <String, dynamic>{}),
-            ...Map<String, dynamic>.from(incomingModules[key] as Map),
-          };
-        }
-      }
-
-      final nextActiveKey =
-          (incoming['activeModule'] as String?) ?? 'simulation_lab';
-      final nextIdx = _moduleKeys.indexOf(nextActiveKey);
-      final resolvedIndex = nextIdx >= 0 ? nextIdx : 0;
-      final nextDark = (incoming['useDarkTheme'] as bool?) ?? false;
-      final nextPolicy = incoming['governance'] is Map
-          ? BandwidthAndDomainPolicy.fromMap(incoming['governance'] as Map)
+      final restored = await _store.importWorkspaceJson(rawText);
+      final activeKey = (restored['activeModule'] as String?) ?? 'simulation_lab';
+      final idx = _moduleKeys.indexOf(activeKey);
+      final savedDark = (restored['useDarkTheme'] as bool?) ?? _isDarkMode;
+      final loadedPolicy = restored['governance'] is Map
+          ? BandwidthAndDomainPolicy.fromMap(restored['governance'] as Map)
           : const BandwidthAndDomainPolicy();
-
-      final normalized = <String, dynamic>{
-        ...defaults,
-        ...incoming,
-        'activeModule': _moduleKeys[resolvedIndex],
-        'useDarkTheme': nextDark,
-        'governance': nextPolicy.toMap(),
-        'modules': mergedModules,
-      };
-
-      await _store.saveWorkspace(normalized);
-
-      if (nextDark != _isDarkMode && widget.onToggleTheme != null) {
-        widget.onToggleTheme!();
-      }
 
       if (!mounted) return null;
       setState(() {
-        _workspaceData = normalized;
-        _governancePolicy = nextPolicy;
-        _selectedIndex = resolvedIndex;
-        _isDarkMode = nextDark;
+        _workspaceData = restored;
+        _governancePolicy = loadedPolicy;
+        _selectedIndex = idx >= 0 ? idx : 0;
+        _isDarkMode = savedDark;
         _workspaceRevision += 1;
         _pagesRevision += 1;
         _deckRevision += 1;
+        _stageRevision += 1;
       });
-
       return null;
     } catch (e) {
-      return 'Invalid JSON format: $e';
+      return 'Invalid workspace JSON: $e';
     }
   }
 
