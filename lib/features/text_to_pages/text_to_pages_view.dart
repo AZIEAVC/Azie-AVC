@@ -47,7 +47,7 @@ class _TextToPagesViewState extends State<TextToPagesView> {
     final rawPages = state?['pages'];
     if (rawPages is List && rawPages.isNotEmpty) {
       _pages = rawPages
-          .whereType>()
+          .whereType()
           .map((p) => Map<String, dynamic>.from(p))
           .toList();
     } else {
@@ -76,7 +76,7 @@ class _TextToPagesViewState extends State<TextToPagesView> {
     );
     _rawTextController = TextEditingController(
       text: (state?['sourceDraft'] as String?) ??
-          'Newton's Second Law:\nA block of mass m on a smooth surface experiences net force F_net = m · a.\n\nWave & Oscillation:\nPeriod T = 1 / f and angular frequency ω = 2·π·f.',
+          'Newton\'s Second Law:\nA block of mass m on a smooth surface experiences net force F_net = m · a.\n\nWave & Oscillation:\nPeriod T = 1 / f and angular frequency ω = 2·π·f.',
     );
   }
 
@@ -425,7 +425,7 @@ class _VisualBlockPainter extends CustomPainter {
       final path = Path();
       for (var x = 0.0; x <= size.width - 56; x += 4) {
         final px = 26 + x;
-        final py = size.height / 2 - (x * 0.22) - (x * 0.08).sin() * 14;
+        final py = size.height / 2 - (x * 0.22) - math.sin(x * 0.08) * 14;
         if (x == 0) {
           path.moveTo(px, py);
         } else {

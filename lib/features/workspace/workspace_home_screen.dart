@@ -840,7 +840,7 @@ class _WorkspaceHomeScreenState extends State<WorkspaceHomeScreen> {
   }
 
   Future<String?> _importJsonFromClipboard() async {
-    final data = await Clipboard.getData(Clipboard.textPlain);
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
     final rawText = data?.text?.trim();
     if (rawText == null || rawText.isEmpty) {
       return 'Clipboard is empty.';

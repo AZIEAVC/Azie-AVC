@@ -127,4 +127,24 @@ class WorkspaceStore {
       },
     };
   }
+
+  Future<String> exportWorkspaceJson() async {
+    final data = await loadWorkspace();
+    const encoder = JsonEncoder.withIndent('  ');
+    return encoder.convert(data);
+  }
+
+  Future> importWorkspaceJson(String rawJson) async {
+    final trimmed = rawJson.trim();
+    if (trimmed.isEmpty) {
+      throw const FormatException('Workspace JSON is empty.');
+    }
+    final decoded = jsonDecode(trimmed);
+    if (decoded is! Map) {
+      throw const FormatException('Workspace JSON must be a JSON object.');
+    }
+    final normalized = _mergeWithDefaults(Map<String, dynamic>.from(decoded));
+    await saveWorkspace(normalized);
+    return normalized;
+  }
 }

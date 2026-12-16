@@ -113,7 +113,7 @@ class AvStageState {
     final rawList = map['participants'];
     final parsedParticipants = rawList is List
         ? rawList
-            .whereType>()
+            .whereType()
             .map((m) => ParticipantNode.fromMap(m))
             .toList()
         : const AvStageState().participants;

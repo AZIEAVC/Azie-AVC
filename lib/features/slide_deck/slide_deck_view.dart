@@ -5,7 +5,7 @@ class SlideDeckView extends StatefulWidget {
   final String title;
   final WorkspaceStore? workspaceStore;
   final Map<String, dynamic>? initialState;
-  final ValueChangedMap<String, dynamic>? onStateChanged;
+  final ValueChanged>? onStateChanged;
 
   const SlideDeckView({
     super.key,
@@ -20,7 +20,7 @@ class SlideDeckView extends StatefulWidget {
 }
 
 class _SlideDeckViewState extends State<SlideDeckView> {
-  late ListMap<String, dynamic> _slides;
+  late List> _slides;
   int _currentSlide = 0;
   late TextEditingController _titleController;
   late TextEditingController _bodyController;
@@ -32,7 +32,7 @@ class _SlideDeckViewState extends State<SlideDeckView> {
     final rawSlides = state?['slides'];
     _slides = rawSlides is List && rawSlides.isNotEmpty
         ? rawSlides
-            .whereTypeMap<String, dynamic>()
+            .whereType>()
             .map((m) => Map<String, dynamic>.from(m))
             .toList()
         : [

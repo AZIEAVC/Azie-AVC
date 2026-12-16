@@ -71,7 +71,7 @@ class SimulationPreset {
 class SimulationLabView extends StatefulWidget {
   final String title;
   final Map<String, dynamic>? initialState;
-  final ValueChangedMap<String, dynamic>? onStateChanged;
+  final ValueChanged>? onStateChanged;
 
   const SimulationLabView({
     super.key,
@@ -283,7 +283,7 @@ class _SimulationWavePainter extends CustomPainter {
     );
 
     final activeWidth = (size.width * scrubFraction).clamp(2.0, size.width);
-    final points = List<Offset>[];
+    final points = <Offset>[];
     const steps = 120;
     for (var i = 0; i <= steps; i++) {
       final tNorm = i / steps;

@@ -159,7 +159,7 @@ class BandwidthAndDomainPolicy {
     final rawAdmins = map['miniAdmins'];
     final parsedAdmins = rawAdmins is List
         ? rawAdmins
-            .whereType>()
+            .whereType()
             .map((m) => MiniAdminPermissionGrant.fromMap(m))
             .toList()
         : const <MiniAdminPermissionGrant>[];

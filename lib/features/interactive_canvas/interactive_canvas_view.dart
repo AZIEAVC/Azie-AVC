@@ -16,11 +16,11 @@ class InteractiveCanvasView extends StatefulWidget {
   });
 
   @override
-  State<InteractiveCanvasViewMap<String, dynamic> createState() =Map<String, dynamic> _InteractiveCanvasViewState();
+  State<InteractiveCanvasView> createState() => _InteractiveCanvasViewState();
 }
 
-class _InteractiveCanvasViewState extends State<InteractiveCanvasViewMap<String, dynamic> {
-  static const List<intMap<String, dynamic> _paletteColors = [
+class _InteractiveCanvasViewState extends State<InteractiveCanvasView> {
+  static const List<int> _paletteColors = [
     0xFF00B8D9,
     0xFF7C4DFF,
     0xFF00E676,
@@ -28,9 +28,9 @@ class _InteractiveCanvasViewState extends State<InteractiveCanvasViewMap<String,
     0xFFFFAB40,
   ];
 
-  late List<List<OffsetMap<String, dynamic>Map<String, dynamic> _strokes;
-  late List<intMap<String, dynamic> _strokeColors;
-  List<OffsetMap<String, dynamic> _activeStroke = [];
+  late List<List<Offset>> _strokes;
+  late List<int> _strokeColors;
+  List<Offset> _activeStroke = [];
   int _selectedColorValue = 0xFF00B8D9;
   String _toolMode = 'pen';
 
@@ -49,7 +49,7 @@ class _InteractiveCanvasViewState extends State<InteractiveCanvasViewMap<String,
       for (var i = 0; i < rawStrokes.length; i++) {
         final stroke = rawStrokes[i];
         if (stroke is List) {
-          final pts = <OffsetMap<String, dynamic>[];
+          final pts = <Offset>[];
           for (final pt in stroke) {
             if (pt is Map && pt['dx'] is num && pt['dy'] is num) {
               pts.add(
@@ -72,20 +72,20 @@ class _InteractiveCanvasViewState extends State<InteractiveCanvasViewMap<String,
     }
   }
 
-  Future<voidMap<String, dynamic> _persist() async {
+  Future<void> _persist() async {
     final serializedStrokes = _strokes
         .map(
-          (stroke) =Map<String, dynamic> stroke
-              .map((pt) =Map<String, dynamic> {'dx': pt.dx, 'dy': pt.dy})
+          (stroke) => stroke
+              .map((pt) => {'dx': pt.dx, 'dy': pt.dy})
               .toList(),
         )
         .toList();
 
-    final payload = <String, dynamicMap<String, dynamic>{
+    final payload = <String, dynamic>{
       'toolMode': _toolMode,
       'colorValue': _selectedColorValue,
       'strokes': serializedStrokes,
-      'strokeColors': List<intMap<String, dynamic>.from(_strokeColors),
+      'strokeColors': List<int>.from(_strokeColors),
     };
 
     widget.onStateChanged?.call(payload);
@@ -227,9 +227,9 @@ class _InteractiveCanvasViewState extends State<InteractiveCanvasViewMap<String,
 }
 
 class _CanvasPainter extends CustomPainter {
-  final List<List<OffsetMap<String, dynamic>Map<String, dynamic> strokes;
-  final List<intMap<String, dynamic> strokeColors;
-  final List<OffsetMap<String, dynamic> activeStroke;
+  final List<List<Offset>> strokes;
+  final List<int> strokeColors;
+  final List<Offset> activeStroke;
   final Color activeColor;
 
   const _CanvasPainter({
@@ -252,7 +252,7 @@ class _CanvasPainter extends CustomPainter {
       _drawPoints(canvas, stroke, paint);
     }
 
-    if (activeStroke.length Map<String, dynamic>= 2) {
+    if (activeStroke.length >= 2) {
       final paint = Paint()
         ..color = activeColor
         ..strokeWidth = 3.0
@@ -262,7 +262,7 @@ class _CanvasPainter extends CustomPainter {
     }
   }
 
-  void _drawPoints(Canvas canvas, List<OffsetMap<String, dynamic> pts, Paint paint) {
+  void _drawPoints(Canvas canvas, List<Offset> pts, Paint paint) {
     final path = Path()..moveTo(pts.first.dx, pts.first.dy);
     for (var i = 1; i < pts.length; i++) {
       path.lineTo(pts[i].dx, pts[i].dy);
@@ -271,5 +271,5 @@ class _CanvasPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _CanvasPainter oldDelegate) =Map<String, dynamic> true;
+  bool shouldRepaint(covariant _CanvasPainter oldDelegate) => true;
 }
