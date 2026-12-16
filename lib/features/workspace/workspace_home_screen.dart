@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' as material;
 import 'package:flutter/services.dart';
 import '../../core/branding/azie_avc_brand.dart';
 import '../../core/governance/avc_governance_and_bandwidth_models.dart';
@@ -771,7 +772,7 @@ class _WorkspaceHomeScreenState extends State<WorkspaceHomeScreen> {
                     ),
                     const SizedBox(height: 8),
                     if (working.miniAdmins.isEmpty)
-                      Card(
+                      material.Card(
                         child: Padding(
                           padding: const EdgeInsets.all(12),
                           child: Text(
@@ -782,7 +783,7 @@ class _WorkspaceHomeScreenState extends State<WorkspaceHomeScreen> {
                       )
                     else
                       for (int i = 0; i < working.miniAdmins.length; i++)
-                        Card(
+                        material.Card(
                           margin: const EdgeInsets.only(bottom: 8),
                           child: ListTile(
                             leading: const CircleAvatar(
