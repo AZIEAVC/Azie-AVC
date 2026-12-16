@@ -368,17 +368,6 @@ class _AvStageViewState extends State<AvStageView> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 
     final activeParticipants =
         _stageState.participants.where((p) => p.isOnStage).toList();
