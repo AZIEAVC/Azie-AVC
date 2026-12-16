@@ -321,51 +321,6 @@ class _WorkspaceHomeScreenState extends State<WorkspaceHomeScreen> {
     });
   }
 
-    Future<void> _pushItemToAvStage(Map<String, dynamic> item, String toastLabel) async {
-      final latest = await _store.loadWorkspace();
-      final stageState = latest['modules'] is Map &&
-              (latest['modules'] as Map)['av_stage'] is Map
-          ? Map<String, dynamic>.from(
-              (latest['modules'] as Map)['av_stage'] as Map,
-            )
-          : <String, dynamic>{};
-
-      final existingItems = <Map<String, dynamic>>[];
-      if (stageState['stagedItems'] is List) {
-        for (final raw in (stageState['stagedItems'] as List)) {
-          if (raw is Map) {
-            existingItems.add(Map<String, dynamic>.from(raw));
-          }
-        }
-      }
-      existingItems.add(item);
-
-      final updatedStageState = {
-        ...stageState,
-        'stagedItems': existingItems,
-        'activeStageItem': item,
-      };
-
-      await _store.updateModuleState('av_stage', updatedStageState);
-      final refreshed = await _store.loadWorkspace();
-      refreshed['activeModule'] = 'av_stage';
-      await _store.saveWorkspace(refreshed);
-
-      if (!mounted) return;
-      setState(() {
-        _workspaceData = refreshed;
-        _stageRevision += 1;
-        _selectedIndex = 4;
-      });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(toastLabel),
-          duration: const Duration(seconds: 2),
-        ),
-      );
-    }
-
   Future<void> _showAddMiniAdminDialog(
     BandwidthAndDomainPolicy currentPolicy,
     ValueChanged<BandwidthAndDomainPolicy> onPolicyUpdated,
