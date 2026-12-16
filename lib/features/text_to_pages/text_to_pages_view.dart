@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:azie_avc/core/widgets/physics_formula_editor.dart';
 import 'package:flutter/material.dart';
 import '../../core/persistence/workspace_store.dart';
 
@@ -6,7 +7,7 @@ class TextToPagesView extends StatefulWidget {
   final WorkspaceStore? workspaceStore;
   final Map<String, dynamic>? initialState;
   final void Function(Map<String, dynamic> page)? onSendPageToSlideDeck;
-  final ValueChanged<Map<String, dynamic>>? onStateChanged;
+  final ValueChanged>? onStateChanged;
 
   const TextToPagesView({
     super.key,
@@ -33,7 +34,7 @@ class _TextToPagesViewState extends State<TextToPagesView> {
     'p = m · v',
   ];
 
-  late List<Map<String, dynamic>> _pages;
+  late List> _pages;
   int _activePageIndex = 0;
   late TextEditingController _rawTextController;
   late TextEditingController _pageTitleController;
@@ -74,6 +75,7 @@ class _TextToPagesViewState extends State<TextToPagesView> {
     _pageBodyController = TextEditingController(
       text: (_pages[_activePageIndex]['body'] as String?) ?? '',
     );
+    _pageBodyController.addListener(_emitState);
     _rawTextController = TextEditingController(
       text: (state?['sourceDraft'] as String?) ??
           'Newton\'s Second Law:\nA block of mass m on a smooth surface experiences net force F_net = m · a.\n\nWave & Oscillation:\nPeriod T = 1 / f and angular frequency ω = 2·π·f.',
@@ -82,6 +84,7 @@ class _TextToPagesViewState extends State<TextToPagesView> {
 
   @override
   void dispose() {
+    _pageBodyController.removeListener(_emitState);
     _rawTextController.dispose();
     _pageTitleController.dispose();
     _pageBodyController.dispose();
@@ -131,7 +134,7 @@ class _TextToPagesViewState extends State<TextToPagesView> {
 
     if (blocks.isEmpty) return;
 
-    final generated = <Map<String, dynamic>>[];
+    final generated = >[];
     for (var i = 0; i < blocks.length; i++) {
       final lines = blocks[i].split('\n');
       final rawTitle = lines.first.replaceAll(':', '').trim();
@@ -287,14 +290,10 @@ class _TextToPagesViewState extends State<TextToPagesView> {
                   onChanged: (_) => _emitState(),
                 ),
                 const SizedBox(height: 10),
-                TextField(
+                PhysicsFormulaEditor(
                   controller: _pageBodyController,
                   maxLines: 5,
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
-                    labelText: 'Page Content & Formulas',
-                  ),
-                  onChanged: (_) => _emitState(),
+                  hintText: 'Page Content & Formulas...',
                 ),
                 const SizedBox(height: 10),
                 Wrap(
@@ -359,6 +358,7 @@ class _TextToPagesViewState extends State<TextToPagesView> {
     );
   }
 }
+
 class _VisualBlockPreview extends StatelessWidget {
   final String diagramType;
 
