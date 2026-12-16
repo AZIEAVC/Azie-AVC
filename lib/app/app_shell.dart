@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import '../core/persistence/workspace_store.dart';
 import '../features/workspace/workspace_home_screen.dart';
 

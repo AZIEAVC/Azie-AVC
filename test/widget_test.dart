@@ -7,7 +7,7 @@ import 'package:azie_avc/features/simulation_lab/simulation_lab_view.dart';
 import 'package:azie_avc/features/slide_deck/slide_deck_view.dart';
 import 'package:azie_avc/features/text_to_pages/text_to_pages_view.dart';
 import 'package:azie_avc/features/workspace/workspace_home_screen.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<WorkspaceStore> _createTempStore() async {
