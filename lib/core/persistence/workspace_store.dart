@@ -40,7 +40,7 @@ class WorkspaceStore {
     return '$_defaultDeviceFallbackKey:$user';
   }
 
-  Future> loadWorkspace() async {
+  Future<Map<String, dynamic>> loadWorkspace() async {
     try {
       final target = file;
       if (!await target.exists()) {
@@ -90,12 +90,12 @@ class WorkspaceStore {
     await tempFile.rename(target.path);
   }
 
-  Future> saveModuleState(
+  Future<Map<String, dynamic>> saveModuleState(
     String moduleKey,
     Map<String, dynamic> moduleState,
   ) => updateModuleState(moduleKey, moduleState);
 
-  Future> updateModuleState(
+  Future<Map<String, dynamic>> updateModuleState(
     String moduleKey,
     Map<String, dynamic> moduleState,
   ) async {
@@ -224,7 +224,7 @@ class WorkspaceStore {
     return targetFile;
   }
 
-  Future> restoreFromAzieBackup(
+  Future<Map<String, dynamic>> restoreFromAzieBackup(
     String rawEnvelope, {
     String? passphrase,
   }) async {
@@ -233,7 +233,7 @@ class WorkspaceStore {
     return restored;
   }
 
-  Future> restoreFromAzieBackupFile(
+  Future<Map<String, dynamic>> restoreFromAzieBackupFile(
     File sourceFile, {
     String? passphrase,
   }) async {
@@ -307,7 +307,7 @@ class WorkspaceStore {
     return encoder.convert(data);
   }
 
-  Future> importWorkspaceJson(String rawJson) async {
+  Future<Map<String, dynamic>> importWorkspaceJson(String rawJson) async {
     final trimmed = rawJson.trim();
     if (trimmed.isEmpty) {
       throw const FormatException('Workspace JSON is empty.');
