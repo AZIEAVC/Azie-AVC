@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../core/persistence/workspace_store.dart';
 
@@ -346,6 +347,10 @@ class _TextToPagesViewState extends State<TextToPagesView> {
                     _emitState();
                   },
                 ),
+                if (_diagramType != 'none') ...[
+                  const SizedBox(height: 14),
+                  _VisualBlockPreview(diagramType: _diagramType),
+                ],
               ],
             ),
           ),
@@ -353,4 +358,99 @@ class _TextToPagesViewState extends State<TextToPagesView> {
       ],
     );
   }
+}
+class _VisualBlockPreview extends StatelessWidget {
+  final String diagramType;
+
+  const _VisualBlockPreview({required this.diagramType});
+
+  @override
+  Widget build(BuildContext context) {
+    final isFbd = diagramType == 'free_body_diagram';
+    return Container(
+      height: 150,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+      ),
+      padding: const EdgeInsets.all(8),
+      child: CustomPaint(
+        painter: _VisualBlockPainter(isFbd: isFbd),
+      ),
+    );
+  }
+}
+
+class _VisualBlockPainter extends CustomPainter {
+  final bool isFbd;
+
+  const _VisualBlockPainter({required this.isFbd});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    if (isFbd) {
+      final box = Rect.fromCenter(center: center, width: 54, height: 36);
+      canvas.drawRect(
+        box,
+        Paint()
+          ..color = const Color(0xFF00B8D9).withValues(alpha: 0.22)
+          ..style = PaintingStyle.fill,
+      );
+      canvas.drawRect(
+        box,
+        Paint()
+          ..color = const Color(0xFF00B8D9)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
+      _drawArrow(canvas, center, Offset(center.dx, center.dy - 52), const Color(0xFF00B8D9));
+      _drawArrow(canvas, center, Offset(center.dx, center.dy + 52), const Color(0xFFFF5252));
+      _drawArrow(canvas, center, Offset(center.dx + 68, center.dy), const Color(0xFF00E676));
+    } else {
+      final axisPaint = Paint()
+        ..color = Colors.grey
+        ..strokeWidth = 1.2;
+      canvas.drawLine(
+        Offset(16, size.height - 20),
+        Offset(size.width - 16, size.height - 20),
+        axisPaint,
+      );
+      canvas.drawLine(
+        Offset(24, 14),
+        Offset(24, size.height - 14),
+        axisPaint,
+      );
+      final path = Path();
+      for (var x = 0.0; x <= size.width - 56; x += 4) {
+        final px = 26 + x;
+        final py = size.height / 2 - (x * 0.22) - (x * 0.08).sin() * 14;
+        if (x == 0) {
+          path.moveTo(px, py);
+        } else {
+          path.lineTo(px, py);
+        }
+      }
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = const Color(0xFF7C4DFF)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.4,
+      );
+    }
+  }
+
+  void _drawArrow(Canvas canvas, Offset start, Offset end, Color color) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 2.2;
+    canvas.drawLine(start, end, paint);
+    canvas.drawCircle(end, 3.5, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(covariant _VisualBlockPainter oldDelegate) =>
+      oldDelegate.isFbd != isFbd;
 }
