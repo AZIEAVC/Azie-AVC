@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:azie_avc/features/text_to_pages/text_to_pages_view.dart';
 import 'package:azie_avc/features/simulation_lab/simulation_lab_view.dart';
+import 'package:azie_avc/features/av_stage/av_stage_view.dart';
 import 'package:azie_avc/features/slide_deck/slide_deck_view.dart';
 import 'package:azie_avc/features/interactive_canvas/interactive_canvas_view.dart';
 
@@ -80,5 +81,21 @@ void main() {
     await tester.tap(find.text('Damped Oscillator'));
     await tester.pump();
     expect(latestState['presetId'], 'damped_oscillator');
+  });
+
+  testWidgets('AvStageView renders title and participant add button',
+      (WidgetTester tester) async {
+    <Map<String, dynamic>> latestState = {};
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AvStageView(
+          onStateChanged: (state) => latestState = state,
+        ),
+      ),
+    );
+
+    expect(find.textContaining('AV Stage'), findsOneWidget);
+    expect(find.byTooltip('Add Participant or Remote Feed'), findsOneWidget);
+    expect(latestState, isEmpty);
   });
 }
