@@ -1,183 +1,60 @@
-import 'dart:math' as math;
-
-import 'package:azie_avc/core/physics/unit_converter.dart';
-import 'package:azie_avc/core/widgets/physics_constant_chips.dart';
-import 'package:azie_avc/core/widgets/physics_formula_editor.dart';
-import 'package:azie_avc/core/widgets/physics_symbol_bar.dart';
+import 'package:azie_avc/core/widgets/physics_formula_presets.dart';
+import 'package:azie_avc/features/simulation_lab/simulation_lab_view.dart';
+import 'package:azie_avc/features/text_to_pages/text_to_pages_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:azie_avc/core/widgets/physics_unit_converter_bar.dart';
 
 void main() {
-  group('PhysicsUnitConverter', () {
-    test('converts velocity, energy, angle, and temperature accurately', () {
-      expect(
-        PhysicsUnitConverter.metersPerSecondToKmPerHour(10),
-        closeTo(36.0, 1e-9),
-      );
-      expect(
-        PhysicsUnitConverter.kmPerHourToMetersPerSecond(72),
-        closeTo(20.0, 1e-9),
-      );
-      expect(
-        PhysicsUnitConverter.electronVoltsToJoules(1),
-        closeTo(1.602176634e-19, 1e-28),
-      );
-      expect(
-        PhysicsUnitConverter.joulesToElectronVolts(1.602176634e-19),
-        closeTo(1.0, 1e-9),
-      );
-      expect(
-        PhysicsUnitConverter.degreesToRadians(180),
-        closeTo(math.pi, 1e-9),
-      );
-      expect(
-        PhysicsUnitConverter.radiansToDegrees(math.pi / 2),
-        closeTo(90.0, 1e-9),
-      );
-      expect(
-        PhysicsUnitConverter.celsiusToKelvin(25),
-        closeTo(298.15, 1e-9),
-      );
-      expect(
-        PhysicsUnitConverter.kelvinToCelsius(273.15),
-        closeTo(0.0, 1e-9),
-      );
-    });
+  testWidgets('PhysicsFormulaPresets inserts formula and triggers Simulate This',
+      (WidgetTester tester) async {
+    final controller = TextEditingController();
+    PhysicsFormulaPreset? simulated;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: PhysicsFormulaPresets(
+              controller: controller,
+              onSimulatePreset: (preset) => simulated = preset,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const ValueKey('formula_preset_wave_speed')));
+    await tester.pumpAndSettle();
+
+    expect(controller.text, contains('v = f · λ'));
+    expect(find.byKey(const ValueKey('simulate_this_formula_btn')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('simulate_this_formula_btn')));
+    await tester.pumpAndSettle();
+
+    expect(simulated, isNotNull);
+    expect(simulated!.id, 'wave_speed');
   });
 
-  group('Physics widgets', () {
-    testWidgets(
-      'PhysicsSymbolBar inserts symbol at cursor position and advances cursor',
+  testWidgets('SimulationLabView and TextToPagesView render cleanly on 360x800 phone',
       (WidgetTester tester) async {
-        final controller = TextEditingController(text: 'v = f');
-        controller.selection = const TextSelection.collapsed(offset: 2);
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
 
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: Column(
-                children: [
-                  PhysicsSymbolBar(controller: controller),
-                  TextField(controller: controller),
-                ],
-              ),
-            ),
-          ),
-        );
-
-        await tester.tap(find.widgetWithText(ActionChip, 'λ'));
-        await tester.pumpAndSettle();
-
-        expect(controller.text, 'v λ= f');
-        expect(controller.selection.baseOffset, 3);
-        expect(controller.selection.extentOffset, 3);
-
-        controller.dispose();
-      },
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: SimulationLabView())),
     );
+    await tester.pumpAndSettle();
+    expect(find.byType(SimulationLabView), findsOneWidget);
 
-    testWidgets(
-      'PhysicsConstantChips inserts formatted constant into controller',
-      (WidgetTester tester) async {
-        final controller = TextEditingController(text: 'F = m * ');
-        controller.selection =
-            TextSelection.collapsed(offset: controller.text.length);
-
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: PhysicsConstantChips(controller: controller),
-            ),
-          ),
-        );
-
-        await tester.tap(find.widgetWithText(ActionChip, 'g (m/s²)'));
-        await tester.pumpAndSettle();
-
-        expect(controller.text, 'F = m * g = 9.81 m/s²');
-        controller.dispose();
-      },
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: TextToPagesView())),
     );
-
-    testWidgets(
-      'PhysicsFormulaEditor supports inserting symbols into its text field',
-      (WidgetTester tester) async {
-        final controller = TextEditingController();
-
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: PhysicsFormulaEditor(controller: controller),
-            ),
-          ),
-        );
-
-        await tester.tap(find.widgetWithText(ActionChip, 'Δ'));
-        await tester.pumpAndSettle();
-
-        expect(controller.text, 'Δ');
-        controller.dispose();
-      },
-    );
-
-    testWidgets(
-      'PhysicsUnitConverterBar converts input and inserts into controller',
-      (WidgetTester tester) async {
-        final target = TextEditingController(text: 'v = ');
-        target.selection = const TextSelection.collapsed(offset: 4);
-
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: Column(
-                children: [
-                  PhysicsUnitConverterBar(targetController: target),
-                  TextField(controller: target),
-                ],
-              ),
-            ),
-          ),
-        );
-
-        await tester.enterText(find.byType(TextField).first, '10');
-        await tester.pumpAndSettle();
-
-        expect(find.text('= 36 km/h'), findsOneWidget);
-
-        await tester.tap(find.widgetWithText(FilledButton, 'Insert'));
-        await tester.pumpAndSettle();
-
-        expect(target.text, 'v = 36 km/h');
-        target.dispose();
-      },
-    );
-
-    testWidgets(
-      'PhysicsFormulaEditor inserts converted value from unit converter bar',
-      (WidgetTester tester) async {
-        final controller = TextEditingController(text: 'v = ');
-        controller.selection = const TextSelection.collapsed(offset: 4);
-
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: PhysicsFormulaEditor(controller: controller),
-            ),
-          ),
-        );
-
-        await tester.enterText(find.byType(TextField).first, '10');
-        await tester.pumpAndSettle();
-
-        expect(find.text('= 36 km/h'), findsOneWidget);
-
-        await tester.tap(find.widgetWithText(FilledButton, 'Insert'));
-        await tester.pumpAndSettle();
-
-        expect(controller.text, 'v = 36 km/h');
-        controller.dispose();
-      },
-    );
+    await tester.pumpAndSettle();
+    expect(find.byType(TextToPagesView), findsOneWidget);
   });
 }

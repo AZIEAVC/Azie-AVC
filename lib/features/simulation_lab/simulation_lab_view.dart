@@ -1,3 +1,4 @@
+import '../../core/widgets/physics_formula_presets.dart';
 import 'dart:math' as math;
 import 'package:azie_avc/core/widgets/physics_formula_editor.dart';
 import 'package:flutter/material.dart';
@@ -161,6 +162,17 @@ class _SimulationLabViewState extends State<SimulationLabView> {
     });
   }
 
+  void _applyFormulaPreset(PhysicsFormulaPreset preset) {
+    setState(() {
+      if (preset.parameters.containsKey('frequency')) {
+        _frequency = preset.parameters['frequency']!.clamp(0.5, 5.0);
+      }
+      if (preset.parameters.containsKey('amplitude')) {
+        _amplitude = preset.parameters['amplitude']!.clamp(0.2, 2.5);
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -269,6 +281,7 @@ class _SimulationLabViewState extends State<SimulationLabView> {
                 Text('Formula & Unit Notes', style: theme.textTheme.titleMedium),
                 const SizedBox(height: 8),
                 PhysicsFormulaEditor(
+            onSimulateFormula: _applyFormulaPreset,
                   controller: _formulaController,
                   hintText: 'Enter wave or oscillator formula...',
                 ),

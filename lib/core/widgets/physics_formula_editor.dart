@@ -1,3 +1,4 @@
+import 'physics_formula_presets.dart';
 import 'package:azie_avc/core/widgets/physics_constant_chips.dart';
 import 'package:azie_avc/core/widgets/physics_symbol_bar.dart';
 import 'package:azie_avc/core/widgets/physics_unit_converter_bar.dart';
@@ -8,6 +9,8 @@ class PhysicsFormulaEditor extends StatefulWidget {
   final String hintText;
   final int maxLines;
   final bool showUnitConverter;
+  final bool showFormulaPresets;
+  final ValueChanged<PhysicsFormulaPreset>? onSimulateFormula;
   final PhysicsConversionMode initialConversionMode;
 
   const PhysicsFormulaEditor({
@@ -16,6 +19,8 @@ class PhysicsFormulaEditor extends StatefulWidget {
     this.hintText = 'Enter physics formula...',
     this.maxLines = 3,
     this.showUnitConverter = true,
+    this.showFormulaPresets = true,
+    this.onSimulateFormula,
     this.initialConversionMode = PhysicsConversionMode.mpsToKph,
   });
 
@@ -49,6 +54,13 @@ class _PhysicsFormulaEditorState extends State<PhysicsFormulaEditor> {
       children: [
         PhysicsSymbolBar(controller: _controller),
         PhysicsConstantChips(controller: _controller),
+        if (widget.showFormulaPresets) ...[
+          PhysicsFormulaPresets(
+            controller: widget.controller,
+            onSimulatePreset: widget.onSimulateFormula,
+          ),
+          const SizedBox(height: 8),
+        ],
         if (widget.showUnitConverter)
           PhysicsUnitConverterBar(
             targetController: _controller,
