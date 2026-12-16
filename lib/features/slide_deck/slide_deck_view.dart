@@ -4,8 +4,8 @@ import '../../core/persistence/workspace_store.dart';
 class SlideDeckView extends StatefulWidget {
   final String title;
   final WorkspaceStore? workspaceStore;
-  final Map<String, dynamic>? initialState;
-  final ValueChanged<Map<String, dynamic>>? onStateChanged;
+  final <Map<String, dynamic>>? initialState;
+  final ValueChanged<<Map<String, dynamic>>>? onStateChanged;
 
   const SlideDeckView({
     super.key,
@@ -32,7 +32,7 @@ class _SlideDeckViewState extends State<SlideDeckView> {
     final rawSlides = state?['slides'];
     _slides = rawSlides is List && rawSlides.isNotEmpty
         ? rawSlides
-            .whereType>()
+            .whereType<<Map<String, dynamic>>>()
             .map((m) => Map<String, dynamic>.from(m))
             .toList()
         : [
@@ -62,119 +62,177 @@ class _SlideDeckViewState extends State<SlideDeckView> {
     super.dispose();
   }
 
-  void _syncControllersToSlide(int index) {
-    _titleController.text = (_slides[index]['title'] as String?) ?? '';
-    _bodyController.text = (_slides[index]['body'] as String?) ?? '';
+  void _syncCurrentSlide() {
+    if (_slides.isEmpty) return;
+    _slides[_currentSlide] = {
+      ..._slides[_currentSlide],
+      'title': _titleController.text.trim().isEmpty
+          ? 'Slide ${_currentSlide + 1}'
+          : _titleController.text.trim(),
+      'body': _bodyController.text,
+    };
   }
 
-  Future<void> _persist() async {
-    final payload = {
+  void _emitState() {
+    _syncCurrentSlide();
+    widget.onStateChanged?.call(<String, dynamic>{
       'slides': _slides,
       'currentSlide': _currentSlide,
-    };
-    widget.onStateChanged?.call(payload);
-    await widget.workspaceStore?.updateModuleState('slide_deck', payload);
+    });
+  }
+
+  void _selectSlide(int index) {
+    _syncCurrentSlide();
+    setState(() {
+      _currentSlide = index.clamp(0, _slides.length - 1);
+      final slide = _slides[_currentSlide];
+      _titleController.text = (slide['title'] as String?) ?? '';
+      _bodyController.text = (slide['body'] as String?) ?? '';
+    });
+    _emitState();
   }
 
   void _addSlide() {
+    _syncCurrentSlide();
+    final nextIndex = _slides.length;
     setState(() {
       _slides.add({
-        'id': 'slide_${DateTime.now().microsecondsSinceEpoch}',
-        'title': 'Slide ${_slides.length + 1}',
-        'body': 'Add key points or imported study notes here.',
+        'id': 'slide_${nextIndex + 1}_${DateTime.now().millisecondsSinceEpoch}',
+        'title': 'Slide ${nextIndex + 1}',
+        'body': '',
       });
-      _currentSlide = _slides.length - 1;
-      _syncControllersToSlide(_currentSlide);
+      _currentSlide = nextIndex;
+      _titleController.text = 'Slide ${nextIndex + 1}';
+      _bodyController.text = '';
     });
-    _persist();
+    _emitState();
+  }
+
+  void _removeCurrentSlide() {
+    if (_slides.length <= 1) return;
+    setState(() {
+      _slides.removeAt(_currentSlide);
+      _currentSlide = _currentSlide.clamp(0, _slides.length - 1);
+      final slide = _slides[_currentSlide];
+      _titleController.text = (slide['title'] as String?) ?? '';
+      _bodyController.text = (slide['body'] as String?) ?? '';
+    });
+    _emitState();
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.title),
-        actions: [
-          IconButton(
-            tooltip: 'Add New Slide',
-            onPressed: _addSlide,
-            icon: const Icon(Icons.add_box_outlined),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  IconButton.filledTonal(
-                    onPressed: _currentSlide > 0
-                        ? () {
-                            setState(() {
-                              _currentSlide -= 1;
-                              _syncControllersToSlide(_currentSlide);
-                            });
-                            _persist();
-                          }
-                        : null,
-                    icon: const Icon(Icons.chevron_left),
-                  ),
-                  Text(
-                    'Slide ${_currentSlide + 1} of ${_slides.length}',
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  IconButton.filledTonal(
-                    onPressed: _currentSlide < _slides.length - 1
-                        ? () {
-                            setState(() {
-                              _currentSlide += 1;
-                              _syncControllersToSlide(_currentSlide);
-                            });
-                            _persist();
-                          }
-                        : null,
-                    icon: const Icon(Icons.chevron_right),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _titleController,
-                decoration: const InputDecoration(
-                  labelText: 'Slide Title',
-                  border: OutlineInputBorder(),
+    final previewTitle = _titleController.text.trim().isEmpty
+        ? 'Untitled Slide'
+        : _titleController.text.trim();
+    final previewBody = _bodyController.text.trim().isEmpty
+        ? 'Add key lesson points or formulas below.'
+        : _bodyController.text.trim();
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(widget.title, style: theme.textTheme.titleLarge),
+            Wrap(
+              spacing: 8,
+              children: [
+                FilledButton.icon(
+                  onPressed: _addSlide,
+                  icon: const Icon(Icons.add),
+                  label: const Text('Add Slide'),
                 ),
-                onChanged: (val) {
-                  _slides[_currentSlide]['title'] = val;
-                  _persist();
-                },
-              ),
-              const SizedBox(height: 12),
-              Expanded(
-                child: TextField(
-                  controller: _bodyController,
-                  maxLines: null,
-                  expands: true,
-                  textAlignVertical: TextAlignVertical.top,
-                  decoration: const InputDecoration(
-                    labelText: 'Slide Content',
-                    border: OutlineInputBorder(),
+                if (_slides.length > 1)
+                  OutlinedButton.icon(
+                    onPressed: _removeCurrentSlide,
+                    icon: const Icon(Icons.delete_outline),
+                    label: const Text('Remove'),
                   ),
-                  onChanged: (val) {
-                    _slides[_currentSlide]['body'] = val;
-                    _persist();
-                  },
-                ),
-              ),
-            ],
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 42,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: _slides.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            itemBuilder: (context, index) {
+              final label =
+                  (_slides[index]['title'] as String?)?.trim().isNotEmpty == true
+                      ? (_slides[index]['title'] as String).trim()
+                      : 'Slide ${index + 1}';
+              return ChoiceChip(
+                label: Text('${index + 1}. $label'),
+                selected: index == _currentSlide,
+                onSelected: (_) => _selectSlide(index),
+              );
+            },
           ),
         ),
-      ),
+        const SizedBox(height: 12),
+        Card(
+          color: theme.colorScheme.surfaceContainerHighest,
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'SLIDE ${_currentSlide + 1} OF ${_slides.length}',
+                  style: theme.textTheme.labelSmall,
+                ),
+                const SizedBox(height: 6),
+                Text(previewTitle, style: theme.textTheme.headlineSmall),
+                const SizedBox(height: 8),
+                Text(previewBody, style: theme.textTheme.bodyMedium),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Edit Slide', style: theme.textTheme.titleMedium),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _titleController,
+                  decoration: const InputDecoration(
+                    border: OutlineInputBorder(),
+                    labelText: 'Slide Title',
+                  ),
+                  onChanged: (_) {
+                    setState(() {});
+                    _emitState();
+                  },
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _bodyController,
+                  maxLines: 5,
+                  decoration: const InputDecoration(
+                    border: OutlineInputBorder(),
+                    labelText: 'Slide Notes & Key Points',
+                  ),
+                  onChanged: (_) {
+                    setState(() {});
+                    _emitState();
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
