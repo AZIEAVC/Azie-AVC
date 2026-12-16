@@ -59,7 +59,12 @@ class WorkspaceStore {
     await tempFile.rename(target.path);
   }
 
-  Future> updateModuleState(
+  Future<Map<String, dynamic>> saveModuleState(
+    String moduleKey,
+    Map<String, dynamic> moduleState,
+  ) => updateModuleState(moduleKey, moduleState);
+
+  Future<Map<String, dynamic>> updateModuleState(
     String moduleKey,
     Map<String, dynamic> moduleState,
   ) async {
@@ -134,7 +139,7 @@ class WorkspaceStore {
     return encoder.convert(data);
   }
 
-  Future> importWorkspaceJson(String rawJson) async {
+  Future<Map<String, dynamic>> importWorkspaceJson(String rawJson) async {
     final trimmed = rawJson.trim();
     if (trimmed.isEmpty) {
       throw const FormatException('Workspace JSON is empty.');

@@ -131,7 +131,7 @@ class _TextToPagesViewState extends State<TextToPagesView> {
 
     if (blocks.isEmpty) return;
 
-    final generated = List<Map<String, dynamic>>[];
+    final generated = <Map<String, dynamic>>[];
     for (var i = 0; i < blocks.length; i++) {
       final lines = blocks[i].split('\n');
       final rawTitle = lines.first.replaceAll(':', '').trim();

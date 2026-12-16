@@ -4,8 +4,8 @@ import '../../core/persistence/workspace_store.dart';
 class InteractiveCanvasView extends StatefulWidget {
   final String title;
   final WorkspaceStore? workspaceStore;
-  final <Map<String, dynamicMap<String, dynamic>Map<String, dynamic>? initialState;
-  final ValueChanged<<Map<String, dynamicMap<String, dynamic>Map<String, dynamic>Map<String, dynamic>? onStateChanged;
+  final Map<String, dynamic>? initialState;
+  final ValueChanged<Map<String, dynamic>>? onStateChanged;
 
   const InteractiveCanvasView({
     super.key,
@@ -201,7 +201,7 @@ class _InteractiveCanvasViewState extends State<InteractiveCanvasView> {
                 onPanEnd: (_) {
                   if (_activeStroke.isNotEmpty) {
                     setState(() {
-                      _strokes.add(List<OffsetMap<String, dynamic>.from(_activeStroke));
+                      _strokes.add(List<Offset>.from(_activeStroke));
                       _strokeColors.add(_selectedColorValue);
                       _activeStroke = [];
                     });

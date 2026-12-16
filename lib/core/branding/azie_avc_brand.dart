@@ -155,15 +155,18 @@ class _AeMonogramPainter extends CustomPainter {
 
     canvas.drawRect(rect, bgPaint);
 
-    // arcPaint removed
+    final arcPaint = Paint()
       ..color = accent.withValues(alpha: 0.85)
       ..style = PaintingStyle.stroke
       ..strokeWidth = size.width * 0.06
       ..strokeCap = StrokeCap.round;
     canvas.drawArc(
-      Rect.fromLTWH(
-        size.width
-
+      Rect.fromLTWH(size.width * 0.14, size.height * 0.14, size.width * 0.72, size.height * 0.72),
+      0.4,
+      5.4,
+      false,
+      arcPaint,
+    );
   @override
   bool shouldRepaint(covariant _AeMonogramPainter oldDelegate) => false;
 }

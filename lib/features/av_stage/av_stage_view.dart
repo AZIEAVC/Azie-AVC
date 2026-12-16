@@ -368,7 +368,9 @@ class _AvStageViewState extends State<AvStageView> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                for (final _ in const [0]) ...[],
+
+    final activeParticipants =
+        _stageState.participants.where((p) => p.isOnStage).toList();
 
     return Scaffold(
       appBar: AppBar(

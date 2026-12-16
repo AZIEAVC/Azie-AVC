@@ -1048,7 +1048,7 @@ class _WorkspaceHomeScreenState extends State<WorkspaceHomeScreen> {
         key: ValueKey('mod_text_to_pages_${_workspaceRevision}_$_pagesRevision'),
         workspaceStore: _store,
         initialState: _moduleState('text_to_pages'),
-        onSendPageToSlideDeck: _sendPageToSlideDeck,
+        onSendPageToSlideDeck: (page) => _sendPageToSlideDeck((page['title'] as String?) ?? 'Study Page'),
         onStateChanged: (s) => _handleModuleStateChanged('text_to_pages', s),
       ),
       SlideDeckView(

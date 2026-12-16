@@ -5,7 +5,7 @@ class SlideDeckView extends StatefulWidget {
   final String title;
   final WorkspaceStore? workspaceStore;
   final Map<String, dynamic>? initialState;
-  final ValueChanged>? onStateChanged;
+  final ValueChanged<Map<String, dynamic>>? onStateChanged;
 
   const SlideDeckView({
     super.key,
@@ -20,7 +20,7 @@ class SlideDeckView extends StatefulWidget {
 }
 
 class _SlideDeckViewState extends State<SlideDeckView> {
-  late List> _slides;
+  late List<Map<String, dynamic>> _slides;
   int _currentSlide = 0;
   late TextEditingController _titleController;
   late TextEditingController _bodyController;
@@ -32,7 +32,7 @@ class _SlideDeckViewState extends State<SlideDeckView> {
     final rawSlides = state?['slides'];
     _slides = rawSlides is List && rawSlides.isNotEmpty
         ? rawSlides
-            .whereType>()
+            .whereType<Map>()
             .map((m) => Map<String, dynamic>.from(m))
             .toList()
         : [
@@ -45,7 +45,7 @@ class _SlideDeckViewState extends State<SlideDeckView> {
           ];
 
     _currentSlide = ((state?['currentSlide'] as num?)?.toInt() ?? 0)
-        .clamp(0, _slides.length - 1);
+        .toInt().clamp(0, _slides.length - 1);
 
     _titleController = TextEditingController(
       text: (_slides[_currentSlide]['title'] as String?) ?? '',
@@ -84,7 +84,7 @@ class _SlideDeckViewState extends State<SlideDeckView> {
   void _selectSlide(int index) {
     _syncCurrentSlide();
     setState(() {
-      _currentSlide = index.clamp(0, _slides.length - 1);
+      _currentSlide = index.toInt().clamp(0, _slides.length - 1);
       final slide = _slides[_currentSlide];
       _titleController.text = (slide['title'] as String?) ?? '';
       _bodyController.text = (slide['body'] as String?) ?? '';
@@ -112,7 +112,7 @@ class _SlideDeckViewState extends State<SlideDeckView> {
     if (_slides.length <= 1) return;
     setState(() {
       _slides.removeAt(_currentSlide);
-      _currentSlide = _currentSlide.clamp(0, _slides.length - 1);
+      _currentSlide = _currentSlide.toInt().clamp(0, _slides.length - 1);
       final slide = _slides[_currentSlide];
       _titleController.text = (slide['title'] as String?) ?? '';
       _bodyController.text = (slide['body'] as String?) ?? '';
