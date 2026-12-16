@@ -151,5 +151,32 @@ void main() {
         target.dispose();
       },
     );
+
+    testWidgets(
+      'PhysicsFormulaEditor inserts converted value from unit converter bar',
+      (WidgetTester tester) async {
+        final controller = TextEditingController(text: 'v = ');
+        controller.selection = const TextSelection.collapsed(offset: 4);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: PhysicsFormulaEditor(controller: controller),
+            ),
+          ),
+        );
+
+        await tester.enterText(find.byType(TextField).first, '10');
+        await tester.pumpAndSettle();
+
+        expect(find.text('= 36 km/h'), findsOneWidget);
+
+        await tester.tap(find.widgetWithText(FilledButton, 'Insert'));
+        await tester.pumpAndSettle();
+
+        expect(controller.text, 'v = 36 km/h');
+        controller.dispose();
+      },
+    );
   });
 }
