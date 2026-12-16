@@ -321,6 +321,7 @@ class _TextToPagesViewState extends State<TextToPagesView> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
+            isExpanded: true,
                   initialValue: _diagramType,
                   decoration: const InputDecoration(
                     border: OutlineInputBorder(),
@@ -329,15 +330,15 @@ class _TextToPagesViewState extends State<TextToPagesView> {
                   items: const [
                     DropdownMenuItem(
                       value: 'free_body_diagram',
-                      child: Text('Free-Body Diagram (FBD)'),
+                      child: Text('Free-Body Diagram (FBD)', maxLines: 1, overflow: TextOverflow.ellipsis),
                     ),
                     DropdownMenuItem(
                       value: 'motion_chart',
-                      child: Text('Kinematics / Wave Chart'),
+                      child: Text('Kinematics / Wave Chart', maxLines: 1, overflow: TextOverflow.ellipsis),
                     ),
                     DropdownMenuItem(
                       value: 'none',
-                      child: Text('Text & Formulas Only'),
+                      child: Text('Text & Formulas Only', maxLines: 1, overflow: TextOverflow.ellipsis),
                     ),
                   ],
                   onChanged: (val) {
