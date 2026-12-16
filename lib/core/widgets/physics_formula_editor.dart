@@ -1,17 +1,22 @@
-import 'package:flutter/material.dart';
 import 'package:azie_avc/core/widgets/physics_constant_chips.dart';
 import 'package:azie_avc/core/widgets/physics_symbol_bar.dart';
+import 'package:azie_avc/core/widgets/physics_unit_converter_bar.dart';
+import 'package:flutter/material.dart';
 
 class PhysicsFormulaEditor extends StatefulWidget {
   final TextEditingController? controller;
   final String hintText;
   final int maxLines;
+  final bool showUnitConverter;
+  final PhysicsConversionMode initialConversionMode;
 
   const PhysicsFormulaEditor({
     super.key,
     this.controller,
-    this.hintText = 'Write a formula or physics problem...',
+    this.hintText = 'Enter physics formula...',
     this.maxLines = 3,
+    this.showUnitConverter = true,
+    this.initialConversionMode = PhysicsConversionMode.mpsToKph,
   });
 
   @override
@@ -19,8 +24,8 @@ class PhysicsFormulaEditor extends StatefulWidget {
 }
 
 class _PhysicsFormulaEditorState extends State<PhysicsFormulaEditor> {
-  late final TextEditingController _controller;
-  late final bool _ownsController;
+  late TextEditingController _controller;
+  late bool _ownsController;
 
   @override
   void initState() {
@@ -44,6 +49,11 @@ class _PhysicsFormulaEditorState extends State<PhysicsFormulaEditor> {
       children: [
         PhysicsSymbolBar(controller: _controller),
         PhysicsConstantChips(controller: _controller),
+        if (widget.showUnitConverter)
+          PhysicsUnitConverterBar(
+            targetController: _controller,
+            initialMode: widget.initialConversionMode,
+          ),
         const SizedBox(height: 8),
         TextField(
           controller: _controller,
