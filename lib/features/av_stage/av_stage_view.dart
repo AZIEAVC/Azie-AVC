@@ -7,7 +7,7 @@ class AvStageView extends StatefulWidget {
   final String title;
   final WorkspaceStore? workspaceStore;
   final Map<String, dynamic>? initialState;
-  final ValueChanged>? onStateChanged;
+  final ValueChanged<Map<String, dynamic>>? onStateChanged;
 
   const AvStageView({
     super.key,
