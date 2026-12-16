@@ -167,6 +167,7 @@ class _AeMonogramPainter extends CustomPainter {
       false,
       arcPaint,
     );
+  }
   @override
   bool shouldRepaint(covariant _AeMonogramPainter oldDelegate) => false;
 }

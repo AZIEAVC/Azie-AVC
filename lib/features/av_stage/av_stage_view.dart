@@ -368,6 +368,17 @@ class _AvStageViewState extends State<AvStageView> {
                   ),
                 ),
                 const SizedBox(height: 12),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
     final activeParticipants =
         _stageState.participants.where((p) => p.isOnStage).toList();
@@ -462,6 +473,17 @@ class _AvStageViewState extends State<AvStageView> {
                 ),
               ),
               const SizedBox(height: 12),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
               Card(
                 elevation: 1,
                 child: Padding(
@@ -551,6 +573,17 @@ class _AvStageViewState extends State<AvStageView> {
                 ),
               ),
               const SizedBox(height: 12),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
               for (int i = 0; i < _stageState.participants.length; i++)
                 Card(
                   margin: const EdgeInsets.only(bottom: 8),
