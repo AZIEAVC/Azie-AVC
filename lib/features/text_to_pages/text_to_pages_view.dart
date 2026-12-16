@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/persistence/workspace_store.dart';
 
 class TextToPagesView extends StatefulWidget {
@@ -322,7 +322,7 @@ class _TextToPagesViewState extends State<TextToPagesView> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
-                  value: _diagramType,
+                  initialValue: _diagramType,
                   decoration: const InputDecoration(
                     border: OutlineInputBorder(),
                     labelText: 'Attached Visual / Diagram Block',

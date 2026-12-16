@@ -1,6 +1,6 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
-import 'package:flutter/material.dart' as material;
+import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' as material;
 import 'package:flutter/services.dart';
 import '../../core/branding/azie_avc_brand.dart';
 import '../../core/governance/avc_governance_and_bandwidth_models.dart';
@@ -399,7 +399,7 @@ class _WorkspaceHomeScreenState extends State<WorkspaceHomeScreen> {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<SessionScope>(
-                      value: selectedScope,
+                      initialValue: selectedScope,
                       decoration: const InputDecoration(
                         labelText: 'Allowed Scope',
                         border: OutlineInputBorder(),
