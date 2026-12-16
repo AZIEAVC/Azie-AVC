@@ -70,8 +70,8 @@ class SimulationPreset {
 
 class SimulationLabView extends StatefulWidget {
   final String title;
-  final <Map<String, dynamic>>? initialState;
-  final ValueChanged<<Map<String, dynamic>>>? onStateChanged;
+  final Map<String, dynamic>? initialState;
+  final ValueChangedMap<String, dynamic>? onStateChanged;
 
   const SimulationLabView({
     super.key,

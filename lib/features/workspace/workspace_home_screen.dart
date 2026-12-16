@@ -44,6 +44,7 @@ class _WorkspaceHomeScreenState extends State<WorkspaceHomeScreen> {
   int _workspaceRevision = 0;
   int _pagesRevision = 0;
   int _deckRevision = 0;
+    int _stageRevision = 0;
 
   @override
   void initState() {
@@ -316,6 +317,122 @@ class _WorkspaceHomeScreenState extends State<WorkspaceHomeScreen> {
       _selectedIndex = 2;
     });
   }
+
+    Future<void> _pushItemToAvStage(Map<String, dynamic> item, String toastLabel) async {
+      final latest = await _store.loadWorkspace();
+      final stageState = latest['modules'] is Map &&
+              (latest['modules'] as Map)['av_stage'] is Map
+          ? Map<String, dynamic>.from(
+              (latest['modules'] as Map)['av_stage'] as Map,
+            )
+          : <String, dynamic>{};
+
+      final existingItems = <Map<String, dynamic>>[];
+      if (stageState['stagedItems'] is List) {
+        for (final raw in (stageState['stagedItems'] as List)) {
+          if (raw is Map) {
+            existingItems.add(Map<String, dynamic>.from(raw));
+          }
+        }
+      }
+      existingItems.add(item);
+
+      final updatedStageState = {
+        ...stageState,
+        'stagedItems': existingItems,
+        'activeStageItem': item,
+      };
+
+      await _store.updateModuleState('av_stage', updatedStageState);
+      final refreshed = await _store.loadWorkspace();
+      refreshed['activeModule'] = 'av_stage';
+      await _store.saveWorkspace(refreshed);
+
+      if (!mounted) return;
+      setState(() {
+        _workspaceData = refreshed;
+        _stageRevision += 1;
+        _selectedIndex = 4;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(toastLabel),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
+
+    Future<void> _sendActiveSlideToAvStage() async {
+      final latest = await _store.loadWorkspace();
+      final modules = latest['modules'] is Map
+          ? Map<String, dynamic>.from(latest['modules'] as Map)
+          : <String, dynamic>{};
+      final deck = modules['slide_deck'] is Map
+          ? Map<String, dynamic>.from(modules['slide_deck'] as Map)
+          : <String, dynamic>{};
+      final slides = deck['slides'] is List ? (deck['slides'] as List) : const [];
+      final idx = ((deck['currentSlide'] as num?)?.toInt() ?? 0).clamp(
+        0,
+        slides.isEmpty ? 0 : slides.length - 1,
+      );
+      final currentMap = slides.isNotEmpty && slides[idx] is Map
+          ? Map<String, dynamic>.from(slides[idx] as Map)
+          : <String, dynamic>{
+              'id': 'slide_1',
+              'title': 'Slide 1',
+              'body': '',
+            };
+
+      final title = ((currentMap['title'] as String?) ?? '').trim().isEmpty
+          ? 'Slide ${idx + 1}'
+          : (currentMap['title'] as String).trim();
+      final body = ((currentMap['body'] as String?) ?? '').trim();
+
+      await _pushItemToAvStage(
+        {
+          'id': 'stage_slide_${DateTime.now().microsecondsSinceEpoch}',
+          'type': 'slide',
+          'title': title,
+          'summary': body,
+          'payload': currentMap,
+          'timestamp': DateTime.now().toIso8601String(),
+        },
+        'Sent slide "$title" to AV Stage',
+      );
+    }
+
+    Future<void> _sendSimulationSnapshotToAvStage() async {
+      final latest = await _store.loadWorkspace();
+      final modules = latest['modules'] is Map
+          ? Map<String, dynamic>.from(latest['modules'] as Map)
+          : <String, dynamic>{};
+      final sim = modules['simulation_lab'] is Map
+          ? Map<String, dynamic>.from(modules['simulation_lab'] as Map)
+          : <String, dynamic>{};
+
+      final presetId = (sim['presetId'] as String?) ?? 'steady_harmonic';
+      final amp = ((sim['amplitude'] as num?)?.toDouble() ?? 22.0).toStringAsFixed(1);
+      final freq = ((sim['frequency'] as num?)?.toDouble() ?? 1.5).toStringAsFixed(2);
+      final damp = ((sim['damping'] as num?)?.toDouble() ?? 0.0).toStringAsFixed(2);
+      final scrubPct =
+          (((sim['scrubFraction'] as num?)?.toDouble() ?? 1.0) * 100).round();
+
+      final summary =
+          'Preset: $presetId | A=$amp, f=$freq Hz, damping=$damp, scrub=$scrubPct%';
+
+      await _pushItemToAvStage(
+        {
+          'id': 'stage_sim_${DateTime.now().microsecondsSinceEpoch}',
+          'type': 'simulation',
+          'title': 'Sim Snapshot: $presetId',
+          'summary': summary,
+          'payload': sim,
+          'timestamp': DateTime.now().toIso8601String(),
+        },
+        'Sent simulation snapshot to AV Stage',
+      );
+    }
 
   Future<void> _showAddMiniAdminDialog(
     BandwidthAndDomainPolicy currentPolicy,
@@ -952,7 +1069,7 @@ class _WorkspaceHomeScreenState extends State<WorkspaceHomeScreen> {
             _handleModuleStateChanged('interactive_canvas', s),
       ),
       AvStageView(
-        key: ValueKey('mod_av_stage_$_workspaceRevision'),
+        key: ValueKey('mod_av_stage_${_workspaceRevision}_${_stageRevision}'),
         workspaceStore: _store,
         initialState: _moduleState('av_stage'),
         onStateChanged: (s) => _handleModuleStateChanged('av_stage', s),
