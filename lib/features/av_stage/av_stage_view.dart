@@ -262,6 +262,26 @@ class _AvStageViewState extends State<AvStageView> {
                 final payloadMap = activeItem?['payload'] is Map
                     ? Map<String, dynamic>.from(activeItem!['payload'] as Map)
                     : null;
+    final activeParticipants =
+        _stageState.participants.where((p) => p.isOnStage).toList();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.title),
+        actions: [
+          IconButton(
+            tooltip: 'Add Participant or Remote Feed',
+            onPressed: _showAddParticipantDialog,
+            icon: const Icon(Icons.person_add_alt_1),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
                 Card(
                   elevation: 1,
                   child: Padding(
@@ -448,6 +468,11 @@ class _AvStageViewState extends State<AvStageView> {
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    );,
+            ],
           ),
         ),
       ),
