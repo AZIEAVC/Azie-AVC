@@ -6,6 +6,7 @@ import 'package:azie_avc/core/widgets/physics_formula_editor.dart';
 import 'package:azie_avc/core/widgets/physics_symbol_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:azie_avc/core/widgets/physics_unit_converter_bar.dart';
 
 void main() {
   group('PhysicsUnitConverter', () {
