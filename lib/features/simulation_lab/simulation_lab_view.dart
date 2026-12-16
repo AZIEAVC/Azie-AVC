@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:azie_avc/core/widgets/physics_formula_editor.dart';
 import 'package:flutter/material.dart';
 
 class SimulationPreset {
@@ -71,7 +72,7 @@ class SimulationPreset {
 class SimulationLabView extends StatefulWidget {
   final String title;
   final Map<String, dynamic>? initialState;
-  final ValueChanged<Map<String, dynamic>>? onStateChanged;
+  final ValueChanged>? onStateChanged;
 
   const SimulationLabView({
     super.key,
@@ -92,11 +93,13 @@ class _SimulationLabViewState extends State<SimulationLabView> {
   double _phaseOffset = 0.0;
   double _secondaryWaveWeight = 0.0;
   double _scrubFraction = 1.0;
+  late final TextEditingController _formulaController;
 
   @override
   void initState() {
     super.initState();
     final state = widget.initialState;
+    String initialFormula = '';
     if (state != null) {
       _presetId = (state['presetId'] as String?) ?? 'steady_harmonic';
       final fallback = SimulationPreset.byId(_presetId);
@@ -119,7 +122,17 @@ class _SimulationLabViewState extends State<SimulationLabView> {
       _scrubFraction = ((state['scrubFraction'] as num?)?.toDouble() ??
               fallback.scrubFraction)
           .clamp(0.1, 1.0);
+      initialFormula = (state['formula'] as String?) ?? '';
     }
+    _formulaController = TextEditingController(text: initialFormula);
+    _formulaController.addListener(_emitState);
+  }
+
+  @override
+  void dispose() {
+    _formulaController.removeListener(_emitState);
+    _formulaController.dispose();
+    super.dispose();
   }
 
   void _applyPreset(SimulationPreset preset) {
@@ -144,6 +157,7 @@ class _SimulationLabViewState extends State<SimulationLabView> {
       'phaseOffset': _phaseOffset,
       'secondaryWaveWeight': _secondaryWaveWeight,
       'scrubFraction': _scrubFraction,
+      'formula': _formulaController.text,
     });
   }
 
@@ -240,6 +254,23 @@ class _SimulationLabViewState extends State<SimulationLabView> {
                     setState(() => _scrubFraction = v);
                     _emitState();
                   },
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Formula & Unit Notes', style: theme.textTheme.titleMedium),
+                const SizedBox(height: 8),
+                PhysicsFormulaEditor(
+                  controller: _formulaController,
+                  hintText: 'Enter wave or oscillator formula...',
                 ),
               ],
             ),
