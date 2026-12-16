@@ -434,6 +434,44 @@ class _WorkspaceHomeScreenState extends State<WorkspaceHomeScreen> {
       );
     }
 
+    Future<void> _sendCanvasSnapshotToAvStage() async {
+      final latest = await _store.loadWorkspace();
+      final modules = latest['modules'] is Map
+          ? Map<String, dynamic>.from(latest['modules'] as Map)
+          : <String, dynamic>{};
+      final canvas = modules['interactive_canvas'] is Map
+          ? Map<String, dynamic>.from(modules['interactive_canvas'] as Map)
+          : <String, dynamic>{};
+
+      final rawStrokes = canvas['strokes'];
+      final strokeCount = rawStrokes is List ? rawStrokes.length : 0;
+      var pointCount = 0;
+      if (rawStrokes is List) {
+        for (final stroke in rawStrokes) {
+          if (stroke is List) {
+            pointCount += stroke.length;
+          } else if (stroke is Map && stroke['points'] is List) {
+            pointCount += (stroke['points'] as List).length;
+          }
+        }
+      }
+
+      final toolMode = (canvas['toolMode'] as String?) ?? 'pen';
+      final summary = 'Strokes: $strokeCount | Points: $pointCount | Tool: $toolMode';
+
+      await _pushItemToAvStage(
+        {
+          'id': 'stage_canvas_${DateTime.now().microsecondsSinceEpoch}',
+          'type': 'canvas',
+          'title': 'Canvas Snapshot ($strokeCount strokes)',
+          'summary': summary,
+          'payload': canvas,
+          'timestamp': DateTime.now().toIso8601String(),
+        },
+        'Sent canvas snapshot to AV Stage',
+      );
+    }
+
   Future<void> _showAddMiniAdminDialog(
     BandwidthAndDomainPolicy currentPolicy,
     ValueChanged<BandwidthAndDomainPolicy> onPolicyUpdated,
