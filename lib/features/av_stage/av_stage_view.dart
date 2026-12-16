@@ -543,18 +543,6 @@ class _AvStageViewState extends State<AvStageView> {
                 ),
               ),
               const SizedBox(height: 12),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-              for (int i = 0; i < _stageState.participants.length; i++)
               for (int i = 0; i < _stageState.participants.length; i++)
                 Card(
                   margin: const EdgeInsets.only(bottom: 8),
