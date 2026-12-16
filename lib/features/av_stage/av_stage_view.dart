@@ -22,6 +22,30 @@ class AvStageView extends StatefulWidget {
 }
 
 class _AvStageViewState extends State<AvStageView> {
+  final List<Map<String, dynamic>> _stagedItems = [];
+  Map<String, dynamic>? _activeStageItem;
+
+  void _hydrateStagedItemsFromInitial() {
+    _stagedItems.clear();
+    _activeStageItem = null;
+    final init = widget.initialState;
+    if (init == null) return;
+    final rawList = init['stagedItems'];
+    if (rawList is List) {
+      for (final raw in rawList) {
+        if (raw is Map) {
+          _stagedItems.add(Map<String, dynamic>.from(raw));
+        }
+      }
+    }
+    final rawActive = init['activeStageItem'];
+    if (rawActive is Map) {
+      _activeStageItem = Map<String, dynamic>.from(rawActive);
+    } else if (_stagedItems.isNotEmpty) {
+      _activeStageItem = Map<String, dynamic>.from(_stagedItems.last);
+    }
+  }
+
   late AvStageState _stageState;
   late NativeTransportMode _transportMode;
   late bool _localRecordingEnabled;
@@ -31,6 +55,7 @@ class _AvStageViewState extends State<AvStageView> {
   @override
   void initState() {
     super.initState();
+    _hydrateStagedItemsFromInitial();
     final state = widget.initialState;
     _stageState = AvStageState.fromMap(state);
 
@@ -62,6 +87,10 @@ class _AvStageViewState extends State<AvStageView> {
   Map<String, dynamic> _currentModuleMap() {
     return {
       ..._stageState.toMap(),
+      'stagedItems': _stagedItems.map((e) => Map<String, dynamic>.from(e)).toList(),
+      'activeStageItem': _activeStageItem == null
+          ? null
+          : Map<String, dynamic>.from(_activeStageItem!),
       'transport': {
         'transportMode': _transportMode.name,
         'allowExternalPlatformBridges': false,
@@ -228,7 +257,118 @@ class _AvStageViewState extends State<AvStageView> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final activeParticipants =
+    final activeItem = _activeStageItem ??
+                    (_stagedItems.isNotEmpty ? _stagedItems.last : null);
+                final payloadMap = activeItem?['payload'] is Map
+                    ? Map<String, dynamic>.from(activeItem!['payload'] as Map)
+                    : null;
+                Card(
+                  elevation: 1,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'On-Stage Content (${_stagedItems.length})',
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            if (_stagedItems.isNotEmpty)
+                              TextButton.icon(
+                                onPressed: () {
+                                  setState(() {
+                                    _stagedItems.clear();
+                                    _activeStageItem = null;
+                                  });
+                                  _persistState();
+                                },
+                                icon: const Icon(Icons.clear_all, size: 18),
+                                label: const Text('Clear'),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        if (activeItem == null)
+                          const Text(
+                            'No slide or simulation snapshot staged yet. Use the top bar in Workspace to send content here.',
+                          )
+                        else ...[
+                          Row(
+                            children: [
+                              Chip(
+                                label: Text(
+                                  ((activeItem['type'] as String?) ?? 'item').toUpperCase(),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  (activeItem['title'] as String?) ?? 'Staged Item',
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (((activeItem['summary'] as String?) ?? '').trim().isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            Text((activeItem['summary'] as String).trim()),
+                          ],
+                          if (payloadMap != null && payloadMap.isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.surfaceContainerHighest,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                payloadMap.entries
+                                    .map((e) => '${e.key}: ${e.value}')
+                                    .join(' · '),
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            ),
+                          ],
+                          if (_stagedItems.length > 1) ...[
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 6,
+                              children: [
+                                for (final staged in _stagedItems)
+                                  ChoiceChip(
+                                    label: Text(
+                                      (staged['title'] as String?) ?? 'Item',
+                                    ),
+                                    selected: staged['id'] != null &&
+                                        staged['id'] == activeItem['id'],
+                                    onSelected: (selected) {
+                                      if (!selected) return;
+                                      setState(() {
+                                        _activeStageItem =
+                                            Map<String, dynamic>.from(staged);
+                                      });
+                                      _persistState();
+                                    },
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                final activeParticipants =
         _stageState.participants.where((p) => p.isOnStage).toList();
 
     return Scaffold(
