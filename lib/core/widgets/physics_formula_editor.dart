@@ -56,7 +56,7 @@ class _PhysicsFormulaEditorState extends State<PhysicsFormulaEditor> {
         PhysicsConstantChips(controller: _controller),
         if (widget.showFormulaPresets) ...[
           PhysicsFormulaPresets(
-            controller: widget.controller,
+            controller: _controller,
             onSimulatePreset: widget.onSimulateFormula,
           ),
           const SizedBox(height: 8),
