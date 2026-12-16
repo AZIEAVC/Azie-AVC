@@ -7,7 +7,7 @@ class TextToPagesView extends StatefulWidget {
   final WorkspaceStore? workspaceStore;
   final Map<String, dynamic>? initialState;
   final void Function(Map<String, dynamic> page)? onSendPageToSlideDeck;
-  final ValueChanged>? onStateChanged;
+  final ValueChanged<Map<String, dynamic>>? onStateChanged;
 
   const TextToPagesView({
     super.key,
@@ -34,7 +34,7 @@ class _TextToPagesViewState extends State<TextToPagesView> {
     'p = m · v',
   ];
 
-  late List> _pages;
+  late List<Map<String, dynamic>> _pages;
   int _activePageIndex = 0;
   late TextEditingController _rawTextController;
   late TextEditingController _pageTitleController;
@@ -48,7 +48,7 @@ class _TextToPagesViewState extends State<TextToPagesView> {
     final rawPages = state?['pages'];
     if (rawPages is List && rawPages.isNotEmpty) {
       _pages = rawPages
-          .whereType()
+          .whereType<Map>()
           .map((p) => Map<String, dynamic>.from(p))
           .toList();
     } else {
@@ -134,7 +134,7 @@ class _TextToPagesViewState extends State<TextToPagesView> {
 
     if (blocks.isEmpty) return;
 
-    final generated = >[];
+    final generated = <Map<String, dynamic>>[];
     for (var i = 0; i < blocks.length; i++) {
       final lines = blocks[i].split('\n');
       final rawTitle = lines.first.replaceAll(':', '').trim();
