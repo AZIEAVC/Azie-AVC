@@ -454,6 +454,7 @@ class _AvStageViewState extends State<AvStageView> {
     );
   }
               Card(
+              Card(
                 elevation: 1,
                 child: Padding(
                   padding: const EdgeInsets.all(12),
@@ -553,6 +554,7 @@ class _AvStageViewState extends State<AvStageView> {
       ),
     );
   }
+              for (int i = 0; i < _stageState.participants.length; i++)
               for (int i = 0; i < _stageState.participants.length; i++)
                 Card(
                   margin: const EdgeInsets.only(bottom: 8),
