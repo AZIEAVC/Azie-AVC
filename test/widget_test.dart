@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:azie_avc/features/text_to_pages/text_to_pages_view.dart';
 import 'package:azie_avc/features/slide_deck/slide_deck_view.dart';
+import 'package:azie_avc/features/interactive_canvas/interactive_canvas_view.dart';
 
 void main() {
   testWidgets('TextToPagesView renders and converts draft into study pages',
@@ -41,5 +42,24 @@ void main() {
     await tester.pump();
 
     expect((latestState['slides'] as List?)?.length, 2);
+  });
+
+  testWidgets('InteractiveCanvasView renders toolbar and clears/emits state',
+      (WidgetTester tester) async {
+    <Map<String, dynamic>> latestState = {};
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: InteractiveCanvasView(
+            onStateChanged: (state) => latestState = state,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.textContaining('Interactive Canvas'), findsOneWidget);
+    await tester.tap(find.byTooltip('Clear Canvas'));
+    await tester.pump();
+    expect(latestState['strokes'], isEmpty);
   });
 }

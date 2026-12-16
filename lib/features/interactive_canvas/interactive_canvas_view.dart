@@ -4,8 +4,8 @@ import '../../core/persistence/workspace_store.dart';
 class InteractiveCanvasView extends StatefulWidget {
   final String title;
   final WorkspaceStore? workspaceStore;
-  final Map<String, dynamic>? initialState;
-  final ValueChanged<Map<String, dynamic>>? onStateChanged;
+  final <Map<String, dynamic>>? initialState;
+  final ValueChanged<<Map<String, dynamic>>>? onStateChanged;
 
   const InteractiveCanvasView({
     super.key,
@@ -20,8 +20,18 @@ class InteractiveCanvasView extends StatefulWidget {
 }
 
 class _InteractiveCanvasViewState extends State<InteractiveCanvasView> {
+  static const List<int> _paletteColors = [
+    0xFF00B8D9,
+    0xFF7C4DFF,
+    0xFF00E676,
+    0xFFFF5252,
+    0xFFFFAB40,
+  ];
+
   late List<List<Offset>> _strokes;
+  late List<int> _strokeColors;
   List<Offset> _activeStroke = [];
+  int _selectedColorValue = 0xFF00B8D9;
   String _toolMode = 'pen';
 
   @override
@@ -29,10 +39,15 @@ class _InteractiveCanvasViewState extends State<InteractiveCanvasView> {
     super.initState();
     final state = widget.initialState;
     _toolMode = (state?['toolMode'] as String?) ?? 'pen';
+    _selectedColorValue =
+        (state?['colorValue'] as int?) ?? _paletteColors.first;
     final rawStrokes = state?['strokes'];
+    final rawColors = state?['strokeColors'];
     _strokes = [];
+    _strokeColors = [];
     if (rawStrokes is List) {
-      for (final stroke in rawStrokes) {
+      for (var i = 0; i < rawStrokes.length; i++) {
+        final stroke = rawStrokes[i];
         if (stroke is List) {
           final pts = <Offset>[];
           for (final pt in stroke) {
@@ -45,14 +60,20 @@ class _InteractiveCanvasViewState extends State<InteractiveCanvasView> {
               );
             }
           }
-          if (pts.isNotEmpty) _strokes.add(pts);
+          if (pts.isNotEmpty) {
+            _strokes.add(pts);
+            final colorVal = (rawColors is List && i < rawColors.length && rawColors[i] is int)
+                ? rawColors[i] as int
+                : _selectedColorValue;
+            _strokeColors.add(colorVal);
+          }
         }
       }
     }
   }
 
   Future<void> _persist() async {
-    final serialized = _strokes
+    final serializedStrokes = _strokes
         .map(
           (stroke) => stroke
               .map((pt) => {'dx': pt.dx, 'dy': pt.dy})
@@ -60,158 +81,195 @@ class _InteractiveCanvasViewState extends State<InteractiveCanvasView> {
         )
         .toList();
 
-    final payload = {
+    final payload = <String, dynamic>{
       'toolMode': _toolMode,
-      'strokes': serialized,
+      'colorValue': _selectedColorValue,
+      'strokes': serializedStrokes,
+      'strokeColors': List<int>.from(_strokeColors),
     };
+
     widget.onStateChanged?.call(payload);
-    await widget.workspaceStore?.updateModuleState('interactive_canvas', payload);
+    final store = widget.workspaceStore;
+    if (store != null) {
+      await store.saveModuleState('interactive_canvas', payload);
+    }
+  }
+
+  void _undoStroke() {
+    if (_strokes.isEmpty) return;
+    setState(() {
+      _strokes.removeLast();
+      if (_strokeColors.isNotEmpty) {
+        _strokeColors.removeLast();
+      }
+    });
+    _persist();
+  }
+
+  void _clearCanvas() {
+    if (_strokes.isEmpty && _activeStroke.isEmpty) return;
+    setState(() {
+      _strokes.clear();
+      _strokeColors.clear();
+      _activeStroke = [];
+    });
+    _persist();
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.title),
-        actions: [
-          IconButton(
-            tooltip: 'Undo Last Stroke',
-            onPressed: _strokes.isEmpty
-                ? null
-                : () {
-                    setState(() => _strokes.removeLast());
-                    _persist();
-                  },
-            icon: const Icon(Icons.undo),
-          ),
-          IconButton(
-            tooltip: 'Clear Canvas',
-            onPressed: _strokes.isEmpty
-                ? null
-                : () {
-                    setState(() => _strokes.clear());
-                    _persist();
-                  },
-            icon: const Icon(Icons.delete_outline),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          child: Row(
             children: [
-              Row(
-                children: [
-                  ChoiceChip(
-                    label: const Text('Vector Pen'),
-                    selected: _toolMode == 'pen',
-                    onSelected: (v) {
-                      if (!v) return;
-                      setState(() => _toolMode = 'pen');
-                      _persist();
-                    },
-                  ),
-                  const SizedBox(width: 8),
-                  ChoiceChip(
-                    label: const Text('Diagram Marker'),
-                    selected: _toolMode == 'marker',
-                    onSelected: (v) {
-                      if (!v) return;
-                      setState(() => _toolMode = 'marker');
-                      _persist();
-                    },
-                  ),
-                  const Spacer(),
-                  Text(
-                    'Strokes: ${_strokes.length}',
-                    style: theme.textTheme.labelMedium,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
               Expanded(
-                child: Card(
-                  clipBehavior: Clip.antiAlias,
-                  child: GestureDetector(
-                    onPanStart: (details) {
-                      setState(() {
-                        _activeStroke = [details.localPosition];
-                      });
-                    },
-                    onPanUpdate: (details) {
-                      setState(() {
-                        _activeStroke = [..._activeStroke, details.localPosition];
-                      });
-                    },
-                    onPanEnd: (_) {
-                      if (_activeStroke.isNotEmpty) {
-                        setState(() {
-                          _strokes.add(_activeStroke);
-                          _activeStroke = [];
-                        });
-                        _persist();
-                      }
-                    },
-                    child: CustomPaint(
-                      size: Size.infinite,
-                      painter: _VectorCanvasPainter(
-                        strokes: _strokes,
-                        activeStroke: _activeStroke,
-                        strokeColor: theme.colorScheme.primary,
-                        strokeWidth: _toolMode == 'marker' ? 5.0 : 2.5,
-                      ),
-                    ),
-                  ),
+                child: Text(
+                  '${widget.title} (${_strokes.length} strokes)',
+                  style: theme.textTheme.titleMedium,
                 ),
+              ),
+              IconButton(
+                tooltip: 'Undo Stroke',
+                onPressed: _strokes.isEmpty ? null : _undoStroke,
+                icon: const Icon(Icons.undo),
+              ),
+              IconButton(
+                tooltip: 'Clear Canvas',
+                onPressed: _strokes.isEmpty ? null : _clearCanvas,
+                icon: const Icon(Icons.delete_sweep),
               ),
             ],
           ),
         ),
-      ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: [
+              for (final colorVal in _paletteColors) ...[
+                GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _selectedColorValue = colorVal;
+                      _toolMode = 'pen';
+                    });
+                    _persist();
+                  },
+                  child: Container(
+                    width: 28,
+                    height: 28,
+                    margin: const EdgeInsets.only(right: 8),
+                    decoration: BoxDecoration(
+                      color: Color(colorVal),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: _selectedColorValue == colorVal
+                            ? theme.colorScheme.onSurface
+                            : Colors.transparent,
+                        width: 2.5,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        Expanded(
+          child: Container(
+            margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: theme.colorScheme.outlineVariant),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: GestureDetector(
+                onPanStart: (details) {
+                  setState(() {
+                    _activeStroke = [details.localPosition];
+                  });
+                },
+                onPanUpdate: (details) {
+                  setState(() {
+                    _activeStroke.add(details.localPosition);
+                  });
+                },
+                onPanEnd: (_) {
+                  if (_activeStroke.isNotEmpty) {
+                    setState(() {
+                      _strokes.add(List<Offset>.from(_activeStroke));
+                      _strokeColors.add(_selectedColorValue);
+                      _activeStroke = [];
+                    });
+                    _persist();
+                  }
+                },
+                child: CustomPaint(
+                  size: Size.infinite,
+                  painter: _CanvasPainter(
+                    strokes: _strokes,
+                    strokeColors: _strokeColors,
+                    activeStroke: _activeStroke,
+                    activeColor: Color(_selectedColorValue),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
 
-class _VectorCanvasPainter extends CustomPainter {
+class _CanvasPainter extends CustomPainter {
   final List<List<Offset>> strokes;
+  final List<int> strokeColors;
   final List<Offset> activeStroke;
-  final Color strokeColor;
-  final double strokeWidth;
+  final Color activeColor;
 
-  _VectorCanvasPainter({
+  const _CanvasPainter({
     required this.strokes,
+    required this.strokeColors,
     required this.activeStroke,
-    required this.strokeColor,
-    required this.strokeWidth,
+    required this.activeColor,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = strokeColor
-      ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..style = PaintingStyle.stroke;
-
-    void drawList(List<Offset> pts) {
-      if (pts.isEmpty) return;
-      final path = Path()..moveTo(pts.first.dx, pts.first.dy);
-      for (int i = 1; i < pts.length; i++) {
-        path.lineTo(pts[i].dx, pts[i].dy);
-      }
-      canvas.drawPath(path, paint);
+    for (var i = 0; i < strokes.length; i++) {
+      final stroke = strokes[i];
+      if (stroke.length < 2) continue;
+      final paint = Paint()
+        ..color = Color(i < strokeColors.length ? strokeColors[i] : 0xFF00B8D9)
+        ..strokeWidth = 3.0
+        ..strokeCap = StrokeCap.round
+        ..style = PaintingStyle.stroke;
+      _drawPoints(canvas, stroke, paint);
     }
 
-    for (final s in strokes) {
-      drawList(s);
+    if (activeStroke.length >= 2) {
+      final paint = Paint()
+        ..color = activeColor
+        ..strokeWidth = 3.0
+        ..strokeCap = StrokeCap.round
+        ..style = PaintingStyle.stroke;
+      _drawPoints(canvas, activeStroke, paint);
     }
-    drawList(activeStroke);
+  }
+
+  void _drawPoints(Canvas canvas, List<Offset> pts, Paint paint) {
+    final path = Path()..moveTo(pts.first.dx, pts.first.dy);
+    for (var i = 1; i < pts.length; i++) {
+      path.lineTo(pts[i].dx, pts[i].dy);
+    }
+    canvas.drawPath(path, paint);
   }
 
   @override
-  bool shouldRepaint(covariant _VectorCanvasPainter oldDelegate) => true;
+  bool shouldRepaint(covariant _CanvasPainter oldDelegate) => true;
 }
