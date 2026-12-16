@@ -119,5 +119,37 @@ void main() {
         controller.dispose();
       },
     );
+
+    testWidgets(
+      'PhysicsUnitConverterBar converts input and inserts into controller',
+      (WidgetTester tester) async {
+        final target = TextEditingController(text: 'v = ');
+        target.selection = const TextSelection.collapsed(offset: 4);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Column(
+                children: [
+                  PhysicsUnitConverterBar(targetController: target),
+                  TextField(controller: target),
+                ],
+              ),
+            ),
+          ),
+        );
+
+        await tester.enterText(find.byType(TextField).first, '10');
+        await tester.pumpAndSettle();
+
+        expect(find.text('= 36 km/h'), findsOneWidget);
+
+        await tester.tap(find.widgetWithText(FilledButton, 'Insert'));
+        await tester.pumpAndSettle();
+
+        expect(target.text, 'v = 36 km/h');
+        target.dispose();
+      },
+    );
   });
 }
