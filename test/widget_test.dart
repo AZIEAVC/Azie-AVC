@@ -9,7 +9,7 @@ import 'package:azie_avc/features/interactive_canvas/interactive_canvas_view.dar
 void main() {
   testWidgets('TextToPagesView renders and converts draft into study pages',
       (WidgetTester tester) async {
-    <Map<String, dynamic>> latestState = {};
+    Map<String, dynamic> latestState = {};
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -29,7 +29,7 @@ void main() {
 
   testWidgets('SlideDeckView adds a slide and emits updated state',
       (WidgetTester tester) async {
-    <Map<String, dynamic>> latestState = {};
+    Map<String, dynamic> latestState = {};
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -48,7 +48,7 @@ void main() {
 
   testWidgets('InteractiveCanvasView renders toolbar and clears/emits state',
       (WidgetTester tester) async {
-    <Map<String, dynamic>> latestState = {};
+    Map<String, dynamic> latestState = {};
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -67,7 +67,7 @@ void main() {
 
   testWidgets('SimulationLabView switches preset and emits updated state',
       (WidgetTester tester) async {
-    <Map<String, dynamic>> latestState = {};
+    Map<String, dynamic> latestState = {};
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -85,7 +85,7 @@ void main() {
 
   testWidgets('AvStageView renders title and participant add button',
       (WidgetTester tester) async {
-    <Map<String, dynamic>> latestState = {};
+    Map<String, dynamic> latestState = {};
     await tester.pumpWidget(
       MaterialApp(
         home: AvStageView(
