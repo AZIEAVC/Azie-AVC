@@ -1,10 +1,21 @@
+import 'dart:io';
+
+import 'package:azie_avc/core/persistence/workspace_store.dart';
+import 'package:azie_avc/features/av_stage/av_stage_view.dart';
+import 'package:azie_avc/features/interactive_canvas/interactive_canvas_view.dart';
+import 'package:azie_avc/features/simulation_lab/simulation_lab_view.dart';
+import 'package:azie_avc/features/slide_deck/slide_deck_view.dart';
+import 'package:azie_avc/features/text_to_pages/text_to_pages_view.dart';
+import 'package:azie_avc/features/workspace/workspace_home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:azie_avc/features/text_to_pages/text_to_pages_view.dart';
-import 'package:azie_avc/features/simulation_lab/simulation_lab_view.dart';
-import 'package:azie_avc/features/av_stage/av_stage_view.dart';
-import 'package:azie_avc/features/slide_deck/slide_deck_view.dart';
-import 'package:azie_avc/features/interactive_canvas/interactive_canvas_view.dart';
+
+Future<WorkspaceStore> _createTempStore() async {
+  final dir = await Directory.systemTemp.createTemp('azie_avc_test_');
+  return WorkspaceStore(
+    customPath: '${dir.path}${Platform.pathSeparator}workspace.json',
+  );
+}
 
 void main() {
   testWidgets('TextToPagesView renders and converts draft into study pages',
@@ -97,5 +108,45 @@ void main() {
     expect(find.textContaining('AV Stage'), findsOneWidget);
     expect(find.byTooltip('Add Participant or Remote Feed'), findsOneWidget);
     expect(latestState, isEmpty);
+  });
+
+  testWidgets('WorkspaceStore exports and imports valid JSON cleanly',
+      (WidgetTester tester) async {
+    final store = await _createTempStore();
+    await store.updateModuleState('simulation_lab', {
+      'presetId': 'damped_oscillator',
+      'amplitude': 24.5,
+    });
+
+    final exported = await store.exportWorkspaceJson();
+    expect(exported, contains('damped_oscillator'));
+
+    await store.saveWorkspace(WorkspaceStore.defaultWorkspace());
+    final restored = await store.importWorkspaceJson(exported);
+    final sim = restored['modules']['simulation_lab'] as Map;
+    expect(sim['presetId'], 'damped_oscillator');
+    expect(sim['amplitude'], 24.5);
+
+    expect(
+      () => store.importWorkspaceJson('not valid json'),
+      throwsFormatException,
+    );
+  });
+
+  testWidgets('WorkspaceHomeScreen renders workspace and switches tabs',
+      (WidgetTester tester) async {
+    final store = await _createTempStore();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: WorkspaceHomeScreen(workspaceStore: store),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Inspect or Reset workspace.json'), findsOneWidget);
+
+    await tester.tap(find.text('Stage'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('AV Stage'), findsOneWidget);
   });
 }
