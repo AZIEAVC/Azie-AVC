@@ -9,103 +9,63 @@ class TextToPagesPanel extends StatefulWidget {
 }
 
 class _TextToPagesPanelState extends State<TextToPagesPanel> {
-  final TextEditingController _editorController = TextEditingController();
-  int _currentPage = 0;
-  double _fontScale = 1.0;
-  bool _includeDiagrams = true;
+  final TextEditingController _ctrl = TextEditingController();
+  int _page = 0; double _scale = 1.0; bool _diagrams = true; bool _loading = true;
   List<String> _pages = const [];
-  bool _loading = true;
 
-  @override void initState() { super.initState(); _loadSavedState(); }
+  @override void initState() { super.initState(); _load(); }
+  @override void dispose() { _ctrl.dispose(); super.dispose(); }
 
-  @override void dispose() { _editorController.dispose(); super.dispose(); }
-
-  Future<void> _loadSavedState() async {
-    final workspace = await widget.store.loadWorkspace();
-    final rawModules = workspace['modules'];
-    final mod = rawModules is Map ? rawModules[widget.moduleKey] : null;
+  Future<void> _load() async {
+    final ws = await widget.store.loadWorkspace();
+    final raw = ws['modules']; final mod = raw is Map ? raw[widget.moduleKey] : null;
     if (mod is Map && mounted) {
-      final text = (mod['sourceText'] as String?) ?? '';
-      final scale = ((mod['fontScale'] as num?) ?? 1.0).toDouble();
-      final diagrams = (mod['includeDiagrams'] as bool?) ?? true;
-      final savedPages = (mod['pages'] as List?)?.map((e) => e.toString()).toList() ?? const <String>[];
-      final computedPages = savedPages.isNotEmpty ? savedPages : _paginate(text, scale);
-      final idx = ((mod['currentPage'] as int?) ?? 0).clamp(0, computedPages.isEmpty ? 0 : computedPages.length - 1);
-      setState(() { _editorController.text = text; _fontScale = scale; _includeDiagrams = diagrams; _pages = computedPages; _currentPage = idx; _loading = false; });
+      final txt = (mod['sourceText'] as String?) ?? '';
+      final sc = ((mod['fontScale'] as num?) ?? 1.0).toDouble();
+      final diag = (mod['includeDiagrams'] as bool?) ?? true;
+      final saved = (mod['pages'] as List?)?.map((e) => e.toString()).toList() ?? const <String>[];
+      final pgs = saved.isNotEmpty ? saved : _paginate(txt, sc);
+      final idx = ((mod['currentPage'] as int?) ?? 0).clamp(0, pgs.isEmpty ? 0 : pgs.length - 1);
+      setState(() { _ctrl.text = txt; _scale = sc; _diagrams = diag; _pages = pgs; _page = idx; _loading = false; });
     } else if (mounted) { setState(() => _loading = false); }
   }
 
-  List<String> _paginate(String raw, double scale) {
-    final cleaned = raw.trim();
-    if (cleaned.isEmpty) return const [];
-    final maxChars = (420 / scale.clamp(0.7, 1.8)).round().clamp(160, 700);
-    final paragraphs = cleaned.split(RegExp(r'\n\s*\n'));
+  List<String> _paginate(String raw, double sc) {
+    final s = raw.trim(); if (s.isEmpty) return const [];
+    final cap = (420 / sc.clamp(0.7, 1.8)).round().clamp(160, 700);
     final out = <String>[];
-    final buf = StringBuffer();
-    void flush() { final s = buf.toString().trim(); if (s.isNotEmpty) { out.add(s); buf.clear(); } }
-    for (final para in paragraphs) {
-      final pTrim = para.trim();
-      if (pTrim.isEmpty) continue;
-      if (pTrim.length > maxChars) {
-        flush();
-        for (var i = 0; i < pTrim.length; i += maxChars) {
-          final end = (i + maxChars < pTrim.length) ? i + maxChars : pTrim.length;
-          out.add(pTrim.substring(i, end).trim());
-        }
-      } else {
-        final nextLen = buf.isEmpty ? pTrim.length : buf.length + 2 + pTrim.length;
-        if (nextLen > maxChars) flush();
-        if (buf.isNotEmpty) buf.write('\n\n');
-        buf.write(pTrim);
-      }
+    for (var i = 0; i < s.length; i += cap) {
+      final end = (i + cap < s.length) ? i + cap : s.length;
+      out.add(s.substring(i, end).trim());
     }
-    flush();
     return out;
   }
 
-  bool _hasDiagramHint(String pageText) {
-    final lower = pageText.toLowerCase();
-    return lower.contains('[diagram]') || lower.contains('diagram') || lower.contains('free-body') || lower.contains('graph');
-  }
-
-  Future<void> _reflowAndPersist({int? targetPage}) async {
-    final nextPages = _paginate(_editorController.text, _fontScale);
-    final maxIdx = nextPages.isEmpty ? 0 : nextPages.length - 1;
-    final nextIdx = (targetPage ?? _currentPage).clamp(0, maxIdx);
-    setState(() { _pages = nextPages; _currentPage = nextIdx; });
-    final payload = Map<String, dynamic>.from({
-      'sourceText': _editorController.text,
-      'currentPage': _currentPage,
-      'fontScale': _fontScale,
-      'includeDiagrams': _includeDiagrams,
-      'pages': _pages,
-    });
-    await widget.store.updateModuleState(widget.moduleKey, payload);
+  Future<void> _save({int? nextPage}) async {
+    final pgs = _paginate(_ctrl.text, _scale);
+    final idx = (nextPage ?? _page).clamp(0, pgs.isEmpty ? 0 : pgs.length - 1);
+    setState(() { _pages = pgs; _page = idx; });
+    await widget.store.updateModuleState(widget.moduleKey, Map<String, dynamic>.from({'sourceText': _ctrl.text, 'currentPage': _page, 'fontScale': _scale, 'includeDiagrams': _diagrams, 'pages': _pages}));
   }
 
   @override Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
-    final activeText = _pages.isNotEmpty && _currentPage < _pages.length ? _pages[_currentPage] : 'No pages generated yet.';
-    final showDiagramBadge = _includeDiagrams && _pages.isNotEmpty && _hasDiagramHint(activeText);
+    final body = _pages.isNotEmpty && _page < _pages.length ? _pages[_page] : 'No pages yet.';
+    final hasDiag = _diagrams && (body.toLowerCase().contains('diagram') || body.toLowerCase().contains('free-body'));
     return ListView(padding: const EdgeInsets.all(16), children: [
-      TextField(controller: _editorController, maxLines: 5, decoration: const InputDecoration(labelText: 'Lesson / Study Source Text', border: OutlineInputBorder()), onChanged: (_) => _reflowAndPersist()),
-      const SizedBox(height: 12),
-      Row(children: [
-        Expanded(child: Text('Font Scale: ${_fontScale.toStringAsFixed(2)}x')),
-        Expanded(child: Slider(value: _fontScale.clamp(0.8, 1.5), min: 0.8, max: 1.5, onChanged: (v) => setState(() => _fontScale = v), onChangeEnd: (_) => _reflowAndPersist())),
-      ]),
-      SwitchListTile(title: const Text('Highlight Diagram & Free-Body Callouts'), value: _includeDiagrams, onChanged: (v) { setState(() => _includeDiagrams = v); _reflowAndPersist(); }),
-      const Divider(height: 24),
+      TextField(controller: _ctrl, maxLines: 4, decoration: const InputDecoration(labelText: 'Source Text', border: OutlineInputBorder()), onChanged: (_) => _save()),
+      Slider(value: _scale.clamp(0.8, 1.5), min: 0.8, max: 1.5, onChanged: (v) => setState(() => _scale = v), onChangeEnd: (_) => _save()),
+      SwitchListTile(title: const Text('Diagram Callouts'), value: _diagrams, onChanged: (v) { setState(() => _diagrams = v); _save(); }),
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Text(_pages.isEmpty ? 'Page 0 of 0' : 'Page ${_currentPage + 1} of ${_pages.length}'),
+        Text(_pages.isEmpty ? 'Page 0/0' : 'Page ${_page + 1}/${_pages.length}'),
         Row(children: [
-          IconButton(icon: const Icon(Icons.chevron_left), onPressed: _currentPage > 0 ? () => _reflowAndPersist(targetPage: _currentPage - 1) : null),
-          IconButton(icon: const Icon(Icons.chevron_right), onPressed: _currentPage + 1 < _pages.length ? () => _reflowAndPersist(targetPage: _currentPage + 1) : null),
+          IconButton(icon: const Icon(Icons.chevron_left), onPressed: _page > 0 ? () => _save(nextPage: _page - 1) : null),
+          IconButton(icon: const Icon(Icons.chevron_right), onPressed: _page + 1 < _pages.length ? () => _save(nextPage: _page + 1) : null),
         ]),
       ]),
       Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        if (showDiagramBadge) const Padding(padding: EdgeInsets.only(bottom: 8), child: Chip(label: Text('Diagram / Free-Body Callout'))),
-        Text(activeText, style: TextStyle(fontSize: 15 * _fontScale)),
+        if (hasDiag) const Padding(padding: EdgeInsets.only(bottom: 8), child: Chip(label: Text('Diagram Callout'))),
+        Text(body, style: TextStyle(fontSize: 15 * _scale)),
       ]))),
     ]);
   }
