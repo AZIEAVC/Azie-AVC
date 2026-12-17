@@ -165,12 +165,13 @@ class _SimulationLabViewState extends State<SimulationLabView> {
   void _applyFormulaPreset(PhysicsFormulaPreset preset) {
     setState(() {
       if (preset.parameters.containsKey('frequency')) {
-        _frequency = preset.parameters['frequency']!.clamp(0.5, 5.0);
+        _frequency = preset.parameters['frequency']!.clamp(0.2, 5.0);
       }
       if (preset.parameters.containsKey('amplitude')) {
-        _amplitude = preset.parameters['amplitude']!.clamp(0.2, 2.5);
+        _amplitude = preset.parameters['amplitude']!.clamp(2.0, 40.0);
       }
     });
+    _emitState();
   }
 
   @override
