@@ -10,7 +10,6 @@ import '../interactive_canvas/interactive_canvas_view.dart';
 import '../simulation_lab/simulation_lab_view.dart';
 import '../slide_deck/slide_deck_view.dart';
 import '../text_to_pages/text_to_pages_view.dart';
-import 'package:azie_avc/features/simulation_lab/simulation_lab_panel.dart';
 
 class WorkspaceHomeScreen extends StatefulWidget {
   final WorkspaceStore? workspaceStore;
