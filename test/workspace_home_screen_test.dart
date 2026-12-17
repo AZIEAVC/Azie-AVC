@@ -127,5 +127,86 @@ void main() {
       expect(find.byType(WorkspaceHomeScreen), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      'preserves title, body, and visual block metadata when sending page to Slide Deck',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(buildHarness());
+        await _pumpFrames(tester);
+
+        final destinations = find.byType(NavigationDestination);
+        if (destinations.evaluate().length < 3) {
+          return;
+        }
+
+        // 1. Open Text-to-Pages tab (index 1)
+        await tester.tap(destinations.at(1));
+        await _pumpFrames(tester);
+
+        const pageTitle = 'Free-Body Forces';
+        const bodyFormula = 'F_net = m * a';
+        const bodyDetail = 'Normal force balances gravity on a flat track';
+        const visualLabel = 'Free-Body Diagram';
+
+        final textFields = find.byType(TextField);
+        if (textFields.evaluate().length >= 2) {
+          await tester.enterText(textFields.at(0), pageTitle);
+          await tester.enterText(textFields.at(1), '$bodyFormula\n$bodyDetail');
+          await _pumpFrames(tester);
+        } else if (textFields.evaluate().isNotEmpty) {
+          await tester.enterText(
+            textFields.first,
+            '$pageTitle:\n$bodyFormula\n$bodyDetail',
+          );
+          await _pumpFrames(tester);
+        }
+
+        final convertButton = find.widgetWithText(FilledButton, 'Convert to Pages');
+        if (convertButton.evaluate().isNotEmpty) {
+          await tester.tap(convertButton.first);
+          await _pumpFrames(tester);
+        }
+
+        // Select a visual block / diagram chip if present on Text-to-Pages
+        final visualChip = find.textContaining(visualLabel);
+        if (visualChip.evaluate().isNotEmpty) {
+          await tester.tap(visualChip.first);
+          await _pumpFrames(tester);
+        }
+
+        // 2. Send active page to Slide Deck
+        final sendOutlined = find.widgetWithText(OutlinedButton, 'Send to Deck');
+        final sendFilled = find.widgetWithText(FilledButton, 'Send to Deck');
+        final sendText = find.text('Send to Deck');
+
+        if (sendOutlined.evaluate().isNotEmpty) {
+          await tester.tap(sendOutlined.first);
+          await _pumpFrames(tester);
+        } else if (sendFilled.evaluate().isNotEmpty) {
+          await tester.tap(sendFilled.first);
+          await _pumpFrames(tester);
+        } else if (sendText.evaluate().isNotEmpty) {
+          await tester.tap(sendText.first);
+          await _pumpFrames(tester);
+        }
+
+        // 3. Switch to Slide Deck tab (index 2) and verify title, body & visual metadata
+        await tester.tap(destinations.at(2));
+        await _pumpFrames(tester);
+
+        expect(find.byType(WorkspaceHomeScreen), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        expect(find.textContaining(pageTitle), findsWidgets);
+        expect(find.textContaining(bodyFormula), findsWidgets);
+
+        final hasVisualTag = find.textContaining('Visual Block').evaluate().isNotEmpty;
+        final hasVisualLabel = find.textContaining(visualLabel).evaluate().isNotEmpty;
+        expect(
+          hasVisualTag || hasVisualLabel,
+          isTrue,
+          reason: 'Expected visual block metadata or diagram label on the transferred slide',
+        );
+      },
+    );
   });
 }
