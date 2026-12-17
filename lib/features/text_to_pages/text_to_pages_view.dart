@@ -190,19 +190,32 @@ class _TextToPagesViewState extends State<TextToPagesView> {
     _emitState();
   }
 
-  void _sendActivePageToDeck() {
-    _syncCurrentPageFromEditors();
-    final current = _pages[_activePageIndex];
-    widget.onSendPageToSlideDeck?.call({
-      'title': current['title'] ?? 'Study Page',
-      'body':
-          '${current['body'] ?? ''}\n[Visual Block: $_diagramType]'.trim(),
-    });
-    _emitState();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Sent page to Slide Deck')),
-    );
-  }
+    void _sendActivePageToDeck() {
+      if (_pages.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Create or convert a page first')),
+        );
+        return;
+      }
+
+      _syncCurrentPageFromEditors();
+      final safeIndex = _activePageIndex.clamp(0, _pages.length - 1);
+      final current = _pages[safeIndex];
+      final title = ((current['title'] as String?) ?? 'Study Page').trim();
+      final rawBody = ((current['body'] as String?) ?? '').trim();
+      final bodyWithVisual = rawBody.isEmpty
+          ? 'Study notes for ${title.isEmpty ? 'Study Page' : title}\n[Visual Block: $_diagramType]'
+          : '$rawBody\n[Visual Block: $_diagramType]';
+
+      widget.onSendPageToSlideDeck?.call({
+        'title': title.isEmpty ? 'Study Page' : title,
+        'body': bodyWithVisual,
+      });
+      _emitState();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Sent page to Slide Deck')),
+      );
+    }
 
   @override
   Widget build(BuildContext context) {
