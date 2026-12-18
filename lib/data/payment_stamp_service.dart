@@ -61,6 +61,8 @@ class PaymentStampRecord {
 
 class PaymentStampService {
   static const String defaultIssuerName = 'Azanaw Eskeziaw Alemineh';
+  static const String defaultIssuerNameAmharic = 'አዛናው እስከዚያው አለሚነህ';
+  static const String defaultAppNameAmharic = 'አዚ ኤቪሲ የተቀናጀ መድረክ';
   static const String defaultAuthorityTitle =
       'Authorized Administrator & Payment Verification Officer';
   static const String defaultAppName = 'Azie AVC Integrated Platform';

@@ -63,7 +63,6 @@ class _PaymentStampViewState extends State<PaymentStampView> {
   }
 
   String _hiddenMarker(String code) {
-    // Encodes a subtle zero-width bit pattern derived from the HMAC code.
     final clean = code.replaceAll('-', '');
     final buffer = StringBuffer();
     for (var i = 0; i < clean.length && i < 4; i++) {
@@ -78,21 +77,20 @@ class _PaymentStampViewState extends State<PaymentStampView> {
     if (r == null) return;
     final zw = _hiddenMarker(r.verificationCode);
     final text =
-        'VERIFIED PAYMENT — ${r.appName}$zw\n'
+        'VERIFIED PAYMENT — ${r.appName} / ${PaymentStampService.defaultAppNameAmharic}$zw\n'
         'Authority: ${r.authorityTitle}\n'
-        'Issued By: ${r.issuerName}\n'
+        'Issued By: ${r.issuerName} / ${PaymentStampService.defaultIssuerNameAmharic}\n'
         'Stamp ID: ${r.stampId}\n'
         'Payer: ${r.payerName}\n'
         'Amount: ${r.amountText}\n'
         'Reference: ${r.paymentReference}\n'
         'Date: ${r.formattedDate}\n'
         'Time: ${r.formattedTime}\n'
-        'Issued (UTC): ${r.issuedAtIso}\n'
         'Code: ${r.verificationCode}';
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Signed receipt with anti-cheat marker copied.')),
+      const SnackBar(content: Text('Signed bilingual receipt copied.')),
     );
   }
 
@@ -108,7 +106,7 @@ class _PaymentStampViewState extends State<PaymentStampView> {
         ),
         const SizedBox(height: 6),
         const Text(
-          'Restricted to admin passphrase. Generates a circular security seal with HMAC micro-ticks, authority title, date, and time.',
+          'Bilingual circular seal (English & Amharic) with center logo, HMAC micro-ticks, authority title, date, and time.',
         ),
         const SizedBox(height: 12),
         TextField(
@@ -172,12 +170,12 @@ class _PaymentStampViewState extends State<PaymentStampView> {
             child: Column(
               children: <Widget>[
                 SizedBox(
-                  width: 260,
-                  height: 260,
+                  width: 310,
+                  height: 310,
                   child: CustomPaint(
-                    painter: _DigitalStampPainter(
+                    painter: _BilingualCircularStampPainter(
                       record: record,
-                      color: const Color(0xFF0B4F6C),
+                      primaryColor: const Color(0xFF0B4F6C),
                       accentColor: const Color(0xFF0F766E),
                     ),
                   ),
@@ -215,8 +213,12 @@ class _PaymentStampViewState extends State<PaymentStampView> {
                 children: <Widget>[
                   Text('Stamp ID: ${record.stampId}'),
                   Text('Authority: ${record.authorityTitle}'),
-                  Text('Issuer: ${record.issuerName}'),
-                  Text('App: ${record.appName}'),
+                  Text(
+                    'Issuer: ${record.issuerName} (${PaymentStampService.defaultIssuerNameAmharic})',
+                  ),
+                  Text(
+                    'App: ${record.appName} (${PaymentStampService.defaultAppNameAmharic})',
+                  ),
                   Text('Payer: ${record.payerName}'),
                   Text('Amount: ${record.amountText}'),
                   Text('Reference: ${record.paymentReference}'),
@@ -235,7 +237,7 @@ class _PaymentStampViewState extends State<PaymentStampView> {
           OutlinedButton.icon(
             onPressed: _copyVerificationText,
             icon: const Icon(Icons.copy),
-            label: const Text('Copy Receipt Summary'),
+            label: const Text('Copy Bilingual Receipt'),
           ),
         ],
       ],
@@ -243,33 +245,34 @@ class _PaymentStampViewState extends State<PaymentStampView> {
   }
 }
 
-class _DigitalStampPainter extends CustomPainter {
+class _BilingualCircularStampPainter extends CustomPainter {
   final PaymentStampRecord record;
-  final Color color;
+  final Color primaryColor;
   final Color accentColor;
 
-  const _DigitalStampPainter({
+  const _BilingualCircularStampPainter({
     required this.record,
-    required this.color,
+    required this.primaryColor,
     required this.accentColor,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final outerR = math.min(size.width, size.height) / 2 - 8;
-    final midR = outerR - 14;
-    final innerR = outerR - 30;
+    final outerR = math.min(size.width, size.height) / 2 - 4;
+    final textTrackR = outerR - 14;
+    final tickOuterR = outerR - 28;
+    final innerR = outerR - 44;
 
-    final ringPaint = Paint()
-      ..color = color
+    final outerPaint = Paint()
+      ..color = primaryColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.5;
+      ..strokeWidth = 3.0;
 
     final thinPaint = Paint()
-      ..color = color
+      ..color = primaryColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4;
+      ..strokeWidth = 1.3;
 
     final tickPaint = Paint()
       ..color = accentColor
@@ -277,139 +280,163 @@ class _DigitalStampPainter extends CustomPainter {
       ..strokeWidth = 1.2;
 
     final dotPaint = Paint()
-      ..color = accentColor.withOpacity(0.85)
+      ..color = accentColor.withOpacity(0.9)
       ..style = PaintingStyle.fill;
 
-    // Outer double security rings
-    canvas.drawCircle(center, outerR, ringPaint);
-    canvas.drawCircle(center, outerR - 5, thinPaint);
+    canvas.drawCircle(center, outerR, outerPaint);
+    canvas.drawCircle(center, tickOuterR, thinPaint);
     canvas.drawCircle(center, innerR, thinPaint);
 
-    // Hidden Feature 1: 72 deterministic micro-ticks keyed to HMAC verification code
+    // Curved bilingual text around the circular path:
+    // Top arc: Full Name (English + Amharic)
+    _drawArcText(
+      canvas: canvas,
+      center: center,
+      radius: textTrackR,
+      text: '${record.issuerName.toUpperCase()} • ${PaymentStampService.defaultIssuerNameAmharic}',
+      startAngle: -math.pi * 0.94,
+      sweepAngle: math.pi * 0.88,
+      clockwise: true,
+      style: TextStyle(
+        color: primaryColor,
+        fontSize: 8.6,
+        fontWeight: FontWeight.w700,
+      ),
+    );
+
+    // Bottom arc: App Full Name (English + Amharic)
+    _drawArcText(
+      canvas: canvas,
+      center: center,
+      radius: textTrackR,
+      text: '${record.appName.toUpperCase()} • ${PaymentStampService.defaultAppNameAmharic}',
+      startAngle: math.pi * 0.94,
+      sweepAngle: math.pi * 0.88,
+      clockwise: false,
+      style: TextStyle(
+        color: accentColor,
+        fontSize: 8.2,
+        fontWeight: FontWeight.w700,
+      ),
+    );
+
+    // Hidden Feature 1: 72 HMAC micro-ticks
     final cleanCode = record.verificationCode.replaceAll('-', '');
     for (var i = 0; i < 72; i++) {
       final angle = (2 * math.pi * i) / 72;
       final ch = cleanCode.isNotEmpty ? cleanCode.codeUnitAt(i % cleanCode.length) : 0;
       final isLong = ((ch + i) % 3) == 0;
-      final tickLen = isLong ? 7.5 : 3.5;
+      final len = isLong ? 7.0 : 3.2;
       final p1 = Offset(
-        center.dx + (outerR - 6) * math.cos(angle),
-        center.dy + (outerR - 6) * math.sin(angle),
+        center.dx + tickOuterR * math.cos(angle),
+        center.dy + tickOuterR * math.sin(angle),
       );
       final p2 = Offset(
-        center.dx + (outerR - 6 - tickLen) * math.cos(angle),
-        center.dy + (outerR - 6 - tickLen) * math.sin(angle),
+        center.dx + (tickOuterR - len) * math.cos(angle),
+        center.dy + (tickOuterR - len) * math.sin(angle),
       );
       canvas.drawLine(p1, p2, tickPaint);
     }
 
-    // Hidden Feature 2: 8 micro-dot checksum nodes around the inner border
-    final seedByte = int.tryParse(cleanCode.isNotEmpty ? cleanCode.substring(0, math.min(2, cleanCode.length)) : '0', radix: 16) ?? 0;
+    // Hidden Feature 2: 8 inner checksum dots
+    final seedByte = int.tryParse(
+          cleanCode.isNotEmpty ? cleanCode.substring(0, math.min(2, cleanCode.length)) : '0',
+          radix: 16,
+        ) ??
+        0;
     for (var b = 0; b < 8; b++) {
       final angle = (2 * math.pi * b) / 8 - math.pi / 2;
       final bitSet = ((seedByte >> b) & 1) == 1;
-      final r = bitSet ? innerR + 4.5 : innerR - 4.5;
-      final pt = Offset(center.dx + r * math.cos(angle), center.dy + r * math.sin(angle));
-      canvas.drawCircle(pt, bitSet ? 2.6 : 1.5, dotPaint);
+      final r = bitSet ? innerR + 4.0 : innerR - 4.0;
+      canvas.drawCircle(
+        Offset(center.dx + r * math.cos(angle), center.dy + r * math.sin(angle)),
+        bitSet ? 2.5 : 1.4,
+        dotPaint,
+      );
     }
 
-    // Subtle guilloché star lines inside center
-    final subtleStar = Paint()
-      ..color = color.withOpacity(0.10)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0;
-    canvas.drawCircle(center, midR * 0.58, subtleStar);
-
-    // Center monogram: A · አ · E
-    final monogram = TextPainter(
+    // Center logo mark: A · አ · E + VERIFIED PAID + HMAC Code
+    final logo = TextPainter(
       text: TextSpan(
         text: 'A · አ · E',
         style: TextStyle(
-          color: color,
-          fontSize: 22,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 1.5,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    monogram.paint(
-      canvas,
-      center - Offset(monogram.width / 2, monogram.height / 2 + 12),
-    );
-
-    final verified = TextPainter(
-      text: TextSpan(
-        text: 'VERIFIED PAID',
-        style: TextStyle(
-          color: accentColor,
-          fontSize: 13,
-          fontWeight: FontWeight.bold,
+          color: primaryColor,
+          fontSize: 23,
+          fontWeight: FontWeight.w900,
           letterSpacing: 1.4,
         ),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    verified.paint(
-      canvas,
-      center - Offset(verified.width / 2, -10),
-    );
+    logo.paint(canvas, center - Offset(logo.width / 2, logo.height / 2 + 16));
 
-    final codePainter = TextPainter(
+    final badge = TextPainter(
       text: TextSpan(
-        text: record.verificationCode,
+        text: 'VERIFIED PAID',
         style: TextStyle(
-          color: color,
-          fontSize: 9.5,
-          fontWeight: FontWeight.w600,
+          color: accentColor,
+          fontSize: 12.5,
+          fontWeight: FontWeight.bold,
+          letterSpacing: 1.2,
         ),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    codePainter.paint(
-      canvas,
-      center - Offset(codePainter.width / 2, -30),
-    );
+    badge.paint(canvas, center - Offset(badge.width / 2, -6));
 
-    final issuer = TextPainter(
+    final code = TextPainter(
       text: TextSpan(
-        text: record.issuerName.toUpperCase(),
+        text: record.verificationCode,
         style: TextStyle(
-          color: color,
-          fontSize: 8.5,
+          color: primaryColor,
+          fontSize: 9.2,
           fontWeight: FontWeight.w700,
         ),
       ),
       textDirection: TextDirection.ltr,
-      textAlign: TextAlign.center,
-    )..layout(maxWidth: innerR * 1.65);
-    issuer.paint(
-      canvas,
-      center - Offset(issuer.width / 2, innerR * 0.62),
-    );
+    )..layout();
+    code.paint(canvas, center - Offset(code.width / 2, 14));
+  }
 
-    final app = TextPainter(
-      text: TextSpan(
-        text: 'AZIE AVC INTEGRATED PLATFORM',
-        style: TextStyle(
-          color: color,
-          fontSize: 7.2,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-      textAlign: TextAlign.center,
-    )..layout(maxWidth: innerR * 1.65);
-    app.paint(
-      canvas,
-      center + Offset(-app.width / 2, innerR * 0.48),
-    );
+  void _drawArcText({
+    required Canvas canvas,
+    required Offset center,
+    required double radius,
+    required String text,
+    required double startAngle,
+    required double sweepAngle,
+    required bool clockwise,
+    required TextStyle style,
+  }) {
+    final chars = text.runes.map(String.fromCharCode).toList();
+    if (chars.isEmpty) return;
+
+    final step = sweepAngle / chars.length;
+    for (var i = 0; i < chars.length; i++) {
+      final angle = clockwise
+          ? startAngle + step * (i + 0.5)
+          : startAngle - step * (i + 0.5);
+      final tp = TextPainter(
+        text: TextSpan(text: chars[i], style: style),
+        textDirection: TextDirection.ltr,
+      )..layout();
+
+      canvas.save();
+      final pos = Offset(
+        center.dx + radius * math.cos(angle),
+        center.dy + radius * math.sin(angle),
+      );
+      canvas.translate(pos.dx, pos.dy);
+      canvas.rotate(clockwise ? angle + math.pi / 2 : angle - math.pi / 2);
+      tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+      canvas.restore();
+    }
   }
 
   @override
-  bool shouldRepaint(covariant _DigitalStampPainter oldDelegate) {
+  bool shouldRepaint(covariant _BilingualCircularStampPainter oldDelegate) {
     return oldDelegate.record != record ||
-        oldDelegate.color != color ||
+        oldDelegate.primaryColor != primaryColor ||
         oldDelegate.accentColor != accentColor;
   }
 }
