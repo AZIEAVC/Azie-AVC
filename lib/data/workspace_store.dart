@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -71,5 +72,39 @@ class WorkspaceStore {
       await saveWorkspaceJson(restored);
     }
     return restored;
+  }
+
+  File get _workspaceJsonFile => File('${workspaceDir.path}/workspace.json');
+
+  Future> loadWorkspaceJsonMap() async {
+    final file = _workspaceJsonFile;
+    if (!await file.exists()) {
+      return <String, dynamic>{};
+    }
+    final raw = await file.readAsString();
+    if (raw.trim().isEmpty) {
+      return <String, dynamic>{};
+    }
+    final decoded = jsonDecode(raw);
+    if (decoded is Map<String, dynamic>) {
+      return decoded;
+    }
+    if (decoded is Map) {
+      return Map<String, dynamic>.from(decoded);
+    }
+    return <String, dynamic>{};
+  }
+
+  Future<void> saveWorkspaceJsonMap(Map<String, dynamic> data) async {
+    if (!await workspaceDir.exists()) {
+      await workspaceDir.create(recursive: true);
+    }
+    final file = _workspaceJsonFile;
+    final tmp = File('${file.path}.tmp');
+    await tmp.writeAsString(jsonEncode(data), flush: true);
+    if (await file.exists()) {
+      await file.delete();
+    }
+    await tmp.rename(file.path);
   }
 }
