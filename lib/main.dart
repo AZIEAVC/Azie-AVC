@@ -1,47 +1,47 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
-import 'core/branding/azie_avc_brand.dart';
-import 'features/workspace/workspace_home_screen.dart';
+import 'package:path_provider/path_provider.dart';
 
-void main() {
+import 'data/workspace_store.dart';
+import 'screens/workspace_home_screen.dart';
+
+Future<Directory> resolveWorkspaceDirectory() async {
+  try {
+    final docsDir = await getApplicationDocumentsDirectory();
+    final workspaceDir = Directory('${docsDir.path}/azie_avc_workspace');
+    await workspaceDir.create(recursive: true);
+    return workspaceDir;
+  } on UnsupportedError {
+    final fallback = Directory(
+      '${Directory.systemTemp.path}/azie_avc_workspace',
+    );
+    await fallback.create(recursive: true);
+    return fallback;
+  }
+}
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const AzieAvcApp());
+  final workspaceDir = await resolveWorkspaceDirectory();
+  final store = WorkspaceStore(workspaceDir: workspaceDir);
+  runApp(AzieAvcApp(store: store));
 }
 
-class AzieAvcApp extends StatefulWidget {
-  const AzieAvcApp({super.key});
+class AzieAvcApp extends StatelessWidget {
+  final WorkspaceStore store;
 
-  static void setThemeMode(BuildContext context, ThemeMode mode) {
-    context.findAncestorStateOfType<_AzieAvcAppState>()?.setThemeMode(mode);
-  }
-
-  @override
-  State<AzieAvcApp> createState() => _AzieAvcAppState();
-}
-
-class _AzieAvcAppState extends State<AzieAvcApp> {
-  ThemeMode _themeMode = ThemeMode.light;
-
-  void setThemeMode(ThemeMode mode) {
-    if (_themeMode == mode) return;
-    setState(() => _themeMode = mode);
-  }
+  const AzieAvcApp({
+    super.key,
+    required this.store,
+  });
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: AzieAvcBrand.appName,
+      title: 'Azie AVC',
       debugShowCheckedModeBanner: false,
-      theme: AzieAvcBrand.lightTheme(),
-      darkTheme: AzieAvcBrand.darkTheme(),
-      themeMode: _themeMode,
-      home: WorkspaceHomeScreen(
-        isDarkTheme: _themeMode == ThemeMode.dark,
-        onToggleTheme: () {
-          setThemeMode(
-            _themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark,
-          );
-        },
-      ),
+      home: WorkspaceHomeScreen(store: store),
     );
   }
 }
