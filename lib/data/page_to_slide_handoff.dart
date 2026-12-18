@@ -25,14 +25,14 @@ class PageToSlideHandoff {
     };
   }
 
-  static List> pagesToSlides(List> pages) {
-    return >[
+  static List<Map<String, dynamic>> pagesToSlides(List<Map<String, dynamic>> pages) {
+    return <Map<String, dynamic>>[]
       for (var i = 0; i < pages.length; i++) pageToSlide(pages[i], slideIndex: i),
     ];
   }
 
   static String _extractBody(Map<String, dynamic> page) {
-    for (final key in const <String>['body', 'content', 'text', 'markdown']) {
+    for (final key in const <String<Map<String, dynamic>>[]'body', 'content', 'text', 'markdown']) {
       final value = page[key];
       if (value is String && value.trim().isNotEmpty) {
         return value.trim();
