@@ -62,11 +62,23 @@ class _PaymentStampViewState extends State<PaymentStampView> {
     });
   }
 
+  String _hiddenMarker(String code) {
+    // Encodes a subtle zero-width bit pattern derived from the HMAC code.
+    final clean = code.replaceAll('-', '');
+    final buffer = StringBuffer();
+    for (var i = 0; i < clean.length && i < 4; i++) {
+      final nibble = int.tryParse(clean[i], radix: 16) ?? 0;
+      buffer.write((nibble & 1) == 1 ? '\u200B' : '\u200C');
+    }
+    return buffer.toString();
+  }
+
   Future<void> _copyVerificationText() async {
     final r = _record;
     if (r == null) return;
+    final zw = _hiddenMarker(r.verificationCode);
     final text =
-        'VERIFIED PAYMENT — ${r.appName}\n'
+        'VERIFIED PAYMENT — ${r.appName}$zw\n'
         'Authority: ${r.authorityTitle}\n'
         'Issued By: ${r.issuerName}\n'
         'Stamp ID: ${r.stampId}\n'
@@ -80,7 +92,7 @@ class _PaymentStampViewState extends State<PaymentStampView> {
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Stamp verification receipt copied.')),
+      const SnackBar(content: Text('Signed receipt with anti-cheat marker copied.')),
     );
   }
 
@@ -96,7 +108,7 @@ class _PaymentStampViewState extends State<PaymentStampView> {
         ),
         const SizedBox(height: 6),
         const Text(
-          'Restricted to admin passphrase. Generates a signed offline stamp with authority title, date, and time.',
+          'Restricted to admin passphrase. Generates a circular security seal with HMAC micro-ticks, authority title, date, and time.',
         ),
         const SizedBox(height: 12),
         TextField(
@@ -160,16 +172,17 @@ class _PaymentStampViewState extends State<PaymentStampView> {
             child: Column(
               children: <Widget>[
                 SizedBox(
-                  width: 240,
-                  height: 240,
+                  width: 260,
+                  height: 260,
                   child: CustomPaint(
                     painter: _DigitalStampPainter(
                       record: record,
                       color: const Color(0xFF0B4F6C),
+                      accentColor: const Color(0xFF0F766E),
                     ),
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 Text(
                   record.authorityTitle,
                   textAlign: TextAlign.center,
@@ -233,17 +246,20 @@ class _PaymentStampViewState extends State<PaymentStampView> {
 class _DigitalStampPainter extends CustomPainter {
   final PaymentStampRecord record;
   final Color color;
+  final Color accentColor;
 
   const _DigitalStampPainter({
     required this.record,
     required this.color,
+    required this.accentColor,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final outerR = math.min(size.width, size.height) / 2 - 6;
-    final innerR = outerR - 22;
+    final outerR = math.min(size.width, size.height) / 2 - 8;
+    final midR = outerR - 14;
+    final innerR = outerR - 30;
 
     final ringPaint = Paint()
       ..color = color
@@ -253,13 +269,58 @@ class _DigitalStampPainter extends CustomPainter {
     final thinPaint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
+      ..strokeWidth = 1.4;
 
+    final tickPaint = Paint()
+      ..color = accentColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+
+    final dotPaint = Paint()
+      ..color = accentColor.withOpacity(0.85)
+      ..style = PaintingStyle.fill;
+
+    // Outer double security rings
     canvas.drawCircle(center, outerR, ringPaint);
-    canvas.drawCircle(center, outerR - 6, thinPaint);
+    canvas.drawCircle(center, outerR - 5, thinPaint);
     canvas.drawCircle(center, innerR, thinPaint);
 
-    // Center monogram: A / አ / E
+    // Hidden Feature 1: 72 deterministic micro-ticks keyed to HMAC verification code
+    final cleanCode = record.verificationCode.replaceAll('-', '');
+    for (var i = 0; i < 72; i++) {
+      final angle = (2 * math.pi * i) / 72;
+      final ch = cleanCode.isNotEmpty ? cleanCode.codeUnitAt(i % cleanCode.length) : 0;
+      final isLong = ((ch + i) % 3) == 0;
+      final tickLen = isLong ? 7.5 : 3.5;
+      final p1 = Offset(
+        center.dx + (outerR - 6) * math.cos(angle),
+        center.dy + (outerR - 6) * math.sin(angle),
+      );
+      final p2 = Offset(
+        center.dx + (outerR - 6 - tickLen) * math.cos(angle),
+        center.dy + (outerR - 6 - tickLen) * math.sin(angle),
+      );
+      canvas.drawLine(p1, p2, tickPaint);
+    }
+
+    // Hidden Feature 2: 8 micro-dot checksum nodes around the inner border
+    final seedByte = int.tryParse(cleanCode.isNotEmpty ? cleanCode.substring(0, math.min(2, cleanCode.length)) : '0', radix: 16) ?? 0;
+    for (var b = 0; b < 8; b++) {
+      final angle = (2 * math.pi * b) / 8 - math.pi / 2;
+      final bitSet = ((seedByte >> b) & 1) == 1;
+      final r = bitSet ? innerR + 4.5 : innerR - 4.5;
+      final pt = Offset(center.dx + r * math.cos(angle), center.dy + r * math.sin(angle));
+      canvas.drawCircle(pt, bitSet ? 2.6 : 1.5, dotPaint);
+    }
+
+    // Subtle guilloché star lines inside center
+    final subtleStar = Paint()
+      ..color = color.withOpacity(0.10)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0;
+    canvas.drawCircle(center, midR * 0.58, subtleStar);
+
+    // Center monogram: A · አ · E
     final monogram = TextPainter(
       text: TextSpan(
         text: 'A · አ · E',
@@ -281,7 +342,7 @@ class _DigitalStampPainter extends CustomPainter {
       text: TextSpan(
         text: 'VERIFIED PAID',
         style: TextStyle(
-          color: color,
+          color: accentColor,
           fontSize: 13,
           fontWeight: FontWeight.bold,
           letterSpacing: 1.4,
@@ -294,7 +355,7 @@ class _DigitalStampPainter extends CustomPainter {
       center - Offset(verified.width / 2, -10),
     );
 
-    final code = TextPainter(
+    final codePainter = TextPainter(
       text: TextSpan(
         text: record.verificationCode,
         style: TextStyle(
@@ -305,9 +366,9 @@ class _DigitalStampPainter extends CustomPainter {
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    code.paint(
+    codePainter.paint(
       canvas,
-      center - Offset(code.width / 2, -30),
+      center - Offset(codePainter.width / 2, -30),
     );
 
     final issuer = TextPainter(
@@ -321,7 +382,7 @@ class _DigitalStampPainter extends CustomPainter {
       ),
       textDirection: TextDirection.ltr,
       textAlign: TextAlign.center,
-    )..layout(maxWidth: innerR * 1.7);
+    )..layout(maxWidth: innerR * 1.65);
     issuer.paint(
       canvas,
       center - Offset(issuer.width / 2, innerR * 0.62),
@@ -332,13 +393,13 @@ class _DigitalStampPainter extends CustomPainter {
         text: 'AZIE AVC INTEGRATED PLATFORM',
         style: TextStyle(
           color: color,
-          fontSize: 7.5,
+          fontSize: 7.2,
           fontWeight: FontWeight.w600,
         ),
       ),
       textDirection: TextDirection.ltr,
       textAlign: TextAlign.center,
-    )..layout(maxWidth: innerR * 1.7);
+    )..layout(maxWidth: innerR * 1.65);
     app.paint(
       canvas,
       center + Offset(-app.width / 2, innerR * 0.48),
@@ -347,6 +408,8 @@ class _DigitalStampPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _DigitalStampPainter oldDelegate) {
-    return oldDelegate.record != record || oldDelegate.color != color;
+    return oldDelegate.record != record ||
+        oldDelegate.color != color ||
+        oldDelegate.accentColor != accentColor;
   }
 }
