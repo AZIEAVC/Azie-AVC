@@ -48,6 +48,11 @@ jobs:
   build-android-release:
     needs: analyze-and-verify
     runs-on: ubuntu-latest
+    env:
+      AZIE_KEYSTORE_BASE64: ${{ secrets.AZIE_KEYSTORE_BASE64 }}
+      AZIE_KEYSTORE_PASSWORD: ${{ secrets.AZIE_KEYSTORE_PASSWORD }}
+      AZIE_KEY_ALIAS: ${{ secrets.AZIE_KEY_ALIAS }}
+      AZIE_KEY_PASSWORD: ${{ secrets.AZIE_KEY_PASSWORD }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -67,6 +72,27 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Decode keystore and generate android/key.properties
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${AZIE_KEYSTORE_BASE64:-}" ] || \
+             [ -z "${AZIE_KEYSTORE_PASSWORD:-}" ] || \
+             [ -z "${AZIE_KEY_ALIAS:-}" ] || \
+             [ -z "${AZIE_KEY_PASSWORD:-}" ]; then
+            echo "Signing secrets not set; building unsigned/default release APK."
+            exit 0
+          fi
+
+          printf '%s' "$AZIE_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > android/key.jks
+          cat <<EOF > android/key.properties
+          storePassword=${AZIE_KEYSTORE_PASSWORD}
+          keyPassword=${AZIE_KEY_PASSWORD}
+          keyAlias=${AZIE_KEY_ALIAS}
+          storeFile=key.jks
+          EOF
+          echo "Generated android/key.jks and android/key.properties."
+
       - name: Build Android release APK
         run: flutter build apk --release
 
@@ -75,6 +101,11 @@ jobs:
           APK_PATH="build/app/outputs/flutter-apk/app-release.apk"
           sha256sum "$APK_PATH" > "build/app/outputs/flutter-apk/app-release.apk.sha256"
           cat "build/app/outputs/flutter-apk/app-release.apk.sha256"
+
+      - name: Clean up signing secrets from workspace
+        if: always()
+        run: |
+          rm -f android/key.properties android/key.jks
 
       - name: Upload Android release APK artifact
         uses: actions/upload-artifact@v4
