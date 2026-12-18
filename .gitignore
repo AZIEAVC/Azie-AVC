@@ -1,1 +1,9 @@
 *.save
+
+# Android release signing secrets
+android/key.properties
+key.properties
+*.jks
+*.keystore
+*.jks.b64
+*.keystore.b64
