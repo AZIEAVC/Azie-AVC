@@ -1,0 +1,46 @@
+name: Azie AVC CI & Safety Gates
+
+on:
+  push:
+    branches:
+      - master
+    tags:
+      - 'v*'
+  pull_request:
+    branches:
+      - master
+
+jobs:
+  analyze-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Run Flutter static analysis
+        run: flutter analyze
+
+      - name: Run Azie AVC safety, backup, simulation, and receipt tests
+        run: |
+          flutter test \
+            test/azie_safety_guard_test.dart \
+            test/safety_wiring_test.dart \
+            test/azie_backup_file_service_test.dart \
+            test/azie_backup_sheet_test.dart \
+            test/azie_backup_sheet_receipt_test.dart \
+            test/azie_stamp_receipt_test.dart \
+            test/azie_stamp_receipt_card_test.dart \
+            test/workspace_store_receipt_helper_test.dart \
+            test/simulation_lab_screen_test.dart
+
+      - name: Run full workspace test suite
+        run: flutter test
