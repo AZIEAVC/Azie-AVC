@@ -1,17 +1,18 @@
 name: azie_avc
-description: Azie AVC cross-platform workspace starter.
+description: Mobile-first audiovisual collaboration platform with adaptive low-bandwidth resilience.
 publish_to: 'none'
+
 version: 0.1.0+1
 
 environment:
-  sdk: '>=3.4.0 <4.0.0'
+  sdk: '>=3.3.0 <4.0.0'
 
 dependencies:
   flutter:
-  assets:
-    - assets/signatures/
     sdk: flutter
-  path_provider: ^2.1.5
+  cupertino_icons: ^1.0.8
+  connectivity_plus: ^6.1.0
+  path_provider: ^2.1.4
 
 dev_dependencies:
   flutter_test:
