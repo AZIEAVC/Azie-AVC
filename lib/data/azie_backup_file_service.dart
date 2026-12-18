@@ -67,7 +67,7 @@ class AzieBackupFileService {
     return file;
   }
 
-  Future<List<File>> listBackups() async {
+  Future<List<File> listBackups() async {
     if (!await baseDirectory.exists()) {
       return const <File>[];
     }

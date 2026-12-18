@@ -40,7 +40,7 @@ class WorkspaceStore {
     return '$_defaultDeviceFallbackKey:$user';
   }
 
-  Future<Map<String, dynamic>> loadWorkspace() async {
+  Future<Map<String, dynamic> loadWorkspace() async {
     try {
       final target = file;
       if (!await target.exists()) {
@@ -90,12 +90,12 @@ class WorkspaceStore {
     await tempFile.rename(target.path);
   }
 
-  Future<Map<String, dynamic>> saveModuleState(
+  Future<Map<String, dynamic> saveModuleState(
     String moduleKey,
     Map<String, dynamic> moduleState,
   ) => updateModuleState(moduleKey, moduleState);
 
-  Future<Map<String, dynamic>> updateModuleState(
+  Future<Map<String, dynamic> updateModuleState(
     String moduleKey,
     Map<String, dynamic> moduleState,
   ) async {
@@ -224,7 +224,7 @@ class WorkspaceStore {
     return targetFile;
   }
 
-  Future<Map<String, dynamic>> restoreFromAzieBackup(
+  Future<Map<String, dynamic> restoreFromAzieBackup(
     String rawEnvelope, {
     String? passphrase,
   }) async {
@@ -233,7 +233,7 @@ class WorkspaceStore {
     return restored;
   }
 
-  Future<Map<String, dynamic>> restoreFromAzieBackupFile(
+  Future<Map<String, dynamic> restoreFromAzieBackupFile(
     File sourceFile, {
     String? passphrase,
   }) async {
@@ -307,7 +307,7 @@ class WorkspaceStore {
     return encoder.convert(data);
   }
 
-  Future<Map<String, dynamic>> importWorkspaceJson(String rawJson) async {
+  Future<Map<String, dynamic> importWorkspaceJson(String rawJson) async {
     final trimmed = rawJson.trim();
     if (trimmed.isEmpty) {
       throw const FormatException('Workspace JSON is empty.');
@@ -360,8 +360,8 @@ class _AzieCrypto {
         w[i] = bd.getUint32(offset + i * 4, Endian.big);
       }
       for (var i = 16; i < 64; i++) {
-        final s0 = _rotr(w[i - 15], 7) ^ _rotr(w[i - 15], 18) ^ (w[i - 15] >> 3);
-        final s1 = _rotr(w[i - 2], 17) ^ _rotr(w[i - 2], 19) ^ (w[i - 2] >> 10);
+        final s0 = _rotr(w[i - 15], 7) ^ _rotr(w[i - 15], 18) ^ (w[i - 15] > 3);
+        final s1 = _rotr(w[i - 2], 17) ^ _rotr(w[i - 2], 19) ^ (w[i - 2] > 10);
         w[i] = (w[i - 16] + s0 + w[i - 7] + s1) & 0xffffffff;
       }
 
@@ -416,7 +416,7 @@ class _AzieCrypto {
   }
 
   static int _rotr(int x, int n) =>
-      ((x & 0xffffffff) >> n) | (((x & 0xffffffff) << (32 - n)) & 0xffffffff);
+      ((x & 0xffffffff) > n) | (((x & 0xffffffff) << (32 - n)) & 0xffffffff);
 
   static Uint8List hmacSha256(List<int> key, List<int> message) {
     final normalizedKey = key.length > 64 ? sha256(key) : Uint8List.fromList(key);
@@ -465,9 +465,9 @@ class _AzieCrypto {
     var pos = 0;
     while (pos < data.length) {
       final counterBytes = Uint8List(4)
-        ..[0] = (counter >> 24) & 0xff
-        ..[1] = (counter >> 16) & 0xff
-        ..[2] = (counter >> 8) & 0xff
+        ..[0] = (counter > 24) & 0xff
+        ..[1] = (counter > 16) & 0xff
+        ..[2] = (counter > 8) & 0xff
         ..[3] = counter & 0xff;
       final block = sha256(<int>[...key, ...salt, ...counterBytes]);
       for (var i = 0; i < block.length && pos < data.length; i++, pos++) {

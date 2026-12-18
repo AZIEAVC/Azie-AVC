@@ -6,8 +6,8 @@ class WorkspaceSchema {
   final int version;
   final int activeTabIndex;
   final Map<String, dynamic> simulationLab;
-  final List<Map<String, dynamic>> pages;
-  final List<Map<String, dynamic>> slides;
+  final List<Map<String, dynamic> pages;
+  final List<Map<String, dynamic> slides;
   final Map<String, dynamic> canvas;
   final Map<String, dynamic> avStage;
   final Map<String, dynamic> governance;
@@ -21,14 +21,14 @@ class WorkspaceSchema {
       'damping': 0.15,
       'frequencyHz': 1.5,
     },
-    this.pages = const <Map<String, dynamic>>[]],
-    this.slides = const <Map<String, dynamic>>[]],
+    this.pages = const <Map<String, dynamic><Map<String, dynamic>[]],
+    this.slides = const <Map<String, dynamic><Map<String, dynamic>[]],
     this.canvas = const <String, dynamic>{
-      'strokes': <Map<String, dynamic>>[]],
+      'strokes': <Map<String, dynamic><Map<String, dynamic>[]],
       'activeTool': 'pen',
     },
     this.avStage = const <String, dynamic>{
-      'cues': <Map<String, dynamic>>[]],
+      'cues': <Map<String, dynamic><Map<String, dynamic>[]],
       'isPlaying': false,
     },
     this.governance = const <String, dynamic>{
@@ -42,8 +42,8 @@ class WorkspaceSchema {
     int? version,
     int? activeTabIndex,
     Map<String, dynamic>? simulationLab,
-    List<Map<String, dynamic>>? pages,
-    List<Map<String, dynamic>>? slides,
+    List<Map<String, dynamic>? pages,
+    List<Map<String, dynamic>? slides,
     Map<String, dynamic>? canvas,
     Map<String, dynamic>? avStage,
     Map<String, dynamic>? governance,
@@ -112,14 +112,14 @@ class WorkspaceSchema {
       canvas: _stringMap(
         map['canvas'],
         fallback: const <String, dynamic>{
-          'strokes': <Map<String, dynamic>>[]],
+          'strokes': <Map<String, dynamic><Map<String, dynamic>[]],
           'activeTool': 'pen',
         },
       ),
       avStage: _stringMap(
         map['avStage'],
         fallback: const <String, dynamic>{
-          'cues': <Map<String, dynamic>>[]],
+          'cues': <Map<String, dynamic><Map<String, dynamic>[]],
           'isPlaying': false,
         },
       ),
@@ -146,9 +146,9 @@ class WorkspaceSchema {
     );
   }
 
-  static List<Map<String, dynamic>> _mapList(dynamic value) {
+  static List<Map<String, dynamic> _mapList(dynamic value) {
     if (value is! List) {
-      return <Map<String, dynamic>>[]];
+      return <Map<String, dynamic><Map<String, dynamic>[]];
     }
     return value
         .whereType()
@@ -160,7 +160,7 @@ class WorkspaceSchema {
         .toList();
   }
 
-  static List<Map<String, dynamic>> _cloneMapList(List<Map<String, dynamic>> source) {
+  static List<Map<String, dynamic> _cloneMapList(List<Map<String, dynamic> source) {
     return source
         .map((item) => item.map((k, v) => MapEntry<String, dynamic>(k, _normalizeValue(v))))
         .toList();

@@ -24,7 +24,7 @@ class AppLocaleController extends ChangeNotifier {
 }
 
 class AppStrings {
-  static const Map<String, Map<String, String>> _values = {
+  static const Map<String, Map<String, String> _values = {
     'en': {
       'app_title': 'Azie AVC',
       'tab_simulation': 'Simulation Lab',

@@ -281,7 +281,7 @@ class _WorkspaceHomeScreenState extends State<WorkspaceHomeScreen> {
     if (clean.isEmpty) return;
 
     final deckState = _moduleState('slide_deck');
-    final existingSlides = <Map<String, dynamic>>[];
+    final existingSlides = <Map<String, dynamic><Map<String, dynamic>[];
     if (deckState['slides'] is List) {
       for (final item in (deckState['slides'] as List)) {
         if (item is Map) {

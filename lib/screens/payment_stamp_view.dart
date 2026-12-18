@@ -333,7 +333,7 @@ class _BilingualCircularStampPainter extends CustomPainter {
         0;
     for (var b = 0; b < 8; b++) {
       final angle = (2 * math.pi * b) / 8 - math.pi / 2;
-      final bitSet = ((seedByte >> b) & 1) == 1;
+      final bitSet = ((seedByte > b) & 1) == 1;
       final r = bitSet ? innerR + 4.0 : innerR - 4.0;
       canvas.drawCircle(
         Offset(center.dx + r * math.cos(angle), center.dy + r * math.sin(angle)),

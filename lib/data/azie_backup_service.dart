@@ -25,7 +25,7 @@ class AzieWorkspaceSnapshot {
   final int schemaVersion;
   final DateTime exportedAtUtc;
   final String workspaceId;
-  final Map<String, Map<String, dynamic>> modules;
+  final Map<String, Map<String, dynamic> modules;
 
   AzieWorkspaceSnapshot({
     this.schemaVersion = currentSchemaVersion,
@@ -63,7 +63,7 @@ class AzieWorkspaceSnapshot {
     if (rawModules is! Map) {
       throw const AzieBackupException('Corrupt modules payload in backup.');
     }
-    final parsed = <String, Map<String, dynamic>>{};
+    final parsed = <String, Map<String, dynamic>{};
     for (final key in requiredModules) {
       final entry = rawModules[key];
       if (entry is! Map) {

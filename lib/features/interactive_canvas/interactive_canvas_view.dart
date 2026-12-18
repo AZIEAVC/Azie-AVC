@@ -5,7 +5,7 @@ class InteractiveCanvasView extends StatefulWidget {
   final String title;
   final WorkspaceStore? workspaceStore;
   final Map<String, dynamic>? initialState;
-  final ValueChanged<Map<String, dynamic>>? onStateChanged;
+  final ValueChanged<Map<String, dynamic>? onStateChanged;
 
   const InteractiveCanvasView({
     super.key,
@@ -28,7 +28,7 @@ class _InteractiveCanvasViewState extends State<InteractiveCanvasView> {
     0xFFFFAB40,
   ];
 
-  late List<List<Offset>> _strokes;
+  late List<List<Offset> _strokes;
   late List<int> _strokeColors;
   List<Offset> _activeStroke = [];
   int _selectedColorValue = 0xFF00B8D9;
@@ -227,7 +227,7 @@ class _InteractiveCanvasViewState extends State<InteractiveCanvasView> {
 }
 
 class _CanvasPainter extends CustomPainter {
-  final List<List<Offset>> strokes;
+  final List<List<Offset> strokes;
   final List<int> strokeColors;
   final List<Offset> activeStroke;
   final Color activeColor;

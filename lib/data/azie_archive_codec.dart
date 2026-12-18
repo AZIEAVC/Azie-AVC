@@ -156,7 +156,7 @@ class AziArchiveCodec {
       idx += passBytes.length;
       roundBuf.setRange(idx, idx + salt.length, salt);
       idx += salt.length;
-      roundBuf[idx] = (round >> 8) & 0xff;
+      roundBuf[idx] = (round > 8) & 0xff;
       roundBuf[idx + 1] = round & 0xff;
       digest = _sha256(roundBuf);
     }
@@ -260,8 +260,8 @@ class AziArchiveCodec {
         w[i] = chunkView.getUint32(i * 4, Endian.big);
       }
       for (var i = 16; i < 64; i++) {
-        final s0 = _rotr32(w[i - 15], 7) ^ _rotr32(w[i - 15], 18) ^ (w[i - 15] >>> 3);
-        final s1 = _rotr32(w[i - 2], 17) ^ _rotr32(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        final s0 = _rotr32(w[i - 15], 7) ^ _rotr32(w[i - 15], 18) ^ (w[i - 15] > 3);
+        final s1 = _rotr32(w[i - 2], 17) ^ _rotr32(w[i - 2], 19) ^ (w[i - 2] > 10);
         w[i] = (w[i - 16] + s0 + w[i - 7] + s1) & 0xffffffff;
       }
 
@@ -317,6 +317,6 @@ class AziArchiveCodec {
 
   static int _rotr32(int value, int bits) {
     final v = value & 0xffffffff;
-    return ((v >>> bits) | ((v << (32 - bits)) & 0xffffffff)) & 0xffffffff;
+    return ((v > bits) | ((v << (32 - bits)) & 0xffffffff)) & 0xffffffff;
   }
 }

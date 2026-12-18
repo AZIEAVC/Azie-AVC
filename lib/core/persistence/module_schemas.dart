@@ -37,7 +37,7 @@ class ModuleSchemas {
     'currentSlide': 0,
     'theme': 'dark_board',
     'speakerNotesVisible': false,
-    'slides': <Map<String, dynamic>>[],
+    'slides': <Map<String, dynamic><Map<String, dynamic>[],
   };
 
   static Map<String, dynamic> defaultInteractiveCanvas() => {
@@ -45,7 +45,7 @@ class ModuleSchemas {
     'strokeWidth': 2.5,
     'strokeColorHex': '#00E5FF',
     'gridEnabled': true,
-    'strokes': <Map<String, dynamic>>[],
+    'strokes': <Map<String, dynamic><Map<String, dynamic>[],
   };
 
   static Map<String, dynamic> defaultAvStage() => {

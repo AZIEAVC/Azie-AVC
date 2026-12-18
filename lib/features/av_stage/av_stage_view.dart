@@ -7,7 +7,7 @@ class AvStageView extends StatefulWidget {
   final String title;
   final WorkspaceStore? workspaceStore;
   final Map<String, dynamic>? initialState;
-  final ValueChanged<Map<String, dynamic>>? onStateChanged;
+  final ValueChanged<Map<String, dynamic>? onStateChanged;
 
   const AvStageView({
     super.key,
@@ -22,7 +22,7 @@ class AvStageView extends StatefulWidget {
 }
 
 class _AvStageViewState extends State<AvStageView> {
-  final List<Map<String, dynamic>> _stagedItems = [];
+  final List<Map<String, dynamic> _stagedItems = [];
   Map<String, dynamic>? _activeStageItem;
 
   void _hydrateStagedItemsFromInitial() {

@@ -63,8 +63,7 @@ void main() {
     });
 
     test('handles pages without visual blocks and converts ordered page lists', () {
-      final slides = PageToSlideHandoff.pagesToSlides(>[
-        <String, dynamic>{
+      final slides = PageToSlideHandoff.pagesToSlides(<Map<String, dynamic>[]<String, dynamic>{
           'id': 'p1',
           'title': 'Intro',
           'body': 'Overview notes',

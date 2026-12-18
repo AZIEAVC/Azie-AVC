@@ -20,11 +20,9 @@ void main() {
     final store = WorkspaceStore(workspaceDir: tempDir);
 
     await store.saveWorkspaceJsonMap(<String, dynamic>{
-      'pages': >[
-        <String, dynamic>{'id': 'p1', 'title': 'Kinematics'},
+      'pages': <Map<String, dynamic>[]<String, dynamic>{'id': 'p1', 'title': 'Kinematics'},
       ],
-      'slides': >[
-        <String, dynamic>{'id': 's1', 'title': 'Slide 1'},
+      'slides': <Map<String, dynamic>[]<String, dynamic>{'id': 's1', 'title': 'Slide 1'},
       ],
     });
 

@@ -8,19 +8,19 @@ import 'workspace_store_backup_bridge.dart';
 class WorkspaceStore {
   final String workspaceId;
   final AzieSafetyGuard safetyGuard;
-  final Map<String, Map<String, dynamic>> _modules;
+  final Map<String, Map<String, dynamic> _modules;
 
   WorkspaceStore({
     required this.workspaceId,
     AzieSafetyGuard? safetyGuard,
-    Map<String, Map<String, dynamic>>? initialModules,
+    Map<String, Map<String, dynamic>? initialModules,
   })  : safetyGuard = safetyGuard ?? AzieSafetyGuard(),
         _modules = _seedModules(initialModules);
 
-  static Map<String, Map<String, dynamic>> _seedModules(
-    Map<String, Map<String, dynamic>>? initial,
+  static Map<String, Map<String, dynamic> _seedModules(
+    Map<String, Map<String, dynamic>? initial,
   ) {
-    final seeded = <String, Map<String, dynamic>>{
+    final seeded = <String, Map<String, dynamic>{
       'simulation_lab': <String, dynamic>{
         'activePreset': 'projectile_motion',
         'gravityMs2': 9.81,
@@ -28,19 +28,19 @@ class WorkspaceStore {
       },
       'text_to_pages': <String, dynamic>{
         'documentTitle': 'Untitled Notes',
-        'pages': >[],
+        'pages': <Map<String, dynamic>[],
       },
       'slide_deck': <String, dynamic>{
         'deckTitle': 'Lecture Deck',
-        'slides': >[],
+        'slides': <Map<String, dynamic>[],
       },
       'interactive_canvas': <String, dynamic>{
-        'strokes': >[],
-        'diagrams': >[],
+        'strokes': <Map<String, dynamic>[],
+        'diagrams': <Map<String, dynamic>[],
       },
       'av_stage': <String, dynamic>{
         'script': '',
-        'clips': >[],
+        'clips': <Map<String, dynamic>[],
       },
     };
     if (initial != null) {
@@ -77,8 +77,8 @@ class WorkspaceStore {
     }
   }
 
-  Map<String, Map<String, dynamic>> snapshotModules() {
-    return <String, Map<String, dynamic>>{
+  Map<String, Map<String, dynamic> snapshotModules() {
+    return <String, Map<String, dynamic>{
       for (final key in AzieWorkspaceSnapshot.requiredModules)
         key: Map<String, dynamic>.from(_modules[key] ?? <String, dynamic>{}),
     };

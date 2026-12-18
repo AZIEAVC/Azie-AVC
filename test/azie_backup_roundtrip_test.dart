@@ -10,7 +10,7 @@ void main() {
     return AzieWorkspaceSnapshot(
       workspaceId: 'bahir-dar-sbs-physics',
       exportedAtUtc: DateTime.utc(2026, 12, 18, 20, 31, 0),
-      modules: <String, Map<String, dynamic>>{
+      modules: <String, Map<String, dynamic>{
         'simulation_lab': <String, dynamic>{'preset': 'projectile_motion', 'gravity': 9.81},
         'text_to_pages': <String, dynamic>{'title': 'Kinematics Notes', 'pages': 4},
         'slide_deck': <String, dynamic>{'slides': 12, 'theme': 'royal_blue'},
@@ -70,7 +70,7 @@ void main() {
   test('rejects snapshot missing any of the five core modules', () {
     final incomplete = AzieWorkspaceSnapshot(
       workspaceId: 'incomplete-ws',
-      modules: <String, Map<String, dynamic>>{
+      modules: <String, Map<String, dynamic>{
         'simulation_lab': <String, dynamic>{},
         'text_to_pages': <String, dynamic>{},
         'slide_deck': <String, dynamic>{},
