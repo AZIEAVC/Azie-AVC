@@ -1,10 +1,14 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 
 import '../data/azie_backup_file_service.dart';
 import '../data/azie_backup_service.dart';
+import '../data/azie_stamp_receipt.dart';
 import '../data/workspace_store.dart';
+import 'azie_stamp_receipt_card.dart';
 
 class AzieBackupSheet extends StatefulWidget {
   final WorkspaceStore store;
@@ -29,6 +33,8 @@ class _AzieBackupSheetState extends State<AzieBackupSheet> {
 
   List<File> _backups = const <File>[];
   File? _selectedFile;
+  AzieStampReceipt? _activeReceipt;
+  String? _currentArchiveSha256;
   bool _busy = false;
   String? _status;
   bool _isError = false;
@@ -45,6 +51,28 @@ class _AzieBackupSheetState extends State<AzieBackupSheet> {
     _fileNameController.dispose();
     _payloadController.dispose();
     super.dispose();
+  }
+
+  String _computeSha256(String payload) {
+    return sha256.convert(utf8.encode(payload)).toString();
+  }
+
+  AzieStampReceipt _buildReceipt({
+    required String archiveSha256,
+    required StampPosition position,
+    required String directionIndicator,
+    required String suffix,
+  }) {
+    final nowUtc = DateTime.now().toUtc();
+    final compact = nowUtc.toIso8601String().replaceAll(RegExp(r'[-:.TZ]'), '');
+    return AzieStampReceipt(
+      receiptId: 'RCPT-${widget.store.workspaceId}-$compact-$suffix',
+      position: position,
+      paid: true,
+      directionIndicator: directionIndicator,
+      issuedAtUtc: nowUtc,
+      archiveSha256: archiveSha256,
+    );
   }
 
   Future<void> _refreshBackups() async {
@@ -67,6 +95,28 @@ class _AzieBackupSheetState extends State<AzieBackupSheet> {
     }
   }
 
+  void _reverifyCurrentArchive() {
+    final payload = _payloadController.text.trim();
+    if (payload.isEmpty) {
+      setState(() {
+        _isError = true;
+        _status = 'No .azie payload available to verify.';
+      });
+      return;
+    }
+    final digest = _computeSha256(payload);
+    final matches = _activeReceipt?.matchesArchiveSha256(digest) ?? false;
+    setState(() {
+      _currentArchiveSha256 = digest;
+      _isError = _activeReceipt != null && !matches;
+      _status = _activeReceipt == null
+          ? 'Computed SHA-256: $digest'
+          : matches
+              ? 'Receipt SHA-256 verified against active archive.'
+              : 'SHA-256 mismatch detected between receipt and archive.';
+    });
+  }
+
   Future<void> _saveBackupFile() async {
     setState(() {
       _busy = true;
@@ -79,11 +129,21 @@ class _AzieBackupSheetState extends State<AzieBackupSheet> {
         passphrase: _passphraseController.text,
         customFileName: _fileNameController.text,
       );
-      _payloadController.text = await file.readAsString();
+      final content = await file.readAsString();
+      final digest = _computeSha256(content);
+      final receipt = _buildReceipt(
+        archiveSha256: digest,
+        position: StampPosition.upper,
+        directionIndicator: 'UP',
+        suffix: 'SAVE',
+      );
+      _payloadController.text = content;
       await _refreshBackups();
       if (!mounted) return;
       setState(() {
         _selectedFile = file;
+        _currentArchiveSha256 = digest;
+        _activeReceipt = receipt;
         _status = 'Saved ${file.uri.pathSegments.last}';
       });
     } catch (e) {
@@ -105,32 +165,42 @@ class _AzieBackupSheetState extends State<AzieBackupSheet> {
     });
     try {
       final pass = _passphraseController.text;
+      final String archivePayload;
+      final String sourceLabel;
+
       if (_selectedFile != null) {
         final snapshot = await widget.fileService.openBackupFile(
           file: _selectedFile!,
           passphrase: pass,
         );
-        await widget.store.restoreEncryptedArchive(
-          archivePayload: await _selectedFile!.readAsString(),
-          passphrase: pass,
-        );
-        widget.onRestored?.call();
-        if (!mounted) return;
-        setState(() {
-          _status =
-              'Restored ${snapshot.workspaceId} from ${_selectedFile!.uri.pathSegments.last}';
-        });
+        archivePayload = await _selectedFile!.readAsString();
+        sourceLabel = '${snapshot.workspaceId} from ${_selectedFile!.uri.pathSegments.last}';
       } else {
-        await widget.store.restoreEncryptedArchive(
-          archivePayload: _payloadController.text.trim(),
-          passphrase: pass,
-        );
-        widget.onRestored?.call();
-        if (!mounted) return;
-        setState(() {
-          _status = 'Restored workspace from pasted .azie payload.';
-        });
+        archivePayload = _payloadController.text.trim();
+        sourceLabel = 'pasted .azie payload';
       }
+
+      await widget.store.restoreEncryptedArchive(
+        archivePayload: archivePayload,
+        passphrase: pass,
+      );
+
+      final digest = _computeSha256(archivePayload);
+      final receipt = _buildReceipt(
+        archiveSha256: digest,
+        position: StampPosition.lower,
+        directionIndicator: 'DOWN',
+        suffix: 'RESTORE',
+      );
+
+      _payloadController.text = archivePayload;
+      widget.onRestored?.call();
+      if (!mounted) return;
+      setState(() {
+        _currentArchiveSha256 = digest;
+        _activeReceipt = receipt;
+        _status = 'Restored $sourceLabel';
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -181,6 +251,8 @@ class _AzieBackupSheetState extends State<AzieBackupSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final activeReceipt = _activeReceipt;
+
     return Padding(
       padding: const EdgeInsets.all(16),
       child: SingleChildScrollView(
@@ -256,7 +328,7 @@ class _AzieBackupSheetState extends State<AzieBackupSheet> {
               const Text('No local .azie files in backup folder yet.')
             else
               DropdownButtonFormField<String>(
-                value: _selectedFile?.path,
+                initialValue: _selectedFile?.path,
                 decoration: const InputDecoration(
                   border: OutlineInputBorder(),
                   labelText: 'Pick .azie Backup',
@@ -274,11 +346,13 @@ class _AzieBackupSheetState extends State<AzieBackupSheet> {
                         if (path == null) return;
                         final file = File(path);
                         final content = await file.readAsString();
+                        final digest = _computeSha256(content);
                         if (!mounted) return;
                         setState(() {
                           _selectedFile = file;
                           _payloadController.text = content;
-                          _status = 'Selected $path'.split('/').last;
+                          _currentArchiveSha256 = digest;
+                          _status = 'Selected ${file.uri.pathSegments.last}';
                           _isError = false;
                         });
                       },
@@ -287,11 +361,25 @@ class _AzieBackupSheetState extends State<AzieBackupSheet> {
             TextField(
               controller: _payloadController,
               maxLines: 4,
+              onChanged: (value) {
+                setState(() {
+                  _currentArchiveSha256 =
+                      value.trim().isEmpty ? null : _computeSha256(value.trim());
+                });
+              },
               decoration: const InputDecoration(
                 labelText: 'Fallback / Preview .azie JSON Envelope',
                 border: OutlineInputBorder(),
               ),
             ),
+            if (activeReceipt != null) ...<Widget>[
+              const SizedBox(height: 14),
+              AzieStampReceiptCard(
+                receipt: activeReceipt,
+                currentArchiveSha256: _currentArchiveSha256,
+                onVerifyPressed: _busy ? null : _reverifyCurrentArchive,
+              ),
+            ],
             if (_status != null) ...<Widget>[
               const SizedBox(height: 10),
               Text(
