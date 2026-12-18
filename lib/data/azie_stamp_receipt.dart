@@ -6,6 +6,13 @@ enum StampPosition {
   final String englishLabel;
 
   const StampPosition(this.amharicLabel, this.englishLabel);
+
+  static StampPosition fromName(String? raw) {
+    return StampPosition.values.firstWhere(
+      (p) => p.name == raw,
+      orElse: () => StampPosition.upper,
+    );
+  }
 }
 
 class AzieStampReceipt {
@@ -30,6 +37,13 @@ class AzieStampReceipt {
     required this.archiveSha256,
   });
 
+  bool matchesArchiveSha256(String candidateHex) {
+    final expected = archiveSha256.trim().toLowerCase();
+    final candidate = candidateHex.trim().toLowerCase();
+    if (expected.isEmpty || candidate.isEmpty) return false;
+    return expected == candidate;
+  }
+
   Map<String, dynamic> toJson() => <String, dynamic>{
         'receiptId': receiptId,
         'position': position.name,
@@ -46,4 +60,18 @@ class AzieStampReceipt {
           'signatureAsset': signatureAssetPath,
         },
       };
+
+  factory AzieStampReceipt.fromJson(Map<String, dynamic> json) {
+    final rawDate = json['issuedAtUtc'] as String?;
+    final parsedDate =
+        rawDate != null ? DateTime.tryParse(rawDate)?.toUtc() : null;
+    return AzieStampReceipt(
+      receiptId: json['receiptId'] as String? ?? '',
+      position: StampPosition.fromName(json['position'] as String?),
+      paid: json['paid'] as bool? ?? false,
+      directionIndicator: json['directionIndicator'] as String? ?? 'UP',
+      issuedAtUtc: parsedDate ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+      archiveSha256: (json['archiveSha256'] as String? ?? '').toLowerCase(),
+    );
+  }
 }
