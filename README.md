@@ -29,3 +29,23 @@ flutter pub get
 flutter analyze
 flutter test
 
+## Offline Pilot Rollout
+
+Azie AVC runs completely offline after installation. All workspace state, physics presets, authored pages, slides, canvas strokes, and accessibility preferences are stored locally in `workspace.json` via `path_provider` (`getApplicationDocumentsDirectory()`).
+
+### Local Storage Paths
+
+| Platform | Resolved Workspace Directory |
+| :--- | :--- |
+| **Android** | App-private internal storage: `<app_flutter>/azie_avc_workspace/` |
+| **Windows** | User Documents folder: `%USERPROFILE%\Documents\azie_avc_workspace\` |
+
+Both `workspace.json` and exported `workspace_backup.azie` files live inside this directory and persist across app restarts and device reboots.
+
+### `.azie` Encrypted USB Backup Exchange
+
+Because classrooms operate without continuous internet access, lesson packages are moved between faculty PCs and student/lab Android devices using passphrase-encrypted `.azie` archives:
+
+1. **Export (Faculty / Lab Lead only):** Tap **Export .azie Backup** in the app bar, enter a session passphrase, and confirm the saved path (`workspace_backup.azie`).
+2. **Transfer via USB:** Copy `workspace_backup.azie` from the source device's `azie_avc_workspace` folder onto a USB drive (or OTG flash drive for Android) and place it inside the target device's `azie_avc_workspace` folder.
+3. **Restore:** Tap **Restore .azie Backup** in the app bar and enter the matching passphrase. Wrong passphrases or tampered archive bytes are automatically rejected before overwriting `workspace.json`.
