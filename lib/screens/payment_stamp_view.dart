@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/payment_stamp_service.dart';
+import '../widgets/founder_signature_block.dart';
+import '../widgets/receipt_verifier_panel.dart';
 
 class PaymentStampView extends StatefulWidget {
   const PaymentStampView({super.key});
@@ -181,25 +183,10 @@ class _PaymentStampViewState extends State<PaymentStampView> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                Text(
-                  record.authorityTitle,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                    color: Color(0xFF0B4F6C),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Date: ${record.formattedDate}   |   Time: ${record.formattedTime}',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 12,
-                    color: Color(0xFF0B4F6C),
-                    letterSpacing: 0.4,
-                  ),
+                FounderSignatureBlock(
+                  authorityTitle: record.authorityTitle,
+                  formattedDate: record.formattedDate,
+                  formattedTime: record.formattedTime,
                 ),
               ],
             ),
