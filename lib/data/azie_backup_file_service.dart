@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '../security/azie_safety_guard.dart';
 import 'azie_backup_service.dart';
 import 'workspace_store.dart';
 
@@ -14,11 +15,13 @@ class AzieBackupFileService {
 
   final Directory baseDirectory;
   final AzieShareCallback? shareHandler;
+  final AzieSafetyGuard safetyGuard;
 
   const AzieBackupFileService({
     required this.baseDirectory,
     this.shareHandler,
-  });
+    AzieSafetyGuard? safetyGuard,
+  }) : safetyGuard = safetyGuard ?? const AzieSafetyGuard();
 
   static String sanitizeFileName(String raw) {
     final cleaned = raw
@@ -81,8 +84,11 @@ class AzieBackupFileService {
     required File file,
     required String passphrase,
   }) async {
-    if (!await file.exists()) {
-      throw AzieBackupException('Backup file not found: ${file.path}');
+    final report = await safetyGuard.scanFile(file);
+    if (report.isBlocked) {
+      throw AzieBackupException(
+        'Blocked unsafe backup file (${file.path}): ${report.reasons.join('; ')}',
+      );
     }
     final payload = await file.readAsString();
     return AzieBackupService.importBackup(
@@ -96,12 +102,15 @@ class AzieBackupFileService {
     required WorkspaceStore store,
     required String passphrase,
   }) async {
-    final snapshot = await openBackupFile(file: file, passphrase: passphrase);
+    final report = await safetyGuard.scanFile(file);
+    if (report.isBlocked) {
+      throw AzieBackupException(
+        'Blocked unsafe backup file (${file.path}): ${report.reasons.join('; ')}',
+      );
+    }
+    final payload = await file.readAsString();
     await store.restoreEncryptedArchive(
-      archivePayload: await AzieBackupService.exportBackup(
-        snapshot: snapshot,
-        passphrase: passphrase,
-      ),
+      archivePayload: payload,
       passphrase: passphrase,
     );
   }
@@ -111,8 +120,11 @@ class AzieBackupFileService {
     String? subject,
     String? text,
   }) async {
-    if (!await file.exists()) {
-      throw AzieBackupException('Cannot share missing backup file: ${file.path}');
+    final report = await safetyGuard.scanFile(file);
+    if (report.isBlocked) {
+      throw AzieBackupException(
+        'Blocked sharing unsafe backup file (${file.path}): ${report.reasons.join('; ')}',
+      );
     }
     final handler = shareHandler;
     if (handler == null) {
@@ -123,7 +135,8 @@ class AzieBackupFileService {
     await handler(
       file,
       subject: subject ?? 'AZIE AVC Encrypted Backup',
-      text: text ?? 'Offline .azie workspace archive (${file.uri.pathSegments.last}).',
+      text: text ??
+          'Offline .azie workspace archive (${file.uri.pathSegments.last}).',
     );
   }
 }

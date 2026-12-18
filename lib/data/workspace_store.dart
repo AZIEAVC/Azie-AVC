@@ -1,17 +1,21 @@
 import 'dart:convert';
 import 'dart:io';
 
+import '../security/azie_safety_guard.dart';
 import 'azie_backup_service.dart';
 import 'workspace_store_backup_bridge.dart';
 
 class WorkspaceStore {
   final String workspaceId;
+  final AzieSafetyGuard safetyGuard;
   final Map<String, Map<String, dynamic>> _modules;
 
   WorkspaceStore({
     required this.workspaceId,
+    AzieSafetyGuard? safetyGuard,
     Map<String, Map<String, dynamic>>? initialModules,
-  }) : _modules = _seedModules(initialModules);
+  })  : safetyGuard = safetyGuard ?? AzieSafetyGuard(),
+        _modules = _seedModules(initialModules);
 
   static Map<String, Map<String, dynamic>> _seedModules(
     Map<String, Map<String, dynamic>>? initial,
@@ -49,6 +53,30 @@ class WorkspaceStore {
     return seeded;
   }
 
+  void _assertModuleSafe(String moduleKey, Object? value) {
+    if (value is String) {
+      final report = safetyGuard.scanEducationalText(value);
+      if (report.isBlocked) {
+        throw AzieBackupException(
+          'Blocked unsafe content in $moduleKey: ${report.reasons.join('; ')}',
+        );
+      }
+      return;
+    }
+    if (value is Map) {
+      for (final entry in value.entries) {
+        _assertModuleSafe(moduleKey, entry.key);
+        _assertModuleSafe(moduleKey, entry.value);
+      }
+      return;
+    }
+    if (value is Iterable) {
+      for (final item in value) {
+        _assertModuleSafe(moduleKey, item);
+      }
+    }
+  }
+
   Map<String, Map<String, dynamic>> snapshotModules() {
     return <String, Map<String, dynamic>>{
       for (final key in AzieWorkspaceSnapshot.requiredModules)
@@ -60,7 +88,9 @@ class WorkspaceStore {
     if (!AzieWorkspaceSnapshot.requiredModules.contains(moduleKey)) {
       throw AzieBackupException('Unknown workspace module: $moduleKey');
     }
-    final current = Map<String, dynamic>.from(_modules[moduleKey] ?? <String, dynamic>{});
+    _assertModuleSafe(moduleKey, patch);
+    final current =
+        Map<String, dynamic>.from(_modules[moduleKey] ?? <String, dynamic>{});
     current.addAll(patch);
     _modules[moduleKey] = current;
   }
@@ -77,6 +107,12 @@ class WorkspaceStore {
 
   Future<void> loadLocalJson(File sourceFile) async {
     if (!await sourceFile.exists()) return;
+    final fileReport = await safetyGuard.scanFile(sourceFile);
+    if (fileReport.isBlocked) {
+      throw AzieBackupException(
+        'Blocked unsafe workspace JSON: ${fileReport.reasons.join('; ')}',
+      );
+    }
     final decoded = jsonDecode(await sourceFile.readAsString());
     if (decoded is! Map<String, dynamic>) {
       throw const AzieBackupException('Invalid local workspace JSON.');
@@ -85,7 +121,9 @@ class WorkspaceStore {
     if (rawModules is Map) {
       for (final key in AzieWorkspaceSnapshot.requiredModules) {
         if (rawModules[key] is Map) {
-          _modules[key] = Map<String, dynamic>.from(rawModules[key] as Map);
+          final candidate = Map<String, dynamic>.from(rawModules[key] as Map);
+          _assertModuleSafe(key, candidate);
+          _modules[key] = candidate;
         }
       }
     }
@@ -107,6 +145,11 @@ class WorkspaceStore {
       archivePayload: archivePayload,
       passphrase: passphrase,
     );
+    for (final key in AzieWorkspaceSnapshot.requiredModules) {
+      if (snapshot.modules[key] != null) {
+        _assertModuleSafe(key, snapshot.modules[key]);
+      }
+    }
     _modules
       ..clear()
       ..addAll(_seedModules(snapshot.modules));
