@@ -279,6 +279,50 @@
         </div>
       </div>
 
+    
+      <div class="card" id="slideDeckCard">
+        <h2>Slide Deck (Offline Classroom)</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <button id="slidePrevBtn" type="button">Prev</button>
+          <button id="slideNextBtn" type="button">Next</button>
+          <button id="slideAddSnapBtn" type="button">+ Slide From Snapshot</button>
+          <button id="slideExportBtn" type="button">Export Slides (.json)</button>
+          <span id="slideCounter" style="align-self:center;font-size:0.9rem;color:#94a3b8;">Slide 1 / 1</span>
+        </div>
+        <input id="slideTitleInput" type="text" placeholder="Slide title" style="width:100%;margin-bottom:6px;padding:8px;border-radius:8px;" />
+        <textarea id="slideBodyInput" rows="4" placeholder="Lesson points, derivations, or AV Stage narration notes..." style="width:100%;padding:8px;border-radius:8px;"></textarea>
+      </div>
+
+      <div class="card" id="canvasStudioCard">
+        <h2>Interactive Canvas (Touch / Stylus)</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <input id="inkColorInput" type="color" value="#5ce1ff" aria-label="Ink color" />
+          <button id="inkUndoBtn" type="button">Undo</button>
+          <button id="inkClearBtn" type="button">Clear</button>
+          <button class="primary" id="inkSavePngBtn" type="button">Download PNG</button>
+        </div>
+        <div style="position:relative;width:100%;">
+          <canvas id="avcBoard" width="640" height="260" style="width:100%;display:block;background:#07111a;border-radius:10px;touch-action:none;"></canvas>
+          <div style="position:absolute;top:10px;right:12px;pointer-events:none;font-family:system-ui,-apple-system,sans-serif;font-weight:800;font-size:13px;letter-spacing:1.4px;color:#5ce1ff;background:rgba(7,17,26,0.75);border:1px solid rgba(92,225,255,0.4);padding:3px 9px;border-radius:6px;">AZIE AVC</div>
+        </div>
+      </div>
+
+      <div class="card" id="azieToolsCard">
+        <h2>.azie Bundle Import &amp; Quick Formula Check</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <label style="padding:7px 12px;border-radius:8px;border:1px solid #64748b;cursor:pointer;">
+            Import .azie <input id="azieImportFile" type="file" accept=".azie,.json" style="display:none;" />
+          </label>
+          <button id="quizNextBtn" type="button">New Formula Question</button>
+        </div>
+        <div id="quizPrompt" style="font-weight:600;margin-bottom:6px;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="quizAnswerInput" type="text" placeholder="Type formula or unit answer..." style="flex:1;min-width:180px;padding:8px;border-radius:8px;" />
+          <button class="primary" id="quizCheckBtn" type="button">Check</button>
+        </div>
+        <div id="quizFeedback" class="status" style="margin-top:6px;"></div>
+      </div>
+
     </main>
 
   <script>
@@ -1037,6 +1081,171 @@ ${line}` : line;
       }
 
       renderSnapshots();
+    })();
+</script>
+<script>
+    (function () {
+      // 1. Slide Deck
+      const SLIDE_KEY = 'azie_avc_slides_v1';
+      let slides = [];
+      try { slides = JSON.parse(localStorage.getItem(SLIDE_KEY) || '[]'); } catch (e) { slides = []; }
+      if (!slides.length) {
+        slides = [{ title: 'AZIE AVC Physics Lab', body: 'Use Simulation Maker, save snapshots, and draft derivations here.' }];
+      }
+      let idx = 0;
+      const titleEl = document.getElementById('slideTitleInput');
+      const bodyEl = document.getElementById('slideBodyInput');
+      const counterEl = document.getElementById('slideCounter');
+      const prevBtn = document.getElementById('slidePrevBtn');
+      const nextBtn = document.getElementById('slideNextBtn');
+      const addSnapBtn = document.getElementById('slideAddSnapBtn');
+      const expSlideBtn = document.getElementById('slideExportBtn');
+
+      function saveSlides() { localStorage.setItem(SLIDE_KEY, JSON.stringify(slides)); }
+      function renderSlide() {
+        if (!titleEl || !bodyEl || !counterEl) return;
+        const s = slides[idx] || { title: '', body: '' };
+        titleEl.value = s.title;
+        bodyEl.value = s.body;
+        counterEl.textContent = `Slide ${idx + 1} / ${slides.length}`;
+      }
+      if (titleEl && bodyEl) {
+        const syncEdit = () => {
+          slides[idx] = { title: titleEl.value, body: bodyEl.value };
+          saveSlides();
+        };
+        titleEl.addEventListener('input', syncEdit);
+        bodyEl.addEventListener('input', syncEdit);
+        prevBtn && prevBtn.addEventListener('click', () => { idx = (idx - 1 + slides.length) % slides.length; renderSlide(); });
+        nextBtn && nextBtn.addEventListener('click', () => { idx = (idx + 1) % slides.length; renderSlide(); });
+        addSnapBtn && addSnapBtn.addEventListener('click', () => {
+          const snaps = JSON.parse(localStorage.getItem('azie_avc_snapshots') || '[]');
+          const top = snaps[0];
+          slides.push({
+            title: top ? `Snapshot: ${top.model}` : `Lab Slide ${slides.length + 1}`,
+            body: top ? `${top.ts}
+${top.text}` : 'No snapshot saved yet.'
+          });
+          idx = slides.length - 1;
+          saveSlides();
+          renderSlide();
+        });
+        expSlideBtn && expSlideBtn.addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(slides, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = 'azie-avc-deck.json';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
+        renderSlide();
+      }
+
+      // 2. Interactive Canvas
+      const board = document.getElementById('avcBoard');
+      const colorEl = document.getElementById('inkColorInput');
+      const undoBtn = document.getElementById('inkUndoBtn');
+      const clearBtn = document.getElementById('inkClearBtn');
+      const pngBtn = document.getElementById('inkSavePngBtn');
+      if (board) {
+        const ctx = board.getContext('2d');
+        const history = [];
+        let drawing = false;
+
+        function pushHistory() {
+          history.push(ctx.getImageData(0, 0, board.width, board.height));
+          if (history.length > 25) history.shift();
+        }
+        function pos(e) {
+          const r = board.getBoundingClientRect();
+          const pt = e.touches ? e.touches[0] : e;
+          return {
+            x: ((pt.clientX - r.left) / r.width) * board.width,
+            y: ((pt.clientY - r.top) / r.height) * board.height
+          };
+        }
+        function start(e) {
+          e.preventDefault();
+          pushHistory();
+          drawing = true;
+          const p = pos(e);
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.strokeStyle = colorEl ? colorEl.value : '#5ce1ff';
+          ctx.lineWidth = 3;
+          ctx.lineCap = 'round';
+        }
+        function move(e) {
+          if (!drawing) return;
+          e.preventDefault();
+          const p = pos(e);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+        }
+        function end() { drawing = false; }
+
+        board.addEventListener('pointerdown', start);
+        board.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', end);
+        undoBtn && undoBtn.addEventListener('click', () => {
+          const prev = history.pop();
+          if (prev) ctx.putImageData(prev, 0, 0);
+        });
+        clearBtn && clearBtn.addEventListener('click', () => {
+          pushHistory();
+          ctx.clearRect(0, 0, board.width, board.height);
+        });
+        pngBtn && pngBtn.addEventListener('click', () => {
+          const a = document.createElement('a');
+          a.href = board.toDataURL('image/png');
+          a.download = 'azie-avc-canvas.png';
+          document.body.appendChild(a); a.click(); a.remove();
+        });
+      }
+
+      // 3. .azie Import + Formula Check
+      const fileEl = document.getElementById('azieImportFile');
+      const qPrompt = document.getElementById('quizPrompt');
+      const qAns = document.getElementById('quizAnswerInput');
+      const qCheck = document.getElementById('quizCheckBtn');
+      const qNext = document.getElementById('quizNextBtn');
+      const qFb = document.getElementById('quizFeedback');
+      const bank = [
+        { q: 'G10 UAM: Kinematic relation for velocity without time?', keys: ['v^2', 'v2', '2ax', '2as', 'v0^2'] },
+        { q: 'G11 Dynamics: Maximum static friction formula?', keys: ['us', 'mu_s', 'fn', 'normal', 'n'] },
+        { q: 'G12 Optics: Law relating n1, n2, θ1, and θ2?', keys: ['snell', 'n1sin', 'sin(theta'] },
+        { q: 'G12 Circuits: Time constant τ of an RC circuit?', keys: ['rc', 'r*c'] }
+      ];
+      let qIdx = 0;
+      function renderQ() {
+        if (qPrompt) qPrompt.textContent = bank[qIdx].q;
+        if (qAns) qAns.value = '';
+        if (qFb) qFb.textContent = '';
+      }
+      if (fileEl) {
+        fileEl.addEventListener('change', async () => {
+          const f = fileEl.files && fileEl.files[0];
+          if (!f) return;
+          try {
+            const data = JSON.parse(await f.text());
+            const incoming = Array.isArray(data.snapshots) ? data.snapshots : (Array.isArray(data) ? data : []);
+            const cur = JSON.parse(localStorage.getItem('azie_avc_snapshots') || '[]');
+            localStorage.setItem('azie_avc_snapshots', JSON.stringify([...incoming, ...cur].slice(0, 100)));
+            const refreshBtn = document.getElementById('snapRefreshBtn');
+            if (refreshBtn) refreshBtn.click();
+            if (qFb) qFb.textContent = `Imported ${incoming.length} snapshot(s) from ${f.name}.`;
+          } catch (err) {
+            if (qFb) qFb.textContent = 'Could not parse .azie file.';
+          }
+        });
+      }
+      qCheck && qCheck.addEventListener('click', () => {
+        const val = (qAns && qAns.value || '').toLowerCase().replace(/\s+/g, '');
+        const ok = bank[qIdx].keys.some((k) => val.includes(k.replace(/\s+/g, '')));
+        if (qFb) qFb.textContent = ok ? 'Correct — matches core physics relation.' : `Hint: check ${bank[qIdx].keys[0]} / units.`;
+      });
+      qNext && qNext.addEventListener('click', () => { qIdx = (qIdx + 1) % bank.length; renderQ(); });
+      renderQ();
     })();
 </script>
 </body>
