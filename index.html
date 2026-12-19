@@ -252,7 +252,10 @@
         </div>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;">
-          <canvas id="pmStage" width="640" height="240" style="width:100%;background:#07111a;border-radius:10px;"></canvas>
+          <div style="position:relative;width:100%;">
+            <canvas id="pmStage" width="640" height="240" style="width:100%;display:block;background:#07111a;border-radius:10px;"></canvas>
+            <div style="position:absolute;top:10px;right:12px;pointer-events:none;font-family:system-ui,-apple-system,sans-serif;font-weight:800;font-size:13px;letter-spacing:1.4px;color:#5ce1ff;background:rgba(7,17,26,0.75);border:1px solid rgba(92,225,255,0.4);padding:3px 9px;border-radius:6px;">AZIE AVC</div>
+          </div>
           <canvas id="pmGraph" width="640" height="240" style="width:100%;background:#0b1524;border-radius:10px;"></canvas>
         </div>
 
@@ -819,6 +822,14 @@
         const p2 = samples.map((s, i) => [28 + (i / 180) * (graph.width - 48), graph.height * 0.35 - Math.max(-80, Math.min(80, s[2] * 1.5))]);
         drawInk(gCtx, p1, '#5ce1ff', jitter);
         drawInk(gCtx, p2, '#e858c8', jitter);
+
+        sCtx.save();
+        sCtx.font = 'bold 14px system-ui, -apple-system, sans-serif';
+        sCtx.textAlign = 'right';
+        sCtx.textBaseline = 'top';
+        sCtx.fillStyle = 'rgba(92, 225, 255, 0.85)';
+        sCtx.fillText('AZIE AVC', stage.width - 14, 10);
+        sCtx.restore();
 
         readout.innerHTML = `<strong>t = ${t.toFixed(2)} s</strong> &nbsp;|&nbsp; <span style="color:#5ce1ff">Curve 1</span> &amp; <span style="color:#e858c8">Curve 2</span> &nbsp;|&nbsp; ${cur.eq}`;
         requestAnimationFrame(render);
