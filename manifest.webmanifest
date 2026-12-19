@@ -1,7 +1,7 @@
 {
   "name": "AZIE AVC Integrated Platform",
   "short_name": "AZIE AVC",
-  "description": "Connecting Code \u2022 Empowering Mobile \u2014 Learn \u2022 Practice \u2022 Apply \u2022 Motivate \u2022 Succeed",
+  "description": "Connecting Code • Empowering Mobile — Learn • Practice • Apply • Motivate • Succeed",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -10,8 +10,8 @@
   "icons": [
     {
       "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "sizes": "512x512",
+      "type": "image/jpeg",
       "purpose": "any maskable"
     }
   ]

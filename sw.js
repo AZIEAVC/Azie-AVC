@@ -1,4 +1,4 @@
-const CACHE_NAME = 'azie-avc-v1.3.3';
+const CACHE_NAME = 'azie-avc-v1.3.4';
 const ASSETS = [
   './',
   './index.html',
@@ -6,7 +6,7 @@ const ASSETS = [
   './manifest.webmanifest',
   
   
-  './logo.jpg'
+  './icon.svg'
 ];
 
 self.addEventListener('install', (event) => {
