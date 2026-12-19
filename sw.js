@@ -1,5 +1,5 @@
-const CACHE_NAME = 'azie-avc-v1.0.3';
-const ASSETS = ['./', './index.html', './sw.js'];
+const CACHE_NAME = 'azie-avc-v1.0.4';
+const ASSETS = ['./', './index.html', './sw.js', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
