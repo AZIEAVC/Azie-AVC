@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Azie AVC
 
 Azie AVC is a mobile-first audiovisual communication and collaboration platform built for real-time calls, meetings, chat, screen sharing, handouts, and low-bandwidth resilience. Kept strictly separate from Physics by Azanaw, it uses provider-independent adapters, strong privacy and access controls, and phased smart presentation and media tools.
@@ -42,7 +41,6 @@ Azie-AVC/
 ├── test/                  # Unit, widget, and adapter contract tests
 ├── .gitignore             # Excludes build artifacts, local env files, and secrets
 └── README.md              # Project overview and roadmap
-=======
 # Azie AVC Workspace (`azie-avc-workspace-`)
 
 Cross-device educational platform and research workspace built with Flutter and Dart.
@@ -458,4 +456,3 @@ class AuditLogEntry {
         stepUpVerified: (json['stepUpVerified'] as bool?) ?? false,
       );
 }
->>>>>>> bd22804 (Add AVC core models, adapters, workspace state, and UI views)
