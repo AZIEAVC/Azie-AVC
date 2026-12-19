@@ -896,5 +896,47 @@
       requestAnimationFrame(render);
     })();
 </script>
+<script>
+    (function () {
+      const snapBtn = document.getElementById('simSnapBtn');
+      const statusEl = document.getElementById('pmSnapStatus');
+      if (!snapBtn) return;
+
+      function findPagesTarget() {
+        return (
+          document.querySelector('#aziePagesEditor, #textToPagesInput, textarea[data-azie-pages], textarea[id*="page"], textarea[id*="note"]') ||
+          null
+        );
+      }
+
+      snapBtn.addEventListener('click', () => {
+        const modelEl = document.getElementById('simModel');
+        const readoutEl = document.getElementById('pmReadout');
+        const entry = {
+          ts: new Date().toISOString(),
+          model: modelEl ? modelEl.value : 'simulation',
+          text: readoutEl ? readoutEl.textContent.trim() : ''
+        };
+
+        const key = 'azie_avc_snapshots';
+        const list = JSON.parse(localStorage.getItem(key) || '[]');
+        if (!list.length || list[0].text !== entry.text) {
+          list.unshift(entry);
+          localStorage.setItem(key, JSON.stringify(list.slice(0, 100)));
+        }
+
+        const target = findPagesTarget();
+        const line = `[${entry.model}] ${entry.text}`;
+        if (target) {
+          target.value = target.value ? `${target.value}
+${line}` : line;
+          target.dispatchEvent(new Event('input', { bubbles: true }));
+          if (statusEl) statusEl.textContent = 'Inserted snapshot into .azie Text-to-Pages editor.';
+        } else if (statusEl) {
+          statusEl.textContent = `Snapshot saved locally (${Math.min(list.length, 100)} total).`;
+        }
+      });
+    })();
+</script>
 </body>
 </html>
