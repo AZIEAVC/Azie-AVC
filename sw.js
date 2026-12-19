@@ -1,4 +1,4 @@
-const CACHE_NAME = 'azie-avc-v1.3.6';
+const CACHE_NAME = 'azie-avc-v1.3.8';
 const ASSETS = [
   './',
   './index.html',
