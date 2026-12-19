@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Azie AVC — Verification Stamp Preview</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #16202a; }
+    .card { border: 1px solid #cbd5e1; border-radius: 12px; padding: 1.25rem; background: #f8fafc; }
+    .row { display: flex; gap: 1rem; align-items: center; }
+    .seal-img { width: 72px; height: 72px; object-fit: contain; border-radius: 8px; background: #fff; border: 1px solid #e2e8f0; }
+    .controls { display: grid; gap: 0.75rem; margin-bottom: 1.25rem; }
+    label { display: grid; gap: 0.25rem; font-size: 0.9rem; font-weight: 600; }
+    input, select { padding: 0.5rem 0.65rem; border: 1px solid #94a3b8; border-radius: 8px; font-size: 1rem; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 0.9rem; border-radius: 8px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>Azie AVC Verification Stamp Preview</h1>
+
+  <div class="controls">
+    <label>
+      Raw Date &amp; Time Label
+      <input id="rawLabel" value="Date & Time: (Automated)" />
+    </label>
+    <label>
+      Export Surface
+      <select id="surface">
+        <option value="Text-to-Pages">Text-to-Pages</option>
+        <option value="SlideDeckView">SlideDeckView</option>
+      </select>
+    </label>
+  </div>
+
+  <section class="card" aria-live="polite">
+    <div class="row">
+      <img
+        id="sealImg"
+        class="seal-img"
+        src="../assets/images/azie_avc_verified_seal.png"
+        alt="Azie AVC Verified Seal"
+        onerror="this.style.display='none'"
+      />
+      <div>
+        <div id="institution"></div>
+        <div id="signatory"></div>
+        <div id="surfaceLine"></div>
+        <div id="stampLine"></div>
+      </div>
+    </div>
+    <pre id="jsonOut"></pre>
+  </section>
+
+  <script type="module">
+    import { createVerificationStamp, formatStampText } from "./stamp.js";
+
+    const rawLabelEl = document.getElementById("rawLabel");
+    const surfaceEl = document.getElementById("surface");
+    const institutionEl = document.getElementById("institution");
+    const signatoryEl = document.getElementById("signatory");
+    const surfaceLineEl = document.getElementById("surfaceLine");
+    const stampLineEl = document.getElementById("stampLine");
+    const jsonOutEl = document.getElementById("jsonOut");
+
+    function render() {
+      const stamp = createVerificationStamp({
+        surface: surfaceEl.value,
+        dateTimeLabel: rawLabelEl.value,
+      });
+      institutionEl.textContent = stamp.institution;
+      signatoryEl.textContent = `Signatory: ${stamp.signatory}`;
+      surfaceLineEl.textContent = `Surface: ${stamp.surface}`;
+      stampLineEl.textContent = `${stamp.dateTimeLabel} ${stamp.timestamp}`;
+      jsonOutEl.textContent = JSON.stringify(stamp, null, 2) + "\n\n" + formatStampText(stamp);
+    }
+
+    rawLabelEl.addEventListener("input", render);
+    surfaceEl.addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>
