@@ -26,6 +26,14 @@
     button.secondary, label.secondary { background:#e8eef6; color:var(--navy); border:1px solid var(--border); border-radius:8px; padding:8px 12px; font-weight:600; font-size:.88rem; cursor:pointer; display:inline-block; }
     input[type="file"] { display:none; }
     .status { font-size:.85rem; color:var(--muted); }
+  
+    .home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    .feature-card { background: #ffffff; border: 1px solid var(--border, #d8e0ea); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .feature-card h3 { margin: 0; font-size: 1rem; color: #1b365d; }
+    .feature-card p { margin: 0; font-size: 0.84rem; color: #475569; line-height: 1.4; }
+    .workflow-list { margin: 4px 0 0; padding-left: 18px; font-size: 0.8rem; color: #334155; }
+    .install-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #0b192c; color: #ffffff; padding: 14px; border-radius: 10px; margin-bottom: 12px; border: 1px solid #2b4c7e; }
+    .install-banner button { background: #d4a017; color: #07111a; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
   </style>
   <meta name="theme-color" content="#0b192c" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -37,7 +45,8 @@
     <p>Learn • Practice • Apply • Motivate • Succeed</p>
   </header>
   <nav>
-    <button class="active" data-tab="sim">Simulation</button>
+    <button class="tab active" data-tab="home">Home</button>
+      <button class="" data-tab="sim">Simulation</button>
     <button data-tab="pages">Pages</button>
     <button data-tab="slides">Slides</button>
     <button data-tab="canvas">Canvas</button>
@@ -45,7 +54,104 @@
     <button data-tab="gov">Governance</button>
   </nav>
   <main>
-    <section id="sim" class="panel active">
+    <section id="home" class="panel active">
+      <div class="install-banner">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <img src="./icon.svg" alt="AZIE AVC Logo" style="width:48px;height:48px;border-radius:10px;border:2px solid #d4a017;" />
+          <div>
+            <strong style="font-size:1.05rem;">AZIE AVC Integrated Platform</strong><br />
+            <span style="font-size:0.8rem;opacity:0.9;">Learn • Practice • Apply • Motivate • Succeed</span>
+          </div>
+        </div>
+        <button id="installAppBtn">Install App</button>
+      </div>
+      <div id="installHelp" class="status" style="margin-bottom:10px;"></div>
+
+      <div class="card">
+        <h2>Home Screen — All Features &amp; Workflows</h2>
+        <p class="status">Offline-first workspace for Bahir Dar Special Boarding School. Tap any feature to launch directly.</p>
+        <div class="home-grid">
+          <div class="feature-card">
+            <div>
+              <h3>1. Simulation Lab</h3>
+              <p>Interactive Projectile Motion physics preset (g = 9.81 m/s²).</p>
+              <ol class="workflow-list">
+                <li>Set Launch Angle &amp; Initial Speed sliders.</li>
+                <li>Tap <strong>Launch</strong> to animate trajectory.</li>
+                <li>Read Range, Max H, and Time of Flight.</li>
+              </ol>
+            </div>
+            <button class="primary" data-jump="sim">Open Simulation Lab</button>
+          </div>
+
+          <div class="feature-card">
+            <div>
+              <h3>2. Text-to-Pages (.azie)</h3>
+              <p>Write, persist locally, and back up lesson notes offline.</p>
+              <ol class="workflow-list">
+                <li>Draft lesson text and tap <strong>Save Locally</strong>.</li>
+                <li>Tap <strong>Export .azie</strong> to save a JSON backup.</li>
+                <li>Use <strong>Import .azie</strong> anytime to restore.</li>
+              </ol>
+            </div>
+            <button class="primary" data-jump="pages">Open Pages</button>
+          </div>
+
+          <div class="feature-card">
+            <div>
+              <h3>3. Slide Deck</h3>
+              <p>Author and present structured slides with AZIE AVC branding.</p>
+              <ol class="workflow-list">
+                <li>Add lesson headings and key physics points.</li>
+                <li>Review slide flow for classroom delivery.</li>
+                <li>Present offline in full-screen PWA mode.</li>
+              </ol>
+            </div>
+            <button class="primary" data-jump="slides">Open Slide Deck</button>
+          </div>
+
+          <div class="feature-card">
+            <div>
+              <h3>4. Interactive Canvas</h3>
+              <p>Touch-friendly handwriting &amp; free-body diagram pad.</p>
+              <ol class="workflow-list">
+                <li>Pick pen color and stroke size.</li>
+                <li>Draw diagrams with finger or stylus.</li>
+                <li>Tap <strong>Save PNG</strong> to store or <strong>Clear</strong> to reset.</li>
+              </ol>
+            </div>
+            <button class="primary" data-jump="canvas">Open Canvas</button>
+          </div>
+
+          <div class="feature-card">
+            <div>
+              <h3>5. AV Stage</h3>
+              <p>Standalone audiovisual playback and scripted lesson stage.</p>
+              <ol class="workflow-list">
+                <li>Prepare narration script or audio/video asset.</li>
+                <li>Sync explanation with Simulations or Slides.</li>
+                <li>Deliver offline lesson recordings cleanly.</li>
+              </ol>
+            </div>
+            <button class="primary" data-jump="av">Open AV Stage</button>
+          </div>
+
+          <div class="feature-card">
+            <div>
+              <h3>6. Governance &amp; Stamp</h3>
+              <p>Official PLC identity, signatory stamp, and offline cache status.</p>
+              <ol class="workflow-list">
+                <li>Verify entity &amp; <strong>Azanaw Eskeziaw Alemneh</strong> stamp.</li>
+                <li>Confirm <code>sw.js</code> offline cache is active.</li>
+                <li>Check independent sibling: <em>Physics by Azanaw V3</em>.</li>
+              </ol>
+            </div>
+            <button class="primary" data-jump="gov">Open Governance</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="sim" class="panel">
       <div class="card">
         <h2>Simulation Lab — Projectile Motion</h2>
         <p class="status">Offline-first physics preset (g = 9.81 m/s²). Adjust angle and speed, then tap Launch.</p>
@@ -387,6 +493,40 @@
         statusEl.textContent = 'Saved drawing as PNG.';
         setTimeout(() => { statusEl.textContent = ''; }, 2500);
       });
+    })();
+  
+    // Home Screen quick-jump buttons & PWA Install button
+    (function () {
+      document.querySelectorAll('[data-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-jump');
+          const tabBtn = document.querySelector(`.tab[data-tab="${target}"]`);
+          if (tabBtn) tabBtn.click();
+        });
+      });
+
+      let deferredPrompt = null;
+      const installBtn = document.getElementById('installAppBtn');
+      const helpEl = document.getElementById('installHelp');
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (helpEl) helpEl.textContent = 'App is ready to install — tap "Install App" above.';
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            if (helpEl) helpEl.textContent = 'Install prompt completed.';
+          } else if (helpEl) {
+            helpEl.textContent = 'To install manually in Chrome: tap the ⋮ menu (top-right) → "Install app" or "Add to Home screen".';
+          }
+        });
+      }
     })();
   </script>
 </body>
