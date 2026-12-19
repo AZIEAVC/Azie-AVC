@@ -14,7 +14,6 @@
 
   <rect width="512" height="512" rx="96" fill="url(#bg)"/>
 
-  <!-- Subtle circuit accents -->
   <g stroke="#29b6f6" stroke-opacity="0.28" stroke-width="3" fill="none">
     <path d="M44 128 H118 L154 92"/>
     <path d="M468 156 H392 L354 194"/>
@@ -28,10 +27,8 @@
     <circle cx="456" cy="340" r="5"/>
   </g>
 
-  <!-- Outer neon frame -->
   <rect x="24" y="24" width="464" height="464" rx="78" fill="none" stroke="url(#neon)" stroke-width="5" stroke-opacity="0.75"/>
 
-  <!-- Interlocking አ / A / E monogram -->
   <text x="256" y="255" text-anchor="middle" dominant-baseline="middle"
         font-family="Noto Sans Ethiopic, Nyala, system-ui, sans-serif"
         font-weight="800" font-size="210" fill="none" stroke="url(#neon)" stroke-width="8" opacity="0.35">አ</text>
@@ -45,7 +42,6 @@
         font-family="system-ui, -apple-system, sans-serif"
         font-weight="900" font-size="118" fill="#f5b8ff">E</text>
 
-  <!-- Wordmark & tagline -->
   <text x="256" y="395" text-anchor="middle"
         font-family="system-ui, -apple-system, sans-serif"
         font-weight="800" font-size="56" letter-spacing="7" fill="#ffffff">AZIE AVC</text>
