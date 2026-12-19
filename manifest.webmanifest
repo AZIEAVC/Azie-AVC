@@ -1,12 +1,12 @@
 {
   "name": "AZIE AVC Integrated Platform",
   "short_name": "AZIE AVC",
-  "description": "Learn • Practice • Apply • Motivate • Succeed",
+  "description": "Connecting Code • Empowering Mobile — Learn • Practice • Apply • Motivate • Succeed",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f6f9",
-  "theme_color": "#1b365d",
+  "background_color": "#07111a",
+  "theme_color": "#0b192c",
   "icons": [
     {
       "src": "./icon.svg",
