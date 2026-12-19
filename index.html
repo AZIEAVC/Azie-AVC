@@ -237,7 +237,9 @@
           </select>
           <select id="simModel" style="flex:1;min-width:220px;padding:8px;border-radius:8px;border:1px solid #94a3b8;"></select>
           <label style="display:flex;align-items:center;gap:6px;font-size:0.9rem;">
-            <input type="checkbox" id="simInkMode" checked /> Live Handwriting Ink
+            <input type="checkbox" id="simInkMode" checked /> Live Handwriting Ink          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:0.9rem;">
+            <input type="checkbox" id="simCompMode" checked /> Show Components
           </label>
           <button class="primary" id="simPlayBtn" type="button">Play / Pause</button>
           <button id="simResetBtn" type="button">Reset</button>
@@ -785,6 +787,41 @@
         ctx.restore();
       }
 
+      
+      const compEl = document.getElementById('simCompMode');
+      function drawComponents(ctx, px, py, cur, mode) {
+        if (!compEl || !compEl.checked) return;
+        const scalarModes = ['uniform', 'heat', 'dc_circuit', 'rc'];
+        if (scalarModes.includes(mode)) return;
+
+        const c = cur.comp || { c1: cur.x, c2: cur.y, c3: cur.v };
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.8;
+
+        // Horizontal / parallel component (amber)
+        ctx.strokeStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.moveTo(40, py);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        // Vertical / perpendicular component (emerald)
+        ctx.strokeStyle = '#34d399';
+        ctx.beginPath();
+        ctx.moveTo(px, stage.height / 2);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText(`x/∥: ${Number(c.c1 || 0).toFixed(1)}`, 44, Math.max(24, py - 6));
+        ctx.fillStyle = '#34d399';
+        ctx.fillText(`y/⊥: ${Number(c.c2 || 0).toFixed(1)}`, Math.min(stage.width - 90, px + 8), stage.height / 2 - 6);
+        ctx.restore();
+      }
+
       function drawGrid(ctx, w, h) {
         ctx.save();
         ctx.strokeStyle = 'rgba(148,163,184,0.16)';
@@ -822,6 +859,12 @@
         const p2 = samples.map((s, i) => [28 + (i / 180) * (graph.width - 48), graph.height * 0.35 - Math.max(-80, Math.min(80, s[2] * 1.5))]);
         drawInk(gCtx, p1, '#5ce1ff', jitter);
         drawInk(gCtx, p2, '#e858c8', jitter);
+        if (compEl && compEl.checked) {
+          const p3 = samples.map((s, i) => [28 + (i / 180) * (graph.width - 48), graph.height * 0.5 - Math.max(-80, Math.min(80, s[1] * 1.5))]);
+          drawInk(gCtx, p3, '#fbbf24', jitter);
+        }
+
+        drawComponents(sCtx, px, py, cur, modelEl.value);
 
         sCtx.save();
         sCtx.font = 'bold 14px system-ui, -apple-system, sans-serif';
