@@ -19,7 +19,7 @@ test("preserves canonical signatory, institution, and export surface", () => {
     timestamp: "2026-12-19 14:11 EAT",
   });
 
-  assert.equal(stamp.signatory, "Azanaw Eskezia Alemneh");
+  assert.equal(stamp.signatory, "Azanaw Eskeziaw Alemneh");
   assert.equal(stamp.institution, "Bahir Dar Special Boarding School");
   assert.equal(stamp.surface, "SlideDeckView");
   assert.equal(stamp.dateTimeLabel, "Date & Time:");
