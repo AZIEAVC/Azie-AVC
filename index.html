@@ -8,11 +8,11 @@
     :root { --navy:#1b365d; --bg:#f4f6f9; --card:#fff; --border:#d5dde7; --text:#1c2430; --muted:#5a677a; }
     * { box-sizing:border-box; margin:0; padding:0; }
     body { font-family:system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
-    header { background:var(--navy); color:#fff; padding:14px 16px; position:sticky; top:0; }
+    header { background:var(--navy); color:#fff; padding:14px 16px; position:sticky; top:0; z-index:10; }
     header h1 { font-size:1.1rem; }
     header p { font-size:.8rem; opacity:.9; }
     nav { display:flex; overflow-x:auto; background:#fff; border-bottom:1px solid var(--border); padding:0 8px; }
-    nav button { flex:0 0 auto; border:none; background:none; color:var(--muted); font-weight:600; font-size:.85rem; padding:12px 14px; border-bottom:3px solid transparent; }
+    nav button { flex:0 0 auto; border:none; background:none; color:var(--muted); font-weight:600; font-size:.85rem; padding:12px 14px; border-bottom:3px solid transparent; cursor:pointer; }
     nav button.active { color:var(--navy); border-bottom-color:var(--navy); }
     main { padding:16px; max-width:900px; margin:0 auto; }
     .panel { display:none; }
@@ -20,8 +20,12 @@
     .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:12px; }
     .card h2 { font-size:1rem; color:var(--navy); margin-bottom:6px; }
     .stamp { border:2px dashed var(--navy); border-radius:8px; padding:12px; background:#f9fbfe; font-size:.88rem; }
-    textarea { width:100%; min-height:110px; padding:10px; border:1px solid var(--border); border-radius:8px; margin-top:8px; }
-    button.primary { background:var(--navy); color:#fff; border:none; border-radius:8px; padding:9px 14px; font-weight:600; margin-top:8px; }
+    textarea { width:100%; min-height:120px; padding:10px; border:1px solid var(--border); border-radius:8px; margin-top:8px; font-family:inherit; }
+    .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; align-items:center; }
+    button.primary { background:var(--navy); color:#fff; border:none; border-radius:8px; padding:9px 14px; font-weight:600; cursor:pointer; }
+    button.secondary, label.secondary { background:#e8eef6; color:var(--navy); border:1px solid var(--border); border-radius:8px; padding:8px 12px; font-weight:600; font-size:.88rem; cursor:pointer; display:inline-block; }
+    input[type="file"] { display:none; }
+    .status { font-size:.85rem; color:var(--muted); }
   </style>
 </head>
 <body>
@@ -39,10 +43,25 @@
   </nav>
   <main>
     <section id="sim" class="panel active"><div class="card"><h2>Simulation Lab</h2><p>Offline-first interactive experiments and physics presets.</p></div></section>
-    <section id="pages" class="panel"><div class="card"><h2>Text-to-Pages</h2><textarea id="notes" placeholder="Type lesson content here..."></textarea><button class="primary" id="saveNotes">Save Locally</button><span id="saveStatus" style="margin-left:8px;font-size:.85rem;"></span></div></section>
+
+    <section id="pages" class="panel">
+      <div class="card">
+        <h2>Text-to-Pages &amp; .azie Backup</h2>
+        <textarea id="notes" placeholder="Type lesson content here..."></textarea>
+        <div class="row">
+          <button class="primary" id="saveNotes">Save Locally</button>
+          <button class="secondary" id="exportAzie">Export .azie</button>
+          <label class="secondary" for="importAzie">Import .azie</label>
+          <input type="file" id="importAzie" accept=".azie,.json,application/json" />
+          <span id="saveStatus" class="status"></span>
+        </div>
+      </div>
+    </section>
+
     <section id="slides" class="panel"><div class="card"><h2>Slide Deck</h2><p>Presentation authoring and preview with AZIE AVC branding.</p></div></section>
     <section id="canvas" class="panel"><div class="card"><h2>Interactive Canvas</h2><p>Pen-style handwriting and free-body diagram workspace.</p></div></section>
     <section id="av" class="panel"><div class="card"><h2>AV Stage</h2><p>Standalone audiovisual playback and scripted media surface.</p></div></section>
+
     <section id="gov" class="panel">
       <div class="card">
         <h2>Legal Entity &amp; Brand</h2>
@@ -51,26 +70,94 @@
         <p><strong>Brand:</strong> AZIE AVC</p>
         <p><strong>Sibling:</strong> Physics by Azanaw V3 (independent)</p>
       </div>
-      <div class="card"><h2>Official Stamp Preview</h2><div class="stamp" id="stampOutput"></div></div>
+      <div class="card">
+        <h2>Official Stamp Preview</h2>
+        <div class="stamp" id="stampOutput"></div>
+      </div>
+      <div class="card">
+        <h2>Offline Status</h2>
+        <p id="swStatus" class="status">Checking service worker...</p>
+      </div>
     </section>
   </main>
+
   <script>
     const btns = document.querySelectorAll('nav button'), panels = document.querySelectorAll('.panel');
     btns.forEach(b => b.addEventListener('click', () => {
-      btns.forEach(x => x.classList.remove('active')); panels.forEach(p => p.classList.remove('active'));
-      b.classList.add('active'); document.getElementById(b.dataset.tab).classList.add('active');
+      btns.forEach(x => x.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      b.classList.add('active');
+      document.getElementById(b.dataset.tab).classList.add('active');
     }));
-    const n = document.getElementById('notes'), s = document.getElementById('saveStatus');
-    n.value = localStorage.getItem('azie_avc_notes') || '';
+
+    const notesEl = document.getElementById('notes');
+    const statusEl = document.getElementById('saveStatus');
+    const STORAGE_KEY = 'azie_avc_notes';
+
+    function flash(msg) {
+      statusEl.textContent = msg;
+      setTimeout(() => { statusEl.textContent = ''; }, 2500);
+    }
+
+    notesEl.value = localStorage.getItem(STORAGE_KEY) || '';
+
     document.getElementById('saveNotes').addEventListener('click', () => {
-      localStorage.setItem('azie_avc_notes', n.value); s.textContent = 'Saved offline.';
-      setTimeout(() => s.textContent = '', 2000);
+      localStorage.setItem(STORAGE_KEY, notesEl.value);
+      flash('Saved locally.');
     });
+
+    document.getElementById('exportAzie').addEventListener('click', () => {
+      const payload = {
+        format: 'azie-avc-workspace',
+        version: '1.0.3',
+        exportedAt: new Date().toISOString(),
+        signatory: 'Azanaw Eskeziaw Alemneh',
+        entity: 'AZIE Audio-Visual, Interactive Learning and Research Centre PLC',
+        notes: notesEl.value
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'azie-workspace-' + new Date().toISOString().slice(0, 10) + '.azie';
+      a.click();
+      URL.revokeObjectURL(url);
+      flash('Exported .azie file.');
+    });
+
+    document.getElementById('importAzie').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (typeof data.notes !== 'string') throw new Error('Missing notes field');
+          notesEl.value = data.notes;
+          localStorage.setItem(STORAGE_KEY, data.notes);
+          flash('Imported .azie backup.');
+        } catch (err) {
+          flash('Invalid .azie file.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
     document.getElementById('stampOutput').innerHTML = [
       '<strong>Signatory:</strong> Azanaw Eskeziaw Alemneh',
       '<strong>Entity:</strong> AZIE Audio-Visual, Interactive Learning and Research Centre PLC',
       '<strong>Date &amp; Time:</strong> ' + new Date().toLocaleString()
     ].join('<br>');
+
+    const swStatus = document.getElementById('swStatus');
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js')
+        .then(() => { swStatus.textContent = 'Offline cache active (sw.js registered).'; })
+        .catch(() => { swStatus.textContent = 'Service worker unavailable on this origin.'; });
+    } else {
+      swStatus.textContent = 'Service worker not supported in this browser.';
+    }
   </script>
 </body>
 </html>
