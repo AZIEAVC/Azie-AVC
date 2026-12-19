@@ -81,7 +81,24 @@
     </section>
 
     <section id="slides" class="panel"><div class="card"><h2>Slide Deck</h2><p>Presentation authoring and preview with AZIE AVC branding.</p></div></section>
-    <section id="canvas" class="panel"><div class="card"><h2>Interactive Canvas</h2><p>Pen-style handwriting and free-body diagram workspace.</p></div></section>
+    <section id="canvas" class="panel">
+      <div class="card">
+        <h2>Interactive Canvas</h2>
+        <p class="status">Touch-friendly pen workspace for free-body diagrams and handwriting.</p>
+        <canvas id="drawCanvas" width="600" height="340" style="width:100%;height:auto;border:1px solid var(--border);border-radius:8px;background:#ffffff;margin-top:10px;display:block;touch-action:none;"></canvas>
+        <div class="row">
+          <label style="font-size:.85rem;display:flex;align-items:center;gap:4px;">Color
+            <input type="color" id="penColor" value="#1b365d" />
+          </label>
+          <label style="font-size:.85rem;display:flex;align-items:center;gap:6px;">Size: <strong id="penSizeVal">3</strong>px
+            <input type="range" id="penSize" min="1" max="14" value="3" style="width:90px;" />
+          </label>
+          <button class="secondary" id="clearCanvas">Clear</button>
+          <button class="primary" id="saveCanvas">Save PNG</button>
+        </div>
+        <span id="canvasStatus" class="status" style="display:block;margin-top:6px;"></span>
+      </div>
+    </section>
     <section id="av" class="panel"><div class="card"><h2>AV Stage</h2><p>Standalone audiovisual playback and scripted media surface.</p></div></section>
 
     <section id="gov" class="panel">
@@ -289,6 +306,87 @@
       document.getElementById('simLaunch').addEventListener('click', launch);
       document.getElementById('simReset').addEventListener('click', reset);
       reset();
+    })();
+
+    // Interactive Canvas: Touch-friendly pen drawing
+    (function () {
+      const canvas = document.getElementById('drawCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const colorEl = document.getElementById('penColor');
+      const sizeEl = document.getElementById('penSize');
+      const sizeVal = document.getElementById('penSizeVal');
+      const statusEl = document.getElementById('canvasStatus');
+      let drawing = false;
+
+      function fillBg() {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const pt = e.touches ? e.touches[0] : e;
+        return {
+          x: (pt.clientX - rect.left) * scaleX,
+          y: (pt.clientY - rect.top) * scaleY
+        };
+      }
+
+      function start(e) {
+        e.preventDefault();
+        drawing = true;
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      }
+
+      function move(e) {
+        if (!drawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = colorEl.value;
+        ctx.lineWidth = Number(sizeEl.value);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      }
+
+      function stop() {
+        drawing = false;
+        ctx.beginPath();
+      }
+
+      fillBg();
+
+      canvas.addEventListener('pointerdown', start);
+      canvas.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', stop);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      window.addEventListener('touchend', stop);
+
+      sizeEl.addEventListener('input', () => {
+        sizeVal.textContent = sizeEl.value;
+      });
+
+      document.getElementById('clearCanvas').addEventListener('click', () => {
+        fillBg();
+        statusEl.textContent = 'Canvas cleared.';
+        setTimeout(() => { statusEl.textContent = ''; }, 2000);
+      });
+
+      document.getElementById('saveCanvas').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = 'azie-canvas-' + new Date().toISOString().slice(0, 10) + '.png';
+        a.click();
+        statusEl.textContent = 'Saved drawing as PNG.';
+        setTimeout(() => { statusEl.textContent = ''; }, 2500);
+      });
     })();
   </script>
 </body>
