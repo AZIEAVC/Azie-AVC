@@ -224,7 +224,43 @@
         <p id="swStatus" class="status">Checking service worker...</p>
       </div>
     </section>
-  </main>
+  
+      <div class="card" id="simMakerCard">
+        <h2>All High-School Physics Simulation Makers (Grades 9–12)</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <select id="hsGradeFilter" style="padding:8px;border-radius:8px;border:1px solid #94a3b8;">
+            <option value="all" selected>All Grades (9–12)</option>
+            <option value="9">Grade 9</option>
+            <option value="10">Grade 10</option>
+            <option value="11">Grade 11</option>
+            <option value="12">Grade 12</option>
+          </select>
+          <select id="simModel" style="flex:1;min-width:220px;padding:8px;border-radius:8px;border:1px solid #94a3b8;"></select>
+          <label style="display:flex;align-items:center;gap:6px;font-size:0.9rem;">
+            <input type="checkbox" id="simInkMode" checked /> Live Handwriting Ink
+          </label>
+          <button class="primary" id="simPlayBtn" type="button">Play / Pause</button>
+          <button id="simResetBtn" type="button">Reset</button>
+          <button id="simSnapBtn" type="button">Save Snapshot</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:10px;">
+          <label><span id="lblP1">Param 1</span>: <input id="pmV0" type="number" step="0.5" value="20" style="width:100%;" /></label>
+          <label><span id="lblP2">Param 2</span>: <input id="pmParam" type="number" step="0.5" value="35" style="width:100%;" /></label>
+          <label><span id="lblP3">Param 3</span>: <input id="pmMu" type="number" step="0.05" value="0.2" style="width:100%;" /></label>
+          <label><span id="lblP4">Param 4</span>: <input id="pmG" type="number" step="0.1" value="9.81" style="width:100%;" /></label>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;">
+          <canvas id="pmStage" width="640" height="240" style="width:100%;background:#07111a;border-radius:10px;"></canvas>
+          <canvas id="pmGraph" width="640" height="240" style="width:100%;background:#0b1524;border-radius:10px;"></canvas>
+        </div>
+
+        <div id="pmReadout" style="margin-top:10px;padding:12px;border-radius:10px;background:#0f172a;color:#e2e8f0;font-family:'Segoe Script','Bradley Hand',cursive,sans-serif;line-height:1.55;"></div>
+        <div id="pmSnapStatus" class="status" style="margin-top:6px;"></div>
+      </div>
+
+    </main>
 
   <script>
     const btns = document.querySelectorAll('nav button'), panels = document.querySelectorAll('.panel');
@@ -529,5 +565,282 @@
       }
     })();
   </script>
+<script>
+    (function () {
+      const CATALOG = [
+        { id: 'vectors', grade: '9', name: 'G9 • Vector Addition & Components', labels: ['|A| (N)', 'θ_A (deg)', '|B| (N)', 'θ_B (deg)'] },
+        { id: 'uniform', grade: '9', name: 'G9 • Uniform Motion (v = const)', labels: ['v (m/s)', 'x0 (m)', 'scale', 't_scale'] },
+        { id: 'buoyancy', grade: '9', name: 'G9 • Density & Archimedes Buoyancy', labels: ['V_sub (L)', 'ρ_obj (kg/m³)', 'ρ_fluid', 'g (m/s²)'] },
+        { id: 'heat', grade: '9', name: 'G9 • Calorimetry & Heat Transfer', labels: ['m (kg)', 'c (kJ/kg·K)', 'ΔT (K)', 'rate (W/100)'] },
+        { id: 'electrostatics', grade: '9', name: 'G9 • Coulomb Electrostatics', labels: ['q1 (μC)', 'q2 (μC)', 'r (cm)', 'k_scale'] },
+
+        { id: 'uam', grade: '10', name: 'G10 • Uniformly Accelerated Motion (UAM)', labels: ['v0 (m/s)', 'a (m/s²)', 'x0 (m)', 'g_ref'] },
+        { id: 'projectile', grade: '10', name: 'G10 • Projectile Motion', labels: ['v0 (m/s)', 'θ (deg)', 'y0 (m)', 'g (m/s²)'] },
+        { id: 'friction', grade: '10', name: 'G10 • Friction Force (Static & Kinetic)', labels: ['F_app (N)', 'μ_s / θ', 'μ_k', 'm (kg)'] },
+        { id: 'machines', grade: '10', name: 'G10 • Simple Machines (MA & Efficiency)', labels: ['Load (N)', 'VR', '1 - η', 'd_load (m)'] },
+        { id: 'wave', grade: '10', name: 'G10 • Transverse Wave Motion', labels: ['A (cm)', 'f (Hz)', 'λ_idx', 'v_scale'] },
+        { id: 'dc_circuit', grade: '10', name: 'G10 • DC Circuits & Ohm's Law', labels: ['V (V)', 'R (Ω)', 't_idx', 'scale'] },
+
+        { id: 'incline', grade: '11', name: 'G11 • Inclined Plane & Dynamics', labels: ['v0 (m/s)', 'θ (deg)', 'μ_k', 'g (m/s²)'] },
+        { id: 'collision', grade: '11', name: 'G11 • Momentum & Collisions', labels: ['v1 (m/s)', 'm2 (kg)', '1 - e', 'm1 (kg)'] },
+        { id: 'orbit', grade: '11', name: 'G11 • Circular & Planetary Motion', labels: ['GM_idx', 'r_idx', 'ecc_idx', 'scale'] },
+        { id: 'shm', grade: '11', name: 'G11 • Simple Harmonic Motion & Pendulum', labels: ['A (cm)', 'ω (rad/s)', 'φ_idx', 'L_ref'] },
+        { id: 'sound', grade: '11', name: 'G11 • Sound Waves & Doppler Effect', labels: ['f0 (×20 Hz)', 'v_src (m/s)', 'v_obs', 'T (°C)'] },
+        { id: 'pv', grade: '11', name: 'G11 • Thermodynamics (PV Isotherm)', labels: ['nRT (kJ)', 'V_max', 'γ_ref', 'scale'] },
+
+        { id: 'optics', grade: '12', name: 'G12 • Optics (Snell's Law & Thin Lens)', labels: ['f_lens (cm)', 'θ_i (deg)', 'n1', 'n2_×6.5'] },
+        { id: 'rc', grade: '12', name: 'G12 • RC Circuit Charging & Decay', labels: ['V0 (V)', 'R_×10kΩ', 'C_μF', 'scale'] },
+        { id: 'magnetism', grade: '12', name: 'G12 • Magnetic Lorentz Force & Orbit', labels: ['v (km/s)', 'B (T)', 'q/m_idx', 'θ (deg)'] },
+        { id: 'induction', grade: '12', name: 'G12 • Faraday Induction & Lenz's Law', labels: ['N_turns', 'dΦ/dt', 'R_coil', 'scale'] },
+        { id: 'quantum', grade: '12', name: 'G12 • Photoelectric & De Broglie', labels: ['f (×10¹⁴Hz)', 'φ_0 (eV)', 'm_idx', 'scale'] }
+      ];
+
+      const gradeEl = document.getElementById('hsGradeFilter');
+      const modelEl = document.getElementById('simModel');
+      const inkEl = document.getElementById('simInkMode');
+      const playBtn = document.getElementById('simPlayBtn');
+      const resetBtn = document.getElementById('simResetBtn');
+      const snapBtn = document.getElementById('simSnapBtn');
+      const snapStatus = document.getElementById('pmSnapStatus');
+      const v0El = document.getElementById('pmV0');
+      const paramEl = document.getElementById('pmParam');
+      const muEl = document.getElementById('pmMu');
+      const gEl = document.getElementById('pmG');
+      const stage = document.getElementById('pmStage');
+      const graph = document.getElementById('pmGraph');
+      const readout = document.getElementById('pmReadout');
+      if (!gradeEl || !modelEl || !stage || !graph) return;
+
+      const sCtx = stage.getContext('2d');
+      const gCtx = graph.getContext('2d');
+      let t = 0, running = true, lastTs = null;
+      const samples = [];
+
+      function populateModels() {
+        const gVal = gradeEl.value;
+        const filtered = gVal === 'all' ? CATALOG : CATALOG.filter((m) => m.grade === gVal);
+        modelEl.innerHTML = filtered.map((m) => `<option value="${m.id}">${m.name}</option>`).join('');
+        syncLabels();
+      }
+
+      function syncLabels() {
+        const item = CATALOG.find((m) => m.id === modelEl.value) || CATALOG[0];
+        const ids = ['lblP1', 'lblP2', 'lblP3', 'lblP4'];
+        ids.forEach((id, i) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = item.labels[i];
+        });
+      }
+
+      function compute(time) {
+        const mode = modelEl.value;
+        const a = parseFloat(v0El.value) || 0;
+        const b = parseFloat(paramEl.value) || 0;
+        const c = parseFloat(muEl.value) || 0;
+        const d = parseFloat(gEl.value) || 9.81;
+
+        if (mode === 'vectors') {
+          const r1 = (b * Math.PI) / 180, r2 = (d * Math.PI) / 180;
+          const rx = a * Math.cos(r1) + c * Math.cos(r2);
+          const ry = a * Math.sin(r1) + c * Math.sin(r2);
+          const mag = Math.hypot(rx, ry);
+          const ang = (Math.atan2(ry, rx) * 180) / Math.PI;
+          return { x: rx, y: ry, v: mag, a: ang, eq: `Rx=${rx.toFixed(1)}N, Ry=${ry.toFixed(1)}N, |R|=${mag.toFixed(1)}N @ ${ang.toFixed(1)}°` };
+        }
+        if (mode === 'buoyancy') {
+          const vol = Math.max(0.1, a) * 1e-3;
+          const fb = c * vol * d;
+          const fg = b * vol * d;
+          const net = fb - fg;
+          return { x: vol * 1000, y: net, v: fb, a: fg, eq: `Fb=${fb.toFixed(2)}N, Fg=${fg.toFixed(2)}N, Fnet=${net.toFixed(2)}N` };
+        }
+        if (mode === 'heat') {
+          const q = a * b * c;
+          return { x: time * 10, y: q, v: q / Math.max(0.1, time), a: c, eq: `Q = m·c·ΔT = ${q.toFixed(2)} kJ` };
+        }
+        if (mode === 'electrostatics') {
+          const rM = Math.max(0.05, c / 100);
+          const fe = (8.99e9 * Math.abs(a * 1e-6) * Math.abs(b * 1e-6)) / (rM * rM);
+          return { x: rM * 100, y: fe, v: fe, a: a * b, eq: `Fe = k|q1 q2|/r² = ${fe.toFixed(3)} N` };
+        }
+        if (mode === 'uniform') {
+          const x = c + a * time;
+          return { x, y: 0, v: a, a: 0, eq: `x = ${c.toFixed(1)} + ${a.toFixed(1)}·t = ${x.toFixed(2)} m` };
+        }
+        if (mode === 'uam') {
+          const x = c + a * time + 0.5 * b * time * time;
+          const v = a + b * time;
+          return { x, y: 0, v, a: b, eq: `v=${v.toFixed(2)}m/s, x=${x.toFixed(2)}m, v²-v0²=${(v*v-a*a).toFixed(1)}` };
+        }
+        if (mode === 'friction') {
+          const nF = Math.max(1, d) * 9.81;
+          const fsMax = Math.max(0, c) * nF;
+          const fk = Math.max(0, b) * nF;
+          const moving = a > fsMax;
+          const acc = moving ? (a - fk) / Math.max(1, d) : 0;
+          return { x: 0.5 * acc * time * time, y: 0, v: acc * time, a: acc, eq: moving ? `Kinetic: fk=${fk.toFixed(1)}N, a=${acc.toFixed(2)}m/s²` : `Static hold: F=${a.toFixed(1)}N ≤ fs,max=${fsMax.toFixed(1)}N` };
+        }
+        if (mode === 'machines') {
+          const vr = Math.max(1, b);
+          const eff = Math.min(1, Math.max(0.05, 1 - c));
+          const ma = vr * eff;
+          const fin = a / ma;
+          return { x: d * vr, y: 0, v: ma, a: eff * 100, eq: `VR=${vr.toFixed(2)}, MA=${ma.toFixed(2)}, η=${(eff*100).toFixed(0)}%, Fin=${fin.toFixed(1)}N` };
+        }
+        if (mode === 'wave') {
+          const lam = Math.max(0.2, c || 2);
+          const vW = b * lam;
+          const y = a * Math.sin(2 * Math.PI * (time * b - 0.15));
+          return { x: vW * time, y, v: vW, a: b, eq: `v = f·λ = ${vW.toFixed(2)} cm/s, y(t)=${y.toFixed(2)} cm` };
+        }
+        if (mode === 'dc_circuit') {
+          const rOhm = Math.max(0.1, b);
+          const iAmp = a / rOhm;
+          const pWatt = a * iAmp;
+          return { x: iAmp * 10, y: pWatt, v: iAmp, a: pWatt, eq: `I = V/R = ${iAmp.toFixed(2)} A, P = V·I = ${pWatt.toFixed(2)} W` };
+        }
+        if (mode === 'incline') {
+          const rad = (b * Math.PI) / 180;
+          const acc = Math.max(0, d * (Math.sin(rad) - c * Math.cos(rad)));
+          const s = a * time + 0.5 * acc * time * time;
+          return { x: s * Math.cos(rad), y: -s * Math.sin(rad), v: a + acc * time, a: acc, eq: `a=${acc.toFixed(2)}m/s², s=${s.toFixed(2)}m` };
+        }
+        if (mode === 'collision') {
+          const m1 = Math.max(1, d), m2 = Math.max(1, b), e = Math.min(1, Math.max(0, 1 - c));
+          const v1p = ((m1 - e * m2) / (m1 + m2)) * a;
+          const v2p = ((m1 * (1 + e)) / (m1 + m2)) * a;
+          return { x: v1p * time, y: 0, v: v2p, a: m1 * a, eq: `p=${(m1*a).toFixed(1)}N·s, v1'=${v1p.toFixed(2)}m/s, v2'=${v2p.toFixed(2)}m/s` };
+        }
+        if (mode === 'orbit') {
+          const gm = Math.max(20, a * 20), r = Math.max(1.2, b);
+          const vOrb = Math.sqrt(gm / r);
+          const ang = (vOrb / r) * time * 0.35;
+          return { x: Math.cos(ang) * r * 14, y: Math.sin(ang) * r * 14, v: vOrb, a: gm / (r * r), eq: `v_orb=${vOrb.toFixed(2)}, g_r=${(gm/(r*r)).toFixed(2)}, T=${(2*Math.PI*r/vOrb).toFixed(2)}s*` };
+        }
+        if (mode === 'shm') {
+          const x = a * Math.cos(b * time);
+          const v = -a * b * Math.sin(b * time);
+          return { x, y: 0, v, a: -a * b * b * Math.cos(b * time), eq: `x=${x.toFixed(2)}cm, v=${v.toFixed(2)}cm/s, T=${(2*Math.PI/Math.max(0.1,b)).toFixed(2)}s` };
+        }
+        if (mode === 'sound') {
+          const vS = 331 + 0.6 * d, f0 = Math.max(20, a * 20);
+          const fObs = f0 * (vS / Math.max(1, vS - b));
+          return { x: b * time, y: 0, v: fObs, a: vS, eq: `v_sound=${vS.toFixed(1)}m/s, f'=${fObs.toFixed(1)}Hz, λ=${(vS/f0).toFixed(2)}m` };
+        }
+        if (mode === 'pv') {
+          const vCur = Math.max(0.5, 1 + (time % 6) * (b / 10 || 1));
+          const pCur = Math.max(1, a) / vCur;
+          return { x: vCur * 15, y: pCur * 2, v: pCur, a: a * Math.log(vCur), eq: `V=${vCur.toFixed(2)}m³, P=${pCur.toFixed(2)}kPa, W=${(a*Math.log(vCur)).toFixed(2)}kJ` };
+        }
+        if (mode === 'optics') {
+          const n1 = Math.max(1, c), n2 = Math.max(1, d / 6.5);
+          const sinT2 = (n1 / n2) * Math.sin((b * Math.PI) / 180);
+          const tir = sinT2 > 1;
+          const t2 = tir ? 90 : (Math.asin(sinT2) * 180) / Math.PI;
+          const doCm = Math.max(5, 15 + time * 8);
+          const fCm = a || 12;
+          const diCm = 1 / (1 / fCm - 1 / doCm);
+          return { x: t2, y: diCm, v: t2, a: diCm, eq: tir ? `TIR (θi=${b}°)` : `θr=${t2.toFixed(1)}°, d_i=${diCm.toFixed(1)}cm` };
+        }
+        if (mode === 'rc') {
+          const tau = Math.max(0.2, (b * c) / 100 || 1.5);
+          const vc = a * (1 - Math.exp(-time / tau));
+          return { x: vc * 5, y: 0, v: vc, a: tau, eq: `τ=${tau.toFixed(2)}s, Vc=${vc.toFixed(2)}V` };
+        }
+        if (mode === 'magnetism') {
+          const fb = c * a * b;
+          return { x: Math.cos(time * 2) * 40, y: Math.sin(time * 2) * 40, v: fb, a: b, eq: `F_B = qvBsinθ = ${fb.toFixed(2)}` };
+        }
+        if (mode === 'induction') {
+          const emf = -a * b * Math.cos(time * 2);
+          return { x: time * 12, y: emf, v: emf, a: emf / Math.max(0.1, c), eq: `ε = -N(dΦ/dt) = ${emf.toFixed(2)} V` };
+        }
+        if (mode === 'quantum') {
+          const hF = a * 0.4136;
+          const kMax = Math.max(0, hF - b);
+          const lam = 1.24 / Math.max(0.05, Math.sqrt(kMax || 0.2));
+          return { x: kMax * 20, y: lam * 10, v: kMax, a: lam, eq: `hf=${hF.toFixed(2)}eV, Kmax=${kMax.toFixed(2)}eV, λ_d≈${lam.toFixed(2)}Å` };
+        }
+        const rad = (b * Math.PI) / 180;
+        const x = a * Math.cos(rad) * time;
+        const y = Math.max(0, a * Math.sin(rad) * time - 0.5 * d * time * time);
+        return { x, y, v: Math.hypot(a * Math.cos(rad), a * Math.sin(rad) - d * time), a: -d, eq: `x=${x.toFixed(2)}m, y=${y.toFixed(2)}m` };
+      }
+
+      function drawInk(ctx, pts, color, jitter) {
+        if (pts.length < 2) return;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        pts.forEach((pt, i) => {
+          const dy = jitter ? Math.sin(i * 1.9) * 0.85 : 0;
+          if (i === 0) ctx.moveTo(pt[0], pt[1] + dy);
+          else ctx.lineTo(pt[0], pt[1] + dy);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawGrid(ctx, w, h) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148,163,184,0.16)';
+        ctx.lineWidth = 1;
+        for (let x = 32; x < w; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = 32; y < h; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+        ctx.restore();
+      }
+
+      function render(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        if (running) {
+          t += dt;
+          const st = compute(t);
+          samples.push([st.x, st.y, st.v]);
+          if (samples.length > 180) samples.shift();
+        }
+        const cur = compute(t);
+
+        sCtx.clearRect(0, 0, stage.width, stage.height);
+        drawGrid(sCtx, stage.width, stage.height);
+        const px = 40 + ((Math.abs(cur.x) * 4) % (stage.width - 80));
+        const py = stage.height / 2 - Math.max(-75, Math.min(75, cur.y * 1.5));
+        sCtx.fillStyle = '#38bdf8';
+        sCtx.beginPath();
+        sCtx.arc(px, py, 10, 0, Math.PI * 2);
+        sCtx.fill();
+
+        gCtx.clearRect(0, 0, graph.width, graph.height);
+        drawGrid(gCtx, graph.width, graph.height);
+        const jitter = inkEl && inkEl.checked;
+        const p1 = samples.map((s, i) => [28 + (i / 180) * (graph.width - 48), graph.height * 0.65 - Math.max(-80, Math.min(80, s[0] * 1.5))]);
+        const p2 = samples.map((s, i) => [28 + (i / 180) * (graph.width - 48), graph.height * 0.35 - Math.max(-80, Math.min(80, s[2] * 1.5))]);
+        drawInk(gCtx, p1, '#5ce1ff', jitter);
+        drawInk(gCtx, p2, '#e858c8', jitter);
+
+        readout.innerHTML = `<strong>t = ${t.toFixed(2)} s</strong> &nbsp;|&nbsp; <span style="color:#5ce1ff">Curve 1</span> &amp; <span style="color:#e858c8">Curve 2</span> &nbsp;|&nbsp; ${cur.eq}`;
+        requestAnimationFrame(render);
+      }
+
+      function reset() { t = 0; samples.length = 0; lastTs = null; }
+      gradeEl.addEventListener('change', () => { populateModels(); reset(); });
+      modelEl.addEventListener('change', () => { syncLabels(); reset(); });
+      [v0El, paramEl, muEl, gEl].forEach((el) => el.addEventListener('change', reset));
+      playBtn.addEventListener('click', () => { running = !running; });
+      resetBtn.addEventListener('click', reset);
+      snapBtn.addEventListener('click', () => {
+        const key = 'azie_avc_snapshots';
+        const prev = JSON.parse(localStorage.getItem(key) || '[]');
+        prev.unshift({ ts: new Date().toISOString(), model: modelEl.value, text: readout.textContent });
+        localStorage.setItem(key, JSON.stringify(prev.slice(0, 50)));
+        if (snapStatus) snapStatus.textContent = `Saved snapshot (${prev.length} stored locally).`;
+      });
+
+      populateModels();
+      requestAnimationFrame(render);
+    })();
+</script>
 </body>
 </html>
