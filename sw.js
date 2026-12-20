@@ -1,5 +1,6 @@
-const CACHE_NAME = 'azie-avc-v1.4.1';
+const CACHE_NAME = 'azie-avc-v1.4.2';
 const ASSETS = [
+  './assets/founder.png',
   './logo.jpg',
   './',
   './index.html',
@@ -8,6 +9,7 @@ const ASSETS = [
   
   
   './icon.svg'
+
 
 ];
 
