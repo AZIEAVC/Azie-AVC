@@ -323,6 +323,54 @@
         <div id="quizFeedback" class="status" style="margin-top:6px;"></div>
       </div>
 
+    
+      <div class="card" id="mlPrintCard">
+        <h2 id="mlCardTitle">Language &amp; Printable Lab Sheet</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <label for="avcLangSelect" id="mlLangLabel" style="font-size:0.9rem;font-weight:600;">Language:</label>
+          <select id="avcLangSelect" style="padding:8px;border-radius:8px;border:1px solid #94a3b8;max-width:100%;">
+            <optgroup label="Ethiopian &amp; Regional Languages">
+              <option value="en" selected>English</option>
+              <option value="am">አማርኛ (Amharic)</option>
+              <option value="om">Afaan Oromo</option>
+              <option value="ti">ትግርኛ (Tigrinya)</option>
+              <option value="so">Soomaali (Somali)</option>
+              <option value="aa">Qafar af (Afar)</option>
+              <option value="sid">Sidaamu Afoo (Sidama)</option>
+              <option value="wal">Wolayttattu (Wolaytta)</option>
+              <option value="hdy">Hadiyyisa (Hadiyya)</option>
+              <option value="gmo">Gamo</option>
+              <option value="drs">Gedeo</option>
+              <option value="kbr">Kafa</option>
+              <option value="awn">Awngi (Agew)</option>
+              <option value="guk">Gumuz</option>
+              <option value="nus">Thok Nath (Nuer)</option>
+              <option value="anu">Dha-Anywaa (Anywaa)</option>
+              <option value="bcq">Bench</option>
+              <option value="kxc">Konso</option>
+              <option value="har">Af-Harari (Harari)</option>
+              <option value="gez">ግዕዝ (Ge'ez)</option>
+            </optgroup>
+            <optgroup label="International Languages">
+              <option value="ar">العربية (Arabic)</option>
+              <option value="fr">Français (French)</option>
+              <option value="zh">中文 (Chinese)</option>
+              <option value="ru">Русский (Russian)</option>
+              <option value="es">Español (Spanish)</option>
+              <option value="pt">Português (Portuguese)</option>
+              <option value="de">Deutsch (German)</option>
+              <option value="hi">हिन्दी (Hindi)</option>
+              <option value="ja">日本語 (Japanese)</option>
+              <option value="ko">한국어 (Korean)</option>
+              <option value="sw">Kiswahili (Swahili)</option>
+              <option value="tr">Türkçe (Turkish)</option>
+            </optgroup>
+          </select>
+          <button class="primary" id="exportLabPdfBtn" type="button">Print / PDF Lab Sheet</button>
+        </div>
+        <div id="mlGlossaryStrip" style="margin-top:10px;padding:10px;border-radius:8px;background:#0f172a;color:#e2e8f0;font-size:0.88rem;line-height:1.6;"></div>
+      </div>
+
     </main>
 
   <script>
@@ -1246,6 +1294,117 @@ ${top.text}` : 'No snapshot saved yet.'
       });
       qNext && qNext.addEventListener('click', () => { qIdx = (qIdx + 1) % bank.length; renderQ(); });
       renderQ();
+    })();
+</script>
+<script>
+    (function () {
+      const LANG_KEY = 'azie_avc_lang_v1';
+      const RTL_LANGS = new Set(['ar']);
+      const I18N = {
+        en: { cardTitle: 'Language & Printable Lab Sheet', langLabel: 'Language:', pdfBtn: 'Print / PDF Lab Sheet', play: 'Play / Pause', reset: 'Reset', snap: 'Save Snapshot', comp: 'Show Components', ink: 'Live Handwriting Ink', glossary: 'Motion: Motion • Force: Force • Velocity: Velocity • Acceleration: Acceleration • Energy: Energy • Friction: Friction • Wave: Wave • Optics: Optics • Momentum: Momentum' },
+        am: { cardTitle: 'ቋንቋ እና ሊታተም የሚችል የላብራቶሪ ወረቀት', langLabel: 'ቋንቋ:', pdfBtn: 'ላብ ሺት አትም / PDF', play: 'አጫውት / አቁም', reset: 'እንደገና ጀምር', snap: 'ቅጽበታዊ ገጽታ አስቀምጥ', comp: 'አካላትን አሳይ', ink: 'የእጅ ጽሑፍ ቀለም', glossary: 'Motion: እንቅስቃሴ • Force: ኃይል • Velocity: ፍጥነት • Acceleration: አፋጣኝ • Energy: ጉልበት • Friction: ግጭት • Wave: ሞገድ • Optics: ብርሃን • Momentum: ሞመንተም' },
+        om: { cardTitle: 'Afaan fi Waraqaa Laabii Maxxansamu', langLabel: 'Afaan:', pdfBtn: 'Waraqaa Laabii PDF / Maxxansi', play: 'Taphachiisi / Dhaabi', reset: 'Irra Deebi'i', snap: 'Suuraa Qusadhu', comp: 'Qaamolee Agarsiisi', ink: 'Qalama Barreessaa', glossary: 'Motion: Sochii • Force: Humna • Velocity: Saffisa • Acceleration: Ariifachiisa • Energy: Anniisaa • Friction: Riggata • Wave: Dambalii • Optics: Ifa • Momentum: Moomantamii' },
+        ti: { cardTitle: 'ቋንቋን ዝሕተም ወረቐት ላብራቶሪን', langLabel: 'ቋንቋ:', pdfBtn: 'ላብ ሺት ሕተም / PDF', play: 'ኣጻውት / ኣቋርጽ', reset: 'ካብ ሓድሽ ጀምር', snap: 'ቅጽበታዊ ምስሊ ዓቅብ', comp: 'ክፋላት ኣርኢ', ink: 'ቀለም ጽሕፈት ኢድ', glossary: 'Motion: ምንቅስቓስ • Force: ሓይሊ • Velocity: ፍጥነት • Acceleration: ምፍጣን • Energy: ጸዓት • Friction: ምፍሕፋሕ • Wave: ማዕበል • Optics: ብርሃን • Momentum: ሞመንተም' },
+        so: { cardTitle: 'Luuqadda & Warqadda Shaybaarka', langLabel: 'Luuqad:', pdfBtn: 'Daabac / PDF Shaybaar', play: 'Bilaabi / Jooji', reset: 'Dib u dajin', snap: 'Keydi Sawir', comp: 'Muuji Qaybaha', ink: 'Qalin Gacmeed', glossary: 'Motion: Dhaqdhaqaaq • Force: Xoog • Velocity: Xawaare • Energy: Tamar • Wave: Mowjad' },
+        aa: { cardTitle: 'Af kee Lab Sheet', langLabel: 'Af:', pdfBtn: 'PDF / Print', play: 'Diggi / Soobbi', reset: 'Qaddoysi', snap: 'Snapshot', comp: 'Components', ink: 'Ink', glossary: 'Motion: Gexxa • Force: Cayla • Energy: Tamari' },
+        sid: { cardTitle: 'Afoo & Laabii Qixxaawu Woroqa', langLabel: 'Afoo:', pdfBtn: 'PDF / Maxxansi', play: 'Hanafi / Ufii', reset: 'Higgi', snap: 'Snapshot', comp: 'Qaallo Leellishi', ink: 'Qalamo', glossary: 'Motion: Ha''ro • Force: Wolqa • Energy: Wolqa' },
+        wal: { cardTitle: 'Qaalaa & Laabataa Woraqataa', langLabel: 'Qaalaa:', pdfBtn: 'PDF / Hattisa', play: 'Doomma / Teqqa', reset: 'Zaara', snap: 'Snapshot', comp: 'Shaahota Bessa', ink: 'Qalamaa', glossary: 'Motion: Qaada • Force: Wolqqaa • Energy: Wolqqaa' },
+        gez: { cardTitle: 'ልሳን ወወረቀተ ምርመራ', langLabel: 'ልሳን:', pdfBtn: 'ሕትም / PDF', play: 'አንቀሳቅስ / አቁም', reset: 'አሐድስ', snap: 'ዕቀብ', comp: 'ክፍላተ አርኢ', ink: 'ቀለም', glossary: 'Motion: እንቅስቃሴ • Force: ኃይል • Energy: ኃይል' },
+        ar: { cardTitle: 'اللغة وورقة المختبر القابلة للطباعة', langLabel: 'اللغة:', pdfBtn: 'طباعة / PDF للمختبر', play: 'تشغيل / إيقاف', reset: 'إعادة ضبط', snap: 'حفظ لقطة', comp: 'إظهار المركبات', ink: 'حبر الكتابة اليدوية', glossary: 'Motion: الحركة • Force: القوة • Velocity: السرعة • Acceleration: التسارع • Energy: الطاقة • Friction: الاحتكاك • Wave: الموجة • Optics: البصريات' },
+        fr: { cardTitle: 'Langue et fiche labo imprimable', langLabel: 'Langue :', pdfBtn: 'Imprimer / PDF Labo', play: 'Lecture / Pause', reset: 'Réinitialiser', snap: 'Capturer', comp: 'Composantes', ink: 'Encre manuscrite', glossary: 'Motion: Mouvement • Force: Force • Velocity: Vitesse • Acceleration: Accélération • Energy: Énergie • Friction: Frottement • Wave: Onde' },
+        zh: { cardTitle: '语言与可打印实验单', langLabel: '语言：', pdfBtn: '打印 / 导出 PDF', play: '播放 / 暂停', reset: '重置', snap: '保存快照', comp: '显示分量', ink: '手写墨迹', glossary: 'Motion: 运动 • Force: 力 • Velocity: 速度 • Acceleration: 加速度 • Energy: 能量 • Friction: 摩擦力 • Wave: 波 • Optics: 光学' },
+        ru: { cardTitle: 'Язык и лабораторный лист (PDF)', langLabel: 'Язык:', pdfBtn: 'Печать / PDF', play: 'Пуск / Пауза', reset: 'Сброс', snap: 'Снимок', comp: 'Компоненты', ink: 'Рукописные чернила', glossary: 'Motion: Движение • Force: Сила • Velocity: Скорость • Acceleration: Ускорение • Energy: Энергия • Friction: Трение • Wave: Волна' },
+        es: { cardTitle: 'Idioma y hoja de laboratorio PDF', langLabel: 'Idioma:', pdfBtn: 'Imprimir / PDF', play: 'Iniciar / Pausar', reset: 'Reiniciar', snap: 'Guardar captura', comp: 'Componentes', ink: 'Tinta manuscrita', glossary: 'Motion: Movimiento • Force: Fuerza • Velocity: Velocidad • Energy: Energía • Friction: Fricción • Wave: Onda' },
+        pt: { cardTitle: 'Idioma e folha de laboratório PDF', langLabel: 'Idioma:', pdfBtn: 'Imprimir / PDF', play: 'Iniciar / Pausar', reset: 'Reiniciar', snap: 'Salvar captura', comp: 'Componentes', ink: 'Tinta manuscrita', glossary: 'Motion: Movimento • Force: Força • Velocity: Velocidade • Energy: Energia • Friction: Atrito • Wave: Onda' },
+        de: { cardTitle: 'Sprache & Laborblatt (PDF)', langLabel: 'Sprache:', pdfBtn: 'Drucken / PDF', play: 'Start / Pause', reset: 'Zurücksetzen', snap: 'Snapshot', comp: 'Komponenten', ink: 'Handschrift-Tinte', glossary: 'Motion: Bewegung • Force: Kraft • Velocity: Geschwindigkeit • Energy: Energie • Friction: Reibung • Wave: Welle' },
+        hi: { cardTitle: 'भाषा और प्रिंट करने योग्य लैब शीट', langLabel: 'भाषा:', pdfBtn: 'प्रिंट / PDF लैब', play: 'चलाएं / रोकें', reset: 'रीसेट', snap: 'स्नैपशॉट', comp: 'घटक दिखाएं', ink: 'हस्तलेखन स्याही', glossary: 'Motion: गति • Force: बल • Velocity: वेग • Energy: ऊर्जा • Friction: घर्षण • Wave: तरंग' },
+        ja: { cardTitle: '言語と印刷用ラボシート', langLabel: '言語：', pdfBtn: '印刷 / PDF', play: '再生 / 一時停止', reset: 'リセット', snap: 'ス냅ショット', comp: '成分表示', ink: '手書きインク', glossary: 'Motion: 運動 • Force: 力 • Velocity: 速度 • Energy: エネルギー • Friction: 摩擦 • Wave: 波' },
+        ko: { cardTitle: '언어 및 인쇄용 실험 시트', langLabel: '언어:', pdfBtn: '인쇄 / PDF', play: '재생 / 일시정지', reset: '초기화', snap: '스냅샷 저장', comp: '성분 표시', ink: '필기 잉크', glossary: 'Motion: 운동 • Force: 힘 • Velocity: 속도 • Energy: 에너지 • Friction: 마찰 • Wave: 파동' },
+        sw: { cardTitle: 'Lugha na Karatasi ya Maabara (PDF)', langLabel: 'Lugha:', pdfBtn: 'Chapisha / PDF', play: 'Cheza / Sitisha', reset: 'Weka upya', snap: 'Hifadhi Picha', comp: 'Onyesha Vipengele', ink: 'Wino wa Mkono', glossary: 'Motion: Mwendo • Force: Nguvu • Velocity: Kasi • Energy: Nishati • Friction: Msuguano • Wave: Wimbi' },
+        tr: { cardTitle: 'Dil ve Yazdırılabilir Lab Sayfası', langLabel: 'Dil:', pdfBtn: 'Yazdır / PDF', play: 'Oynat / Duraklat', reset: 'Sıfırla', snap: 'Anlık Görüntü', comp: 'Bileşenler', ink: 'El Yazısı Mürekkebi', glossary: 'Motion: Hareket • Force: Kuvvet • Velocity: Hız • Energy: Enerji • Friction: Sürtünme • Wave: Dalga' }
+      };
+
+      const sel = document.getElementById('avcLangSelect');
+      const titleEl = document.getElementById('mlCardTitle');
+      const lblEl = document.getElementById('mlLangLabel');
+      const pdfBtn = document.getElementById('exportLabPdfBtn');
+      const stripEl = document.getElementById('mlGlossaryStrip');
+      if (!sel) return;
+
+      function applyLang(code) {
+        const d = I18N[code] || Object.assign({}, I18N.en, {
+          cardTitle: `${I18N.en.cardTitle} (${code.toUpperCase()})`,
+          glossary: `${I18N.en.glossary} • Active locale: ${code}`
+        });
+        localStorage.setItem(LANG_KEY, code);
+        document.documentElement.dir = RTL_LANGS.has(code) ? 'rtl' : 'ltr';
+        document.documentElement.lang = code;
+        if (titleEl) titleEl.textContent = d.cardTitle;
+        if (lblEl) lblEl.textContent = d.langLabel;
+        if (pdfBtn) pdfBtn.textContent = d.pdfBtn;
+        if (stripEl) stripEl.textContent = d.glossary;
+
+        const playBtn = document.getElementById('simPlayBtn');
+        const resetBtn = document.getElementById('simResetBtn');
+        const snapBtn = document.getElementById('simSnapBtn');
+        if (playBtn) playBtn.textContent = d.play;
+        if (resetBtn) resetBtn.textContent = d.reset;
+        if (snapBtn) snapBtn.textContent = d.snap;
+
+        const compInput = document.getElementById('simCompMode');
+        if (compInput && compInput.parentElement && compInput.parentElement.lastChild) {
+          compInput.parentElement.lastChild.textContent = ' ' + d.comp;
+        }
+        const inkInput = document.getElementById('simInkMode');
+        if (inkInput && inkInput.parentElement && inkInput.parentElement.lastChild) {
+          inkInput.parentElement.lastChild.textContent = ' ' + d.ink;
+        }
+      }
+
+      function printLabSheet() {
+        let snaps = [], slides = [];
+        try { snaps = JSON.parse(localStorage.getItem('azie_avc_snapshots') || '[]'); } catch (e) {}
+        try { slides = JSON.parse(localStorage.getItem('azie_avc_slides_v1') || '[]'); } catch (e) {}
+
+        const w = window.open('', '_blank');
+        if (!w) {
+          alert('Allow pop-ups in Chrome to open the printable lab sheet.');
+          return;
+        }
+        const snapRows = snaps.map((s, i) =>
+          `<div style="margin-bottom:8px;padding:8px;border:1px solid #cbd5e1;border-radius:6px;">
+            <strong>#${i + 1} [${(s.model || 'sim').toUpperCase()}]</strong>
+            <span style="color:#475569;font-size:12px;"> (${(s.ts || '').replace('T', ' ').slice(0, 19)})</span><br/>
+            <span>${String(s.text || '').replace(/</g, '&lt;')}</span>
+          </div>`
+        ).join('') || '<p>No saved snapshots yet.</p>';
+
+        const slideRows = slides.map((s, i) =>
+          `<div style="margin-bottom:10px;">
+            <strong>Slide ${i + 1}: ${String(s.title || '').replace(/</g, '&lt;')}</strong>
+            <p style="margin:4px 0 0;white-space:pre-wrap;">${String(s.body || '').replace(/</g, '&lt;')}</p>
+          </div>`
+        ).join('') || '<p>No slides created yet.</p>';
+
+        w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>AZIE AVC Lab Sheet</title>
+          <style>body{font-family:system-ui,-apple-system,sans-serif;padding:24px;color:#0f172a;}h1{margin:0 0 4px;}h2{border-bottom:2px solid #0284c7;padding-bottom:4px;margin-top:20px;}@media print{button{display:none;}}</style>
+          </head><body>
+          <button onclick="window.print()" style="float:right;padding:8px 14px;">Print / Save PDF</button>
+          <h1>AZIE AVC — Physics Lab Sheet</h1>
+          <div style="color:#475569;font-size:13px;">Bahir Dar Special Boarding School • Offline Generated ${new Date().toLocaleString()}</div>
+          <h2>Simulation Snapshots (${snaps.length})</h2>${snapRows}
+          <h2>Lesson Slide Notes (${slides.length})</h2>${slideRows}
+          </body></html>`);
+        w.document.close();
+        w.focus();
+      }
+
+      const saved = localStorage.getItem(LANG_KEY) || 'en';
+      sel.value = saved;
+      applyLang(saved);
+
+      sel.addEventListener('change', () => applyLang(sel.value));
+      pdfBtn && pdfBtn.addEventListener('click', printLabSheet);
     })();
 </script>
 </body>
