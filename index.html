@@ -70,6 +70,62 @@
   <meta name="theme-color" content="#0b192c" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./logo.jpg" type="image/jpeg" />
+
+<style id="avc-direct-stamp-style">
+  /* Rectangular lined boxes for theaters — crisp direct-stamped look */
+  .avc-theater {
+    border: 2px solid #1d4ed8 !important;
+    outline: 1px solid #1d4ed8 !important;
+    outline-offset: -6px !important;
+    border-radius: 2px !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.06em !important;
+    font-family: "Courier New", Courier, monospace !important;
+    box-shadow: none !important;
+    padding: 1rem 1.25rem !important;
+    position: relative !important;
+  }
+  .avc-theater h3,
+  .avc-theater h4,
+  .avc-theater p,
+  .avc-theater span {
+    color: #1e3a8a !important;
+    font-family: "Courier New", Courier, monospace !important;
+  }
+
+  /* Promotional photograph container with direct stamped seal overlay */
+  .avc-promo-stamped-wrap {
+    position: relative !important;
+    display: inline-block !important;
+    max-width: 100% !important;
+    border: 2px solid #1d4ed8;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .avc-promo-stamped-wrap img.avc-promo-img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .avc-promo-stamp-overlay {
+    position: absolute !important;
+    right: 12px !important;
+    bottom: 12px !important;
+    width: 110px !important;
+    height: auto !important;
+    transform: rotate(-8deg) !important;
+    pointer-events: none !important;
+    mix-blend-mode: multiply !important;
+    filter: contrast(1.25) saturate(1.3) !important;
+    opacity: 0.92 !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+  }
+</style>
+
 </head>
 <body>
   <header>
@@ -1652,7 +1708,7 @@ ${top.text}` : 'No snapshot saved yet.'
       <p style="margin: 0; font-size: 0.9rem; color: #94a3b8;">Founder &amp; Creator · AZIE AVC Integrated Platform</p>
     </div>
     <div class="avc-card">
-      <div class="avc-stamp" aria-label="Official AZIE AVC Verified Seal" style="width:240px;height:150px;border-radius:50%;border:5px solid #1d4ed8;outline:3px solid #facc15;outline-offset:3px;background:#ffffff;overflow:hidden;padding:6px;display:flex;align-items:center;justify-content:center;transform:rotate(-4deg);box-shadow:0 6px 20px rgba(29,78,216,0.45);margin-bottom:0.75rem;"><img src="./assets/official_seal.jpg" alt="AZIE AVC Official Verified Seal" style="width:100%;height:100%;object-fit:contain;border-radius:50%;filter:contrast(1.18) saturate(1.25);margin:0;" /></div>
+      <div class="avc-stamp" aria-label="Official AZIE AVC Verified Seal" style="display:inline-flex;align-items:center;justify-content:center;width:auto;height:auto;border:none;outline:none;border-radius:0;background:transparent;padding:0;margin:0 auto 0.75rem;box-shadow:none;transform:rotate(-5deg);"><img src="./assets/official_seal.jpg" alt="AZIE AVC Official Verified Seal" style="width:190px;max-width:100%;height:auto;display:block;border-radius:0;object-fit:contain;filter:contrast(1.22) saturate(1.25);mix-blend-mode:multiply;background:transparent;" /></div>
       <h3 style="margin: 0.25rem 0;">Official Stamp</h3>
       <p style="margin: 0; font-size: 0.9rem; color: #94a3b8;">Bahir Dar Special Boarding School Edition</p>
     </div>
