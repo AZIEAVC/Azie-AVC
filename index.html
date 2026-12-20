@@ -371,6 +371,30 @@
         <div id="mlGlossaryStrip" style="margin-top:10px;padding:10px;border-radius:8px;background:#0f172a;color:#e2e8f0;font-size:0.88rem;line-height:1.6;"></div>
       </div>
 
+    
+      <div class="card" id="avStageCard">
+        <h2>AV Stage &amp; Lesson Timer</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
+          <button class="primary" id="avFocusBtn" type="button">Focus Mode</button>
+          <button id="avTimerBtn" type="button">Start Timer</button>
+          <button id="avTimerResetBtn" type="button">Reset Timer</button>
+          <span id="avTimerReadout" style="font-family:monospace;font-size:1rem;color:#5ce1ff;">00:00</span>
+          <button id="avJumpSimBtn" type="button">Jump: Simulator</button>
+          <button id="avJumpBoardBtn" type="button">Jump: Canvas</button>
+        </div>
+        <input id="avCueInput" type="text" placeholder="Current AV Stage cue (e.g., Compare v_x vs v_y at peak)..." style="width:100%;padding:8px;border-radius:8px;" />
+      </div>
+
+      <div class="card" id="labScoreCard">
+        <h2>Offline Lab Score &amp; Storage Diagnostics</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
+          <button id="diagRefreshBtn" type="button">Refresh Diagnostics</button>
+          <button id="diagClearCacheBtn" type="button">Clear SW Caches</button>
+          <span id="diagSummary" class="status">Ready</span>
+        </div>
+        <div id="diagDetails" style="padding:10px;border-radius:8px;background:#0f172a;color:#e2e8f0;font-family:monospace;font-size:0.84rem;line-height:1.55;"></div>
+      </div>
+
     </main>
 
   <script>
@@ -1394,7 +1418,110 @@ ${top.text}` : 'No snapshot saved yet.'
           <div style="color:#475569;font-size:13px;">Bahir Dar Special Boarding School • Offline Generated ${new Date().toLocaleString()}</div>
           <h2>Simulation Snapshots (${snaps.length})</h2>${snapRows}
           <h2>Lesson Slide Notes (${slides.length})</h2>${slideRows}
-          </body></html>`);
+          <script>
+    (function () {
+      const CUE_KEY = 'azie_avc_stage_cue_v1';
+      const SCORE_KEY = 'azie_avc_quiz_score_v1';
+      const focusBtn = document.getElementById('avFocusBtn');
+      const timerBtn = document.getElementById('avTimerBtn');
+      const timerResetBtn = document.getElementById('avTimerResetBtn');
+      const timerReadout = document.getElementById('avTimerReadout');
+      const jumpSimBtn = document.getElementById('avJumpSimBtn');
+      const jumpBoardBtn = document.getElementById('avJumpBoardBtn');
+      const cueInput = document.getElementById('avCueInput');
+      const diagBtn = document.getElementById('diagRefreshBtn');
+      const clearCacheBtn = document.getElementById('diagClearCacheBtn');
+      const diagSummary = document.getElementById('diagSummary');
+      const diagDetails = document.getElementById('diagDetails');
+
+      let sec = 0, running = false, focus = false;
+      function fmt(s) {
+        const m = String(Math.floor(s / 60)).padStart(2, '0');
+        const r = String(s % 60).padStart(2, '0');
+        return `${m}:${r}`;
+      }
+      setInterval(() => {
+        if (!running) return;
+        sec += 1;
+        if (timerReadout) timerReadout.textContent = fmt(sec);
+      }, 1000);
+
+      timerBtn && timerBtn.addEventListener('click', () => {
+        running = !running;
+        timerBtn.textContent = running ? 'Pause Timer' : 'Start Timer';
+      });
+      timerResetBtn && timerResetBtn.addEventListener('click', () => {
+        running = false; sec = 0;
+        if (timerBtn) timerBtn.textContent = 'Start Timer';
+        if (timerReadout) timerReadout.textContent = '00:00';
+      });
+      focusBtn && focusBtn.addEventListener('click', () => {
+        focus = !focus;
+        document.querySelectorAll('main > .card').forEach((card) => {
+          const keep = ['simMakerCard', 'avStageCard', 'canvasStudioCard'].includes(card.id);
+          card.style.display = focus && !keep ? 'none' : '';
+        });
+        focusBtn.textContent = focus ? 'Exit Focus Mode' : 'Focus Mode';
+      });
+      jumpSimBtn && jumpSimBtn.addEventListener('click', () => {
+        document.getElementById('simMakerCard')?.scrollIntoView({ behavior: 'smooth' });
+      });
+      jumpBoardBtn && jumpBoardBtn.addEventListener('click', () => {
+        document.getElementById('canvasStudioCard')?.scrollIntoView({ behavior: 'smooth' });
+      });
+      if (cueInput) {
+        cueInput.value = localStorage.getItem(CUE_KEY) || '';
+        cueInput.addEventListener('input', () => localStorage.setItem(CUE_KEY, cueInput.value));
+      }
+
+      // Track formula check score
+      const qCheck = document.getElementById('quizCheckBtn');
+      const qFb = document.getElementById('quizFeedback');
+      if (qCheck && qFb) {
+        qCheck.addEventListener('click', () => {
+          setTimeout(() => {
+            const st = JSON.parse(localStorage.getItem(SCORE_KEY) || '{"correct":0,"attempts":0}');
+            st.attempts += 1;
+            if (/correct/i.test(qFb.textContent || '')) st.correct += 1;
+            localStorage.setItem(SCORE_KEY, JSON.stringify(st));
+            refreshDiag();
+          }, 40);
+        });
+      }
+
+      async function refreshDiag() {
+        const snaps = JSON.parse(localStorage.getItem('azie_avc_snapshots') || '[]');
+        const slides = JSON.parse(localStorage.getItem('azie_avc_slides_v1') || '[]');
+        const score = JSON.parse(localStorage.getItem(SCORE_KEY) || '{"correct":0,"attempts":0}');
+        let usedBytes = 0;
+        for (let i = 0; i < localStorage.length; i += 1) {
+          const k = localStorage.key(i) || '';
+          usedBytes += (k.length + (localStorage.getItem(k) || '').length) * 2;
+        }
+        const cachesList = ('caches' in window) ? await caches.keys() : [];
+        if (diagSummary) diagSummary.textContent = `Cache keys: ${cachesList.length} • Score: ${score.correct}/${score.attempts}`;
+        if (diagDetails) {
+          diagDetails.textContent =
+            `Snapshots: ${snaps.length} | Slides: ${slides.length} | localStorage: ~${(usedBytes / 1024).toFixed(1)} KB
+` +
+            `Caches: ${cachesList.join(', ') || 'none'}
+` +
+            `Lang: ${localStorage.getItem('azie_avc_lang_v1') || 'en'} | Cue: ${localStorage.getItem(CUE_KEY) || '(none)'}`;
+        }
+      }
+
+      diagBtn && diagBtn.addEventListener('click', refreshDiag);
+      clearCacheBtn && clearCacheBtn.addEventListener('click', async () => {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+        refreshDiag();
+      });
+      refreshDiag();
+    })();
+</script>
+</body></html>`);
         w.document.close();
         w.focus();
       }
