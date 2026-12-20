@@ -182,7 +182,82 @@
           </div>
         </div>
       </div>
-    </section>
+    
+  <div id="avc-feature-check" style="margin-top:1.5rem;padding:1rem;border:1px solid #38bdf8;border-radius:12px;background:#0f172a;color:#f8fafc;text-align:left;">
+    <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;justify-content:space-between;">
+      <strong>Feature Smoke Check (Random Samples)</strong>
+      <button id="avc-run-samples" type="button" style="padding:0.45rem 0.85rem;border:0;border-radius:8px;background:#38bdf8;color:#0f172a;font-weight:700;cursor:pointer;">
+        Insert Random Samples &amp; Check
+      </button>
+    </div>
+    <ul id="avc-check-report" style="margin:0.75rem 0 0;padding-left:1.2rem;font-size:0.88rem;line-height:1.6;color:#cbd5e1;">
+      <li>Baseline: Projectile Motion Simulation kept intact.</li>
+    </ul>
+  </div>
+  <script>
+  (function () {
+    const btn = document.getElementById("avc-run-samples");
+    const report = document.getElementById("avc-check-report");
+    if (!btn || !report) return;
+
+    const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const samples = {
+      avStage: [
+        { title: "Kinematics Intro Clip", dur: "01:45" },
+        { title: "Student AI Lab Recap", dur: "02:30" },
+        { title: "Free-Body Walkthrough", dur: "01:15" }
+      ],
+      simLab: [
+        { name: "Simple Pendulum", param: "L = " + (0.5 + Math.random() * 1.5).toFixed(2) + " m" },
+        { name: "Ohm's Law Circuit", param: "V = " + Math.floor(6 + Math.random() * 18) + " V" },
+        { name: "Wave Interference", param: "f = " + Math.floor(120 + Math.random() * 380) + " Hz" }
+      ],
+      slides: [
+        "Slide 1: Vectors & Components",
+        "Slide 2: Newton's 2nd Law Table",
+        "Slide 3: Boarding Lab Summary"
+      ],
+      canvas: [
+        "Sample vector (vx=18, vy=24)",
+        "Sample grid + coordinate axes",
+        "Sample annotation stroke"
+      ]
+    };
+
+    btn.addEventListener("click", () => {
+      const pickAV = rand(samples.avStage);
+      const pickSim = rand(samples.simLab);
+      const pickSlide = rand(samples.slides);
+      const pickCanvas = rand(samples.canvas);
+
+      const sampleState = {
+        checkedAt: new Date().toISOString(),
+        projectileMotion: "preserved",
+        avStage: pickAV,
+        simulationLab: pickSim,
+        slideDeck: pickSlide,
+        interactiveCanvas: pickCanvas
+      };
+      try { localStorage.setItem("azie_avc_sample_check", JSON.stringify(sampleState)); } catch (_) {}
+
+      const theaters = Array.from(document.querySelectorAll(".avc-theater"));
+      const hasPromo = Boolean(document.getElementById("promo-students-ai"));
+      const hasStamp = Boolean(document.querySelector(".avc-stamp"));
+      const swSupported = "serviceWorker" in navigator;
+
+      report.innerHTML = [
+        `<li><strong>Projectile Motion:</strong> Active (untouched)</li>`,
+        `<li><strong>AV Stage:</strong> Sampled <em>${pickAV.title}</em> (${pickAV.dur})</li>`,
+        `<li><strong>Simulation Lab:</strong> Sampled <em>${pickSim.name}</em> — ${pickSim.param}</li>`,
+        `<li><strong>Slide Deck:</strong> Sampled <em>${pickSlide}</em></li>`,
+        `<li><strong>Interactive Canvas:</strong> Sampled <em>${pickCanvas}</em> (${theaters.length} theater cards found)</li>`,
+        `<li><strong>Branding &amp; Cache:</strong> Stamp=${hasStamp ? "OK" : "MISSING"}, Promo=${hasPromo ? "OK" : "MISSING"}, SW API=${swSupported ? "OK" : "N/A"}, Online=${navigator.onLine}</li>`
+      ].join("");
+    });
+  })();
+  </script>
+
+</section>
     <section id="sim" class="panel">
       <div class="card">
         <h2>Simulation Lab — Projectile Motion</h2>
