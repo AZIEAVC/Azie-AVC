@@ -1521,6 +1521,48 @@ ${top.text}` : 'No snapshot saved yet.'
       refreshDiag();
     })();
 </script>
+
+<!-- === AZIE AVC: Owner Portrait, Official Stamp & Theaters === -->
+<style>
+  .avc-showcase { max-width: 960px; margin: 2rem auto; padding: 1.5rem; font-family: system-ui, -apple-system, sans-serif; color: #f8fafc; }
+  .avc-grid-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+  .avc-card { background: #0f172a; border: 1px solid #1e293b; border-radius: 16px; padding: 1.25rem; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .avc-founder-img { width: 140px; height: 140px; object-fit: cover; border-radius: 50%; border: 3px solid #38bdf8; margin-bottom: 0.75rem; }
+  .avc-stamp { width: 148px; height: 148px; border-radius: 50%; border: 4px double #38bdf8; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0.5rem; transform: rotate(-8deg); background: radial-gradient(circle, rgba(56,189,248,0.12), transparent 70%); margin-bottom: 0.75rem; }
+  .avc-stamp img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; margin-bottom: 4px; }
+  .avc-stamp-text { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #38bdf8; }
+  .avc-theaters-title { font-size: 1.2rem; margin: 0 0 1rem; color: #e2e8f0; }
+  .avc-theaters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+  .avc-theater { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 1rem; text-align: left; }
+  .avc-theater h4 { margin: 0 0 0.35rem; font-size: 1rem; color: #38bdf8; }
+  .avc-theater p { margin: 0; font-size: 0.85rem; color: #cbd5e1; line-height: 1.4; }
+</style>
+<section class="avc-showcase" id="owner-stamps-theaters">
+  <div class="avc-grid-top">
+    <div class="avc-card">
+      <img src="./assets/founder.png" alt="Azanaw Eskeziaw — Founder" class="avc-founder-img" />
+      <h3 style="margin: 0.25rem 0;">Azanaw Eskeziaw</h3>
+      <p style="margin: 0; font-size: 0.9rem; color: #94a3b8;">Founder &amp; Creator · AZIE AVC Integrated Platform</p>
+    </div>
+    <div class="avc-card">
+      <div class="avc-stamp" aria-label="Official AZIE AVC Verification Stamp">
+        <img src="./logo.jpg" alt="AZIE AVC Logo" />
+        <span class="avc-stamp-text">AZIE AVC · Official</span>
+        <span class="avc-stamp-text" style="color:#94a3b8; font-size:0.6rem;">Verified · 2026</span>
+      </div>
+      <h3 style="margin: 0.25rem 0;">Official Stamp</h3>
+      <p style="margin: 0; font-size: 0.9rem; color: #94a3b8;">Bahir Dar Special Boarding School Edition</p>
+    </div>
+  </div>
+  <h3 class="avc-theaters-title">Theaters &amp; Learning Stages</h3>
+  <div class="avc-theaters-grid">
+    <div class="avc-theater"><h4>AV Stage Theater</h4><p>Standalone presentation and audiovisual stage for live lessons and recorded demos.</p></div>
+    <div class="avc-theater"><h4>Simulation Lab</h4><p>Interactive physics and concept simulations built for offline exploration.</p></div>
+    <div class="avc-theater"><h4>Slide Deck Theater</h4><p>Structured lesson decks with crisp typography and formula support.</p></div>
+    <div class="avc-theater"><h4>Interactive Canvas</h4><p>Live pen-style handwriting, diagrams, and visual walkthroughs.</p></div>
+  </div>
+</section>
+
 </body></html>`);
         w.document.close();
         w.focus();
