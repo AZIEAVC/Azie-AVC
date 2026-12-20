@@ -1,0 +1,15 @@
+brand: AZIE AVC
+tagline: Connecting Code • Empowering Mobile
+updated: 2026-12-20
+assets:
+  logo:
+    path: logo.jpg
+    mirror_path: assets/azie_avc_logo.jpg
+    source: /storage/emulated/0/Pictures/1797706437236.jpg
+    format: jpg
+    dimensions: 1024x1024
+    size_kb: 335
+  founder:
+    path: assets/founder.png
+    source: 1000004587.png
+    format: png

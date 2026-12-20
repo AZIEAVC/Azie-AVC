@@ -1,0 +1,26 @@
+{
+  "brand": "AZIE AVC",
+  "tagline": "Connecting Code • Empowering Mobile",
+  "generated_on": "2026-12-20",
+  "assets": [
+    {
+      "id": "brand_logo",
+      "label": "AZIE AVC Logo",
+      "path": "logo.jpg",
+      "mirror_path": "assets/azie_avc_logo.jpg",
+      "source_path": "/storage/emulated/0/Pictures/1797706437236.jpg",
+      "format": "jpg",
+      "dimensions": "1024x1024",
+      "size_kb": 335
+    },
+    {
+      "id": "founder_portrait",
+      "label": "Owner and Founder Photograph",
+      "path": "assets/founder.png",
+      "source_path": "1000004587.png",
+      "format": "png",
+      "dimensions": null,
+      "size_kb": null
+    }
+  ]
+}
