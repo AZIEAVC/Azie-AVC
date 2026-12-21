@@ -1,7 +1,6 @@
-const CACHE_NAME = 'azie-avc-v1.4.20-live-1797840634';
+const CACHE_NAME = 'azie-avc-v1.4.20-live-1797841291';
 const ASSETS = [
-'./stamp.png',
-  './assets/founder.png',
+'./assets/founder.png',
   './assets/official_seal.jpg',
   './assets/promo_students_ai.jpg',
   './logo.jpg',
