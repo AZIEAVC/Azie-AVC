@@ -1,4 +1,4 @@
-const CACHE_NAME = 'azie-avc-v1.4.22-pad-1797847725';
+const CACHE_NAME = 'azie-avc-v1.4.23-eraser-1797848536';
 const ASSETS = [
 './assets/founder.png',
   './assets/official_seal.jpg',
