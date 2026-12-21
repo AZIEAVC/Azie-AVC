@@ -1,4 +1,4 @@
-const CACHE_NAME = 'azie-avc-v1.4.20-1797840240';
+const CACHE_NAME = 'azie-avc-v1.4.20-live-1797840634';
 const ASSETS = [
 './stamp.png',
   './assets/founder.png',
@@ -34,6 +34,18 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  if (event.request.mode === 'navigate' || (event.request.headers.get('accept') || '').includes('text/html')) {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(event.request, copy)).catch(() => {});
+          return res;
+        })
+        .catch(() => caches.match(event.request).then((c) => c || caches.match('./index.html')))
+    );
+    return;
+  }
   event.respondWith(
     caches.match(event.request).then((cached) => cached || fetch(event.request))
   );
