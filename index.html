@@ -2044,6 +2044,32 @@ ${top.text}` : 'No snapshot saved yet.'
       }, true);
     })();
 </script>
+<script>
+    (function () {
+      const META = {
+        org: 'AZIE AUDIO-VISUAL, INTERACTIVE LEARNING AND RESEARCH CENTRE PLC',
+        seal: 'OFFICIAL VERIFIED SEAL',
+        badge: 'VERIFIED • FNV-1A',
+        founder: 'Azanaw Eskeziaw Alemneh',
+        role: 'Founder, Owner & General Director'
+      };
+      function applySealMeta() {
+        const host = document.getElementById('promoFallbackScreen') ||
+                     document.getElementById('promoScreen') ||
+                     document.querySelector('[data-promo-screen], .promo-screen, [id*="promo" i]');
+        if (!host || host.querySelector('[data-az-seal-meta]')) return;
+        const box = document.createElement('div');
+        box.setAttribute('data-az-seal-meta', '1');
+        box.style.cssText = 'margin-top:10px;padding:10px 12px;border-radius:8px;background:#0f1f33;color:#e2e8f0;font-size:0.86rem;line-height:1.45;';
+        box.innerHTML =
+          `<div><strong>${META.org}</strong> — ${META.seal} (<code>${META.badge}</code>)</div>` +
+          `<div style="color:#94a3b8;margin-top:4px;">${META.founder} — ${META.role}</div>`;
+        host.appendChild(box);
+      }
+      document.addEventListener('click', () => setTimeout(applySealMeta, 50), true);
+      applySealMeta();
+    })();
+</script>
 </body></html>`);
         w.document.close();
         w.focus();
