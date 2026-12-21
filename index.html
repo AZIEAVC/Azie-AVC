@@ -1878,6 +1878,123 @@ ${top.text}` : 'No snapshot saved yet.'
       });
     })();
 </script>
+<script>
+    (function () {
+      const stampImg = document.querySelector('#promoStampImg, #promoScreen img[src*="stamp"], img[alt*="stamp" i]');
+      if (stampImg) {
+        stampImg.src = './stamp.png';
+        stampImg.style.borderRadius = '12px';
+        stampImg.style.objectFit = 'contain';
+        stampImg.style.maxWidth = '100%';
+      }
+
+      const genBtn = document.getElementById('promoVideoBtn') ||
+                     Array.from(document.querySelectorAll('button')).find((b) => /8\s*s|promo.*video|short video/i.test(b.textContent || ''));
+      const statusEl = document.getElementById('promoVideoStatus') || document.getElementById('wsBackupStatus');
+      const previewVideo = document.getElementById('promoVideoPreview');
+
+      async function render8sPromo() {
+        const c = document.createElement('canvas');
+        c.width = 960;
+        c.height = 540;
+        const ctx = c.getContext('2d');
+        const stamp = new Image();
+        stamp.src = './stamp.png';
+        await new Promise((res) => { stamp.onload = res; stamp.onerror = res; });
+
+        const mimeCandidates = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+        const mime = (window.MediaRecorder && mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m))) || '';
+        const canRecord = Boolean(window.MediaRecorder && c.captureStream && mime);
+
+        let recorder = null;
+        const chunks = [];
+        if (canRecord) {
+          const stream = c.captureStream(30);
+          recorder = new MediaRecorder(stream, { mimeType: mime });
+          recorder.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+        }
+
+        const durationMs = 8000;
+        const start = performance.now();
+        if (recorder) recorder.start();
+
+        await new Promise((resolve) => {
+          function frame(now) {
+            const t = Math.min(1, (now - start) / durationMs);
+            ctx.fillStyle = '#07111a';
+            ctx.fillRect(0, 0, c.width, c.height);
+
+            // Subtle animated physics wave
+            ctx.strokeStyle = '#5ce1ff';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            for (let x = 0; x <= c.width; x += 12) {
+              const y = 135 + Math.sin(x * 0.02 + t * Math.PI * 6) * 28;
+              if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '700 34px system-ui, sans-serif';
+            ctx.fillText('AZIE AVC • Grade 9–12 Physics Lab', 48, 76);
+
+            if (stamp.complete && stamp.naturalWidth) {
+              const pulse = 1 + Math.sin(t * Math.PI * 2) * 0.02;
+              const dw = 680 * pulse;
+              const dh = (stamp.naturalHeight / stamp.naturalWidth) * dw;
+              ctx.drawImage(stamp, (c.width - dw) / 2, 185, dw, dh);
+            }
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '600 20px monospace';
+            ctx.fillText(`Promo Short • ${(t * 8).toFixed(1)}s / 8.0s`, 48, 505);
+
+            if (t < 1) requestAnimationFrame(frame);
+            else resolve();
+          }
+          requestAnimationFrame(frame);
+        });
+
+        if (recorder) {
+          const done = new Promise((res) => { recorder.onstop = res; });
+          recorder.stop();
+          await done;
+          const blob = new Blob(chunks, { type: mime });
+          const url = URL.createObjectURL(blob);
+          if (previewVideo) {
+            previewVideo.src = url;
+            previewVideo.play().catch(() => {});
+          }
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'azie-avc-promo-8s.webm';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          if (statusEl) statusEl.textContent = '8s promo video exported (azie-avc-promo-8s.webm).';
+        } else {
+          const url = c.toDataURL('image/png');
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'azie-avc-promo-frame.png';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          if (statusEl) statusEl.textContent = 'MediaRecorder unsupported here; saved promo frame PNG instead.';
+        }
+      }
+
+      if (genBtn) {
+        genBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          if (statusEl) statusEl.textContent = 'Rendering 8s promo short...';
+          render8sPromo().catch(() => {
+            if (statusEl) statusEl.textContent = 'Promo video failed; check browser media permissions.';
+          });
+        });
+      }
+    })();
+</script>
 </body></html>`);
         w.document.close();
         w.focus();
