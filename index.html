@@ -1431,19 +1431,33 @@ setTimeout(wire,300);
 <!--AZIE_VC_START-->
 <section id="azieVideoCentre" style="margin:16px 0;padding:14px;border-radius:12px;border:2px solid #38bdf8;background:#09111e;color:#e2e8f0;font-family:'Segoe Print','Comic Sans MS',cursive,sans-serif;">
   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;">
-    <strong style="color:#7dd3fc;font-size:1.05rem;">Azie AVC — Video Centre (Spatial Stage &amp; Admin Queue)</strong>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <svg width="34" height="34" viewBox="0 0 64 64" aria-label="Azie AVC A Emblem" style="border-radius:8px;border:1px solid #38bdf8;background:#020617;">
+        <path d="M32 7 L54 55 H44.5 L39.8 44 H24.2 L19.5 55 H10 Z" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M26.5 37 H37.5 L32 23 Z" fill="#22c55e" opacity="0.9"/>
+        <path d="M18 18 H46" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <strong style="color:#7dd3fc;font-size:1.05rem;">Azie AVC — Unified Call &amp; Video Centre</strong>
+    </div>
     <span id="vcProfileBadge" style="font-size:0.82rem;padding:3px 8px;border-radius:999px;border:1px solid #38bdf8;color:#bae6fd;">Detecting device...</span>
   </div>
-  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:0.86rem;">
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:0.86rem;align-items:center;">
+    <label>Call Type <select id="vcCallMode" style="color:#0f172a;"><option value="video" selected>Video Call</option><option value="audio">Audio Call</option></select></label>
+    <label>Scope <select id="vcScope" style="color:#0f172a;"><option value="conference" selected>Conference</option><option value="individual">Individual Call</option></label>
+    <label>Peer <select id="vcTarget" style="color:#0f172a;"></select></label>
     <label>Layout <select id="vcLayout" style="color:#0f172a;"><option value="managerial_table">Managerial Table</option><option value="classroom_rows">Classroom Rows</option><option value="orderly_grid">Orderly Grid</option></select></label>
     <label>Dimension <select id="vcDim" style="color:#0f172a;"><option value="2D_lite">2D Lite</option><option value="3D_parallax" selected>3D Parallax</option><option value="4D_timeline">4D Timeline</option><option value="5D_context">5D Context</option><option value="6D_orbit">6D Orbit</option></select></label>
-    <label>Add Participant <input id="vcName" type="text" placeholder="Name" style="width:110px;color:#0f172a;"></label>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:0.86rem;align-items:center;">
+    <label>Name <input id="vcName" type="text" placeholder="Name" style="width:110px;color:#0f172a;"></label>
     <label>City <input id="vcCity" type="text" placeholder="City" style="width:95px;color:#0f172a;"></label>
     <button id="vcAddBtn" type="button">Join Room</button>
+    <button id="vcCamBtn" type="button">Start Phone Media</button>
+    <button id="vcStopCamBtn" type="button">Stop Media</button>
     <button id="vcMuteAllBtn" type="button">Mute All</button>
     <button id="vcNextBtn" type="button">Accept Next Speaker</button>
   </div>
-  <div id="vcStage" style="display:grid;gap:10px;padding:12px;border-radius:10px;background:#0f172a;border:1px solid #1e293b;min-height:150px;"></div>
+  <div id="vcStage" style="display:grid;gap:10px;padding:12px;border-radius:10px;background:#0f172a;border:1px solid #1e293b;min-height:160px;"></div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px;">
     <div style="padding:10px;border-radius:8px;background:#0f172a;border:1px solid #334155;">
       <strong style="color:#86efac;">Ordered Speakers Queue</strong>
@@ -1456,63 +1470,115 @@ setTimeout(wire,300);
   </div>
 </section>
 <script>(function(){
-var state={layout_mode:"managerial_table",dimension_tier:"3D_parallax",global_mute:false,queue:[],participants:[
-  {id:"p1",name:"Azanaw Eskeziaw",role:"admin",seat:1,location:"Bahir Dar",mic:"unmuted",hand_raised:false},
-  {id:"p2",name:"Guest Speaker",role:"speaker",seat:2,location:"Addis Ababa",mic:"muted",hand_raised:true}
+var state={call_mode:"video",scope:"conference",target_id:"p2",layout_mode:"managerial_table",dimension_tier:"3D_parallax",global_mute:false,queue:[],participants:[
+  {id:"p1",name:"Azanaw Eskeziaw",role:"admin",seat:1,location:"Bahir Dar",mic:"unmuted",cam:"off",hand_raised:false},
+  {id:"p2",name:"Guest Speaker",role:"speaker",seat:2,location:"Addis Ababa",mic:"muted",cam:"off",hand_raised:true}
 ]};
-var stage=document.getElementById("vcStage"),qEl=document.getElementById("vcQueue"),logEl=document.getElementById("vcLog"),badge=document.getElementById("vcProfileBadge");
+var localStream=null;
+var stage=document.getElementById("vcStage"),qEl=document.getElementById("vcQueue"),logEl=document.getElementById("vcLog"),badge=document.getElementById("vcProfileBadge"),targetSel=document.getElementById("vcTarget");
 var isLowMem=(navigator.deviceMemory&&navigator.deviceMemory<=4)||/Android/i.test(navigator.userAgent);
-badge.textContent=isLowMem?"Adaptive Mobile (2D/480p safe)":"Desktop HD (3D/6D ready)";
+if(badge)badge.textContent=isLowMem?"Adaptive Mobile (2D/480p safe)":"Desktop HD (3D/6D ready)";
+var emblemSvg='<svg width="46" height="46" viewBox="0 0 64 64" style="border-radius:10px;border:1px solid #38bdf8;background:#0f172a;flex:0 0 auto;"><path d="M32 7 L54 55 H44.5 L39.8 44 H24.2 L19.5 55 H10 Z" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linejoin="round"/><path d="M26.5 37 H37.5 L32 23 Z" fill="#22c55e"/><path d="M18 18 H46" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/></svg>';
 function syncQueue(){
   var ids=new Set(state.queue.filter(function(id){var p=state.participants.find(function(x){return x.id===id;});return p&&p.hand_raised;}));
   state.participants.forEach(function(p){if(p.hand_raised&&!ids.has(p.id))ids.add(p.id);});
   state.queue=Array.from(ids);
 }
+function syncTargetSelect(){
+  if(!targetSel)return;
+  var peers=state.participants.filter(function(p){return p.role!=="admin";});
+  if(!peers.length)peers=state.participants;
+  if(!peers.some(function(p){return p.id===state.target_id;}))state.target_id=peers[0].id;
+  targetSel.innerHTML=peers.map(function(p){return '<option value="'+p.id+'"'+(p.id===state.target_id?' selected':'')+'>'+p.name+' ('+p.location+')</option>';}).join("");
+}
+function stopLocalMedia(){
+  if(localStream){localStream.getTracks().forEach(function(t){t.stop();});localStream=null;}
+  state.participants.forEach(function(p){if(p.id==="p1")p.cam="off";});
+}
+function startLocalMedia(){
+  var mode=(document.getElementById("vcCallMode")||{}).value||"video";
+  var constraints=mode==="audio"?{audio:{echoCancellation:true,noiseSuppression:true},video:false}:{audio:{echoCancellation:true,noiseSuppression:true},video:isLowMem?{width:{ideal:640},height:{ideal:480},facingMode:"user"}:{width:{ideal:1280},height:{ideal:720},facingMode:"user"}};
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    alert("Camera/mic requires HTTPS (or localhost) and browser media support.");
+    return;
+  }
+  stopLocalMedia();
+  navigator.mediaDevices.getUserMedia(constraints).then(function(stream){
+    localStream=stream;
+    var admin=state.participants.find(function(p){return p.id==="p1";});
+    if(admin)admin.cam=mode==="video"?"live":"audio_only";
+    render();
+    var vid=document.getElementById("vcLocalVideo");
+    if(vid&&mode==="video"){vid.srcObject=stream;vid.play().catch(function(){});}
+  }).catch(function(err){
+    alert("Media access blocked/unavailable: "+(err&&err.message?err.message:err));
+  });
+}
 function render(){
+  if(!stage||!qEl||!logEl)return;
   syncQueue();
-  var mode=document.getElementById("vcLayout").value;
-  var dim=document.getElementById("vcDim").value;
+  syncTargetSelect();
+  var callMode=(document.getElementById("vcCallMode")||{}).value||"video";
+  var scope=(document.getElementById("vcScope")||{}).value||"conference";
+  var mode=(document.getElementById("vcLayout")||{}).value||"managerial_table";
+  var dim=(document.getElementById("vcDim")||{}).value||"3D_parallax";
+  var visible=scope==="individual"?state.participants.filter(function(p){return p.role==="admin"||p.id===state.target_id;}):state.participants;
   stage.style.transform=dim==="6D_orbit"&&!isLowMem?"perspective(900px) rotateX(6deg)":dim==="3D_parallax"&&!isLowMem?"perspective(900px) rotateX(3deg)":"none";
-  stage.style.gridTemplateColumns=mode==="managerial_table"?"repeat(auto-fit,minmax(170px,1fr))":mode==="classroom_rows"?"repeat(auto-fit,minmax(145px,1fr))":"repeat(auto-fill,minmax(130px,1fr))";
-  stage.innerHTML=state.participants.map(function(p,idx){
+  stage.style.gridTemplateColumns=scope==="individual"?"repeat(auto-fit,minmax(240px,1fr))":mode==="managerial_table"?"repeat(auto-fit,minmax(175px,1fr))":mode==="classroom_rows"?"repeat(auto-fit,minmax(150px,1fr))":"repeat(auto-fill,minmax(135px,1fr))";
+  stage.innerHTML=visible.map(function(p,idx){
     var border=p.role==="admin"?"#22c55e":p.hand_raised?"#f59e0b":"#334155";
+    var showVid=(p.id==="p1"&&callMode==="video"&&p.cam==="live");
+    var mediaBox=showVid?'<video id="vcLocalVideo" autoplay playsinline muted style="width:100%;height:110px;object-fit:cover;border-radius:8px;background:#000;"></video>':'<div style="display:flex;align-items:center;justify-content:center;height:110px;border-radius:8px;background:#050b18;border:1px dashed #1e3a5f;">'+emblemSvg+'</div>';
     return '<div style="padding:10px;border-radius:10px;border:2px solid '+border+';background:#020617;font-size:0.84rem;">'
-      +'<div style="font-weight:bold;color:#f8fafc;">#'+(idx+1)+' '+p.name+'</div>'
-      +'<div style="color:#94a3b8;">'+p.role+' · '+p.location+'</div>'
+      +mediaBox
+      +'<div style="font-weight:bold;color:#f8fafc;margin-top:6px;">#'+(idx+1)+' '+p.name+'</div>'
+      +'<div style="color:#94a3b8;">'+p.role+' · '+p.location+' · '+p.mic+'</div>'
       +'<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">'
       +'<button type="button" data-act="hand" data-id="'+p.id+'">'+(p.hand_raised?'Hand Down':'Raise Hand')+'</button>'
       +'<button type="button" data-act="mic" data-id="'+p.id+'">'+(p.mic==='muted'?'Unmute':'Mute')+'</button>'
       +'</div></div>';
   }).join("");
-  qEl.innerHTML=state.queue.length?state.queue.map(function(id,i){var p=state.participants.find(function(x){return x.id===id;});return '<li>'+(i+1)+'. '+p.name+' ('+p.location+')</li>';}).join(""): "<li>No raised hands</li>";
-  logEl.textContent="Approved by Azie AVC | Layout: "+mode+" | Dim: "+dim+" | Global mute: "+(state.global_mute?"ON":"OFF")+" | Seats: "+state.participants.length;
+  if(localStream&&callMode==="video"){var v=document.getElementById("vcLocalVideo");if(v&&v.srcObject!==localStream){v.srcObject=localStream;v.play().catch(function(){});}}
+  qEl.innerHTML=state.queue.length?state.queue.map(function(id,i){var p=state.participants.find(function(x){return x.id===id;});return p?'<li>'+(i+1)+'. '+p.name+' ('+p.location+')</li>':'';}).join(""): "<li>No raised hands</li>";
+  logEl.textContent="Approved by Azie AVC | Call: "+callMode.toUpperCase()+" | Scope: "+scope+" | Layout: "+mode+" | Dim: "+dim+" | Global mute: "+(state.global_mute?"ON":"OFF")+" | Seats: "+visible.length+"/"+state.participants.length;
 }
-stage.addEventListener("click",function(e){
+if(stage)stage.addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;
   var p=state.participants.find(function(x){return x.id===b.dataset.id;});if(!p)return;
   if(b.dataset.act==="hand"){p.hand_raised=!p.hand_raised;}
-  if(b.dataset.act==="mic"){p.mic=(p.mic==="muted")?"unmuted":"muted";}
+  if(b.dataset.act==="mic"){p.mic=(p.mic==="muted")?"unmuted":"muted";if(p.id==="p1"&&localStream){localStream.getAudioTracks().forEach(function(t){t.enabled=(p.mic==="unmuted");});}}
   render();
 });
-document.getElementById("vcAddBtn").onclick=function(){
-  var n=(document.getElementById("vcName").value||"").trim()||("Participant "+(state.participants.length+1));
-  var c=(document.getElementById("vcCity").value||"").trim()||"Bahir Dar";
-  state.participants.push({id:"p"+(Date.now()),name:n,role:"participant",seat:state.participants.length+1,location:c,mic:"muted",hand_raised:false});
-  document.getElementById("vcName").value="";render();
+var addBtn=document.getElementById("vcAddBtn");
+if(addBtn)addBtn.onclick=function(){
+  var n=((document.getElementById("vcName")||{}).value||"").trim()||("Participant "+(state.participants.length+1));
+  var c=((document.getElementById("vcCity")||{}).value||"").trim()||"Bahir Dar";
+  var id="p"+Date.now();
+  state.participants.push({id:id,name:n,role:"participant",seat:state.participants.length+1,location:c,mic:state.global_mute?"muted":"unmuted",cam:"off",hand_raised:false});
+  state.target_id=id;
+  var nameEl=document.getElementById("vcName");if(nameEl)nameEl.value="";render();
 };
-document.getElementById("vcMuteAllBtn").onclick=function(){
+var camBtn=document.getElementById("vcCamBtn");if(camBtn)camBtn.onclick=startLocalMedia;
+var stopBtn=document.getElementById("vcStopCamBtn");if(stopBtn)stopBtn.onclick=function(){stopLocalMedia();render();};
+var muteBtn=document.getElementById("vcMuteAllBtn");
+if(muteBtn)muteBtn.onclick=function(){
   state.global_mute=!state.global_mute;
   state.participants.forEach(function(p){if(p.role!=="admin")p.mic=state.global_mute?"muted":"unmuted";});
   render();
 };
-document.getElementById("vcNextBtn").onclick=function(){
+var nextBtn=document.getElementById("vcNextBtn");
+if(nextBtn)nextBtn.onclick=function(){
   syncQueue();var nextId=state.queue.shift();if(!nextId)return;
   state.participants.forEach(function(p){if(p.role!=="admin")p.mic=(p.id===nextId)?"unmuted":"muted";if(p.id===nextId)p.hand_raised=false;});
+  state.target_id=nextId;
   render();
 };
-["vcLayout","vcDim"].forEach(function(id){document.getElementById(id).addEventListener("input",render);});
+["vcCallMode","vcScope","vcTarget","vcLayout","vcDim"].forEach(function(id){
+  var el=document.getElementById(id);
+  if(el){el.addEventListener("change",function(){if(id==="vcTarget")state.target_id=el.value;render();});}
+});
 fetch("modules/azie_video_centre_v1.json").then(function(r){return r.ok?r.json():null;}).then(function(cfg){
-  if(cfg&&Array.isArray(cfg.participants)&&cfg.participants.length){state.participants=cfg.participants;}
+  if(cfg&&Array.isArray(cfg.participants)&&cfg.participants.length){state.participants=cfg.participants.map(function(x){return Object.assign({cam:"off"},x);});}
   render();
 }).catch(render);
 })();</script>
