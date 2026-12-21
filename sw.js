@@ -1,4 +1,4 @@
-const CACHE_NAME = 'azie-avc-v1.4.5';
+const CACHE_NAME = 'azie-avc-v1.4.6';
 const ASSETS = [
   './stamp.png',
   './assets/founder.png',

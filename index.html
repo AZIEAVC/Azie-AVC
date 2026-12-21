@@ -1995,6 +1995,55 @@ ${top.text}` : 'No snapshot saved yet.'
       }
     })();
 </script>
+<script>
+    (function () {
+      function findPromoBox() {
+        return (
+          document.getElementById('promoScreen') ||
+          document.getElementById('promoModal') ||
+          document.getElementById('promoDrawer') ||
+          document.querySelector('[data-promo-screen], .promo-screen, .promo-modal, [id*="promo" i]')
+        );
+      }
+
+      function ensurePromoVisible() {
+        let box = findPromoBox();
+        if (!box) {
+          box = document.createElement('section');
+          box.id = 'promoFallbackScreen';
+          box.style.cssText = 'margin:16px 0;padding:16px;border:1px solid #38bdf8;border-radius:12px;background:#0b1726;color:#e2e8f0;';
+          box.innerHTML =
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+              '<strong>AZIE AVC Promotional Screen</strong>' +
+              '<button type="button" id="promoCloseFallbackBtn">Close</button>' +
+            '</div>' +
+            '<img src="./stamp.png" alt="AZIE AVC Stamp" style="display:block;max-width:100%;margin:12px 0;border-radius:8px;" />' +
+            '<div id="promoFallbackStatus" style="font-size:0.9rem;color:#94a3b8;">Ready for 8s promo export.</div>';
+          const main = document.querySelector('main') || document.body;
+          main.prepend(box);
+          document.getElementById('promoCloseFallbackBtn')?.addEventListener('click', () => {
+            box.style.display = 'none';
+          });
+        }
+        box.hidden = false;
+        box.style.display = 'block';
+        box.classList.remove('hidden', 'is-hidden', 'd-none');
+        box.querySelectorAll('img[src*="seal"], img[src*="stamp"]').forEach((img) => {
+          img.src = './stamp.png';
+        });
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      document.addEventListener('click', (e) => {
+        const trigger = e.target.closest('button, a, [role="button"]');
+        if (!trigger) return;
+        const label = ((trigger.id || '') + ' ' + (trigger.className || '') + ' ' + (trigger.textContent || '')).toLowerCase();
+        if (label.includes('promo') && !label.includes('close')) {
+          ensurePromoVisible();
+        }
+      }, true);
+    })();
+</script>
 </body></html>`);
         w.document.close();
         w.focus();
