@@ -195,7 +195,70 @@
       <li>Baseline: Projectile Motion Simulation kept intact.</li>
     </ul>
   </div>
-  </body></html>`);
+  <script>(function(){
+function wire(){
+  const input=document.getElementById('scInputText'),preset=document.getElementById('scPresetSelect'),dur=document.getElementById('scDurationSelect'),gen=document.getElementById('scGenerateBtn'),pp=document.getElementById('scPlayPauseBtn'),rst=document.getElementById('scResetBtn'),exp=document.getElementById('scExportVideoBtn'),status=document.getElementById('scStatus'),canvas=document.getElementById('scCanvas'),comp=document.getElementById('scComponentsList'),chars=document.getElementById('scCharsList'),prev=document.getElementById('scVideoPreview');
+  if(!canvas||!gen||gen.dataset.azWired)return;
+  gen.dataset.azWired='1';
+  const ctx=canvas.getContext('2d'),logo=new Image();logo.src='./logo.jpg';
+  let playing=true,t=0,last=0,mode='projectile',label='Physics Lab';
+  function detect(){
+    const txt=(input&&input.value||'').trim(),low=txt.toLowerCase();
+    label=txt.slice(0,68)||'Physics Lab';
+    const sel=preset&&preset.value;
+    mode=(sel&&sel!=='auto')?sel:/pendulum|bob|swing/.test(low)?'pendulum':/wave|freq|hz|amp/.test(low)?'wave':/circuit|ohm|volt|resistor/.test(low)?'circuit':/incline|ramp|slope/.test(low)?'incline':'projectile';
+    const comps={projectile:['Projectile','Velocity v0','Gravity mg','Trajectory'],pendulum:['Pivot','String L','Bob m','Restoring Arc'],wave:['Equilibrium','Crests/Troughs','Amplitude A','Wavelength'],circuit:['Source V','Resistor R','Loop','Current I'],incline:['Incline','Block m','Normal N','mg*sin(theta)']}[mode];
+    const vals={projectile:['v0 ~ 20 m/s','g = 9.8 m/s^2','Range & Hmax shown'],pendulum:['Periodic swing','T = 2*pi*sqrt(L/g)','Vectors T & mg'],wave:['f & A animated','Phase shift active'],circuit:['I = V/R loop','Current marker live'],incline:['Slope force active','Normal & weight shown']}[mode];
+    if(comp)comp.innerHTML=comps.map(x=>'<li>'+x+'</li>').join('');
+    if(chars)chars.innerHTML=vals.map(x=>'<li>'+x+'</li>').join('');
+    if(status)status.textContent='Active: '+mode+' simulation';
+    t=0;playing=true;
+  }
+  function frame(sec,total){
+    ctx.fillStyle='#07111a';ctx.fillRect(0,0,960,540);
+    ctx.fillStyle='#e2e8f0';ctx.font='700 22px sans-serif';ctx.fillText('AZIE AVC - '+mode.toUpperCase(),28,42);
+    ctx.fillStyle='#94a3b8';ctx.font='14px sans-serif';ctx.fillText(label,28,66);
+    ctx.strokeStyle='#38bdf8';ctx.strokeRect(764,16,180,48);
+    if(logo.complete&&logo.naturalWidth)ctx.drawImage(logo,772,22,36,36);
+    ctx.fillStyle='#5ce1ff';ctx.font='700 16px sans-serif';ctx.fillText('AZIE AVC',816,38);
+    if(mode==='pendulum'){const px=360,py=120,L=210,th=.6*Math.sin(sec*2.4),bx=px+L*Math.sin(th),by=py+L*Math.cos(th);ctx.strokeStyle='#cbd5e1';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(bx,by);ctx.stroke();ctx.fillStyle='#38bdf8';ctx.beginPath();ctx.arc(bx,by,22,0,Math.PI*2);ctx.fill();}
+    else if(mode==='wave'){ctx.strokeStyle='#5ce1ff';ctx.lineWidth=4;ctx.beginPath();for(let x=60;x<=660;x+=4){const y=290+Math.sin((x-60)*.03-sec*5)*75;if(x===60)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();}
+    else if(mode==='circuit'){ctx.strokeStyle='#38bdf8';ctx.lineWidth=4;ctx.strokeRect(120,160,460,220);const p=(sec*150)%1360,dx=p<460?120+p:p<680?580:p<1140?580-(p-680):120,dy=p<460?160:p<680?160+(p-460):p<1140?380:380-(p-1140);ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(dx,dy,10,0,Math.PI*2);ctx.fill();}
+    else if(mode==='incline'){ctx.strokeStyle='#64748b';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(90,410);ctx.lineTo(600,410);ctx.lineTo(600,190);ctx.closePath();ctx.stroke();const s=.2+.6*((sec*.35)%1);ctx.fillStyle='#38bdf8';ctx.fillRect(600-s*460-24,190+s*195-24,48,48);}
+    else{ctx.strokeStyle='#64748b';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(60,420);ctx.lineTo(660,420);ctx.stroke();const u=(sec*.45)%1,bx=90+u*530,by=420-4*u*(1-u)*250;ctx.fillStyle='#38bdf8';ctx.beginPath();ctx.arc(bx,by,14,0,Math.PI*2);ctx.fill();}
+    ctx.fillStyle='#0f172a';ctx.fillRect(0,486,960,54);ctx.fillStyle='#94a3b8';ctx.font='600 14px monospace';
+    ctx.fillText('AZIE AVC | '+(total?Math.min(sec,total).toFixed(1)+'s / '+total+'s':sec.toFixed(1)+'s Live'),28,518);
+  }
+  function tick(ts){if(!last)last=ts;if(playing)t+=Math.min(.05,(ts-last)/1000);last=ts;frame(t,0);requestAnimationFrame(tick);}
+  gen.addEventListener('click',detect);
+  if(preset)preset.addEventListener('change',detect);
+  if(pp)pp.addEventListener('click',()=>{playing=!playing;if(status)status.textContent=playing?'Playing':'Paused';});
+  if(rst)rst.addEventListener('click',()=>{t=0;playing=true;if(status)status.textContent='Reset to 0.0s';});
+  if(exp)exp.addEventListener('click',async()=>{
+    const sec=parseInt((dur&&dur.value)||'8',10);
+    const mimes=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'];
+    const mime=(window.MediaRecorder&&mimes.find(m=>MediaRecorder.isTypeSupported(m)))||'';
+    if(!window.MediaRecorder||!canvas.captureStream||!mime){
+      frame(1.2,sec);const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='azie-avc-'+mode+'.png';a.click();
+      if(status)status.textContent='Saved PNG frame fallback.';return;
+    }
+    if(status)status.textContent='Recording '+sec+'s video...';
+    const chunks=[],rec=new MediaRecorder(canvas.captureStream(30),{mimeType:mime});
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+    const was=playing;playing=false;const s0=performance.now();rec.start();
+    await new Promise(res=>{function step(now){const el=(now-s0)/1000;frame(el,sec);if(el<sec)requestAnimationFrame(step);else res();}requestAnimationFrame(step);});
+    const done=new Promise(r=>rec.onstop=r);rec.stop();await done;playing=was;
+    const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob);
+    if(prev){prev.src=url;prev.style.display='block';prev.play().catch(()=>{});}
+    const a=document.createElement('a');a.href=url;a.download='azie-avc-'+mode+'-'+sec+'s.webm';a.click();
+    if(status)status.textContent='Exported '+sec+'s video.';
+  });
+  detect();requestAnimationFrame(tick);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
+setTimeout(wire,300);
+})();</script>
+</body></html>`);
         w.document.close();
         w.focus();
       }
