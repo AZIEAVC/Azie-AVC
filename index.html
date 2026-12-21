@@ -359,8 +359,7 @@
       </div>
       <div class="card">
         <h2>Official Stamp Preview</h2>
-        <div class="stamp" id="stampOutput"></div>
-      </div>
+        </div>
       <div class="card">
         <h2>Offline Status</h2>
         <p id="swStatus" class="status">Checking service worker...</p>
@@ -1701,7 +1700,6 @@ ${top.text}` : 'No snapshot saved yet.'
       <p style="margin: 0; font-size: 0.9rem; color: #94a3b8;">Founder &amp; Creator · AZIE AVC Integrated Platform</p>
     </div>
     <div class="avc-card">
-      <div class="avc-stamp" aria-label="Official AZIE AVC Verified Seal"><img src="./stamp.png" alt="AZIE AVC Official Verified Seal" /></div>
       <h3 style="margin: 0.25rem 0;">Official Stamp</h3>
       <p style="margin: 0; font-size: 0.9rem; color: #94a3b8;">Bahir Dar Special Boarding School Edition</p>
     </div>
@@ -2018,6 +2016,22 @@ ${top.text}` : 'No snapshot saved yet.'
       document.addEventListener('DOMContentLoaded', fitPromoMedia);
       document.addEventListener('click', () => setTimeout(fitPromoMedia, 60), true);
       fitPromoMedia();
+    })();
+</script>
+<script>
+    (function () {
+      function purgeOwnerStamp() {
+        document.querySelectorAll(
+          '#azieSingleStamp, #promoFallbackScreen, [data-az-seal-meta], img[src*="stamp"], img[src*="official_seal"], [class*="stamp" i], [id*="stamp" i]'
+        ).forEach((el) => {
+          if (el.id === 'aziePromoShowcase' || el.id === 'aziePromoPhoto' || el.id === 'azieExport8sBtn' || el.id === 'aziePromoVideo') return;
+          if (el.closest('#aziePromoShowcase')) return;
+          el.remove();
+        });
+      }
+      document.addEventListener('DOMContentLoaded', purgeOwnerStamp);
+      document.addEventListener('click', () => setTimeout(purgeOwnerStamp, 50), true);
+      purgeOwnerStamp();
     })();
 </script>
 </body></html>`);
