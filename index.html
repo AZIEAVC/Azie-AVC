@@ -393,6 +393,7 @@ setTimeout(wire,300);
   <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
     <button id="hsPasteBtn" type="button">Paste</button>
     <button id="hsCopyBtn" type="button">Copy</button>
+    <button id="hsLoadSimBtn" type="button">Load into Simulation</button>
     <button id="hsSpeakBtn" type="button">Speak Notes</button>
     <button id="hsStopBtn" type="button">Stop Audio</button>
   </div>
@@ -420,6 +421,13 @@ setTimeout(wire,300);
       if(navigator.clipboard&&navigator.clipboard.writeText){
         navigator.clipboard.writeText(box.value||'').then(function(){set('Copied');}).catch(function(){set('Select text to copy');});
       }else{box.select();set('Copy manually');}
+    });
+    on('hsLoadSimBtn',function(){
+      var target=document.getElementById('scInputText');
+      if(target){target.value=box.value||'';target.dispatchEvent(new Event('input',{bubbles:true}));}
+      var gen=document.getElementById('scGenerateBtn');
+      if(gen)gen.click();
+      set(target?'Loaded into Simulation':'Simulation input not found');
     });
     on('hsSpeakBtn',function(){
       if(!('speechSynthesis' in window)){set('TTS unavailable');return;}
