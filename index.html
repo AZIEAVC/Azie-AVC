@@ -71,6 +71,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./logo.jpg" type="image/jpeg" />
 
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&display=swap">
 </head>
 <body>
   <header>
@@ -467,6 +468,191 @@ setTimeout(wire,300);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
 })();</script>
 <!--AZIE_HUB_SOUND_END-->
+<!--AZIE_HW_BOARD_START-->
+<section id="azieHandwritingBoard" style="margin:16px;padding:18px;border-radius:14px;border:2px dashed #5ce1ff;background:#0b1320;background-image:linear-gradient(rgba(148,163,184,0.08) 1px,transparent 1px);background-size:100% 32px;color:#f8fafc;font-family:'Patrick Hand',cursive,system-ui,sans-serif;transition:background 0.25s,color 0.25s;">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:2px dashed rgba(92,225,255,0.4);padding-bottom:10px;">
+    <div>
+      <strong id="hwTitle" style="font-family:'Caveat',cursive;font-size:2rem;color:#fde047;line-height:1.1;display:block;">AZIE AVC • Handwritten Study Board</strong>
+      <span id="hwSub" style="font-size:1.05rem;color:#7dd3fc;">Colorful Chalk Notes • Live Physics Graph • Inclined Plane Lab</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button id="hwThemeBtn" type="button" style="padding:7px 14px;border-radius:8px;border:2px solid #fde047;background:rgba(253,224,71,0.12);color:#fde047;font-family:'Patrick Hand',cursive;font-size:1rem;cursor:pointer;">Paper Mode</button>
+      <button id="hwJumpSimBtn" type="button" style="padding:7px 14px;border-radius:8px;border:2px solid #34d399;background:rgba(52,211,153,0.12);color:#6ee7b7;font-family:'Patrick Hand',cursive;font-size:1rem;cursor:pointer;">Open Simulation</button>
+    </div>
+  </div>
+
+  <!-- Colorful Handwritten Notes Grid -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:16px;">
+    <div style="padding:14px;border-radius:12px;border:2px solid #5ce1ff;background:rgba(14,165,233,0.08);transform:rotate(-0.6deg);">
+      <div style="font-family:'Caveat',cursive;font-size:1.6rem;color:#5ce1ff;font-weight:700;">1. Gravity Splits!</div>
+      <p style="margin:6px 0 0 0;font-size:1.12rem;line-height:1.4;">
+        Down slope: <strong style="color:#34d399;">mg sin(θ)</strong><br>
+        Into ramp: <strong style="color:#38bdf8;">mg cos(θ)</strong>
+      </p>
+    </div>
+    <div style="padding:14px;border-radius:12px;border:2px solid #fde047;background:rgba(250,204,21,0.08);transform:rotate(0.6deg);">
+      <div style="font-family:'Caveat',cursive;font-size:1.6rem;color:#fde047;font-weight:700;">2. Mass Cancels!</div>
+      <p style="margin:6px 0 0 0;font-size:1.12rem;line-height:1.4;">
+        Frictionless ramp:<br>
+        <strong style="color:#fb7185;font-size:1.28rem;">a = g sin(θ)</strong>
+      </p>
+    </div>
+    <div style="padding:14px;border-radius:12px;border:2px solid #fb7185;background:rgba(251,113,133,0.08);transform:rotate(-0.4deg);">
+      <div style="font-family:'Caveat',cursive;font-size:1.6rem;color:#fb7185;font-weight:700;">3. With Friction</div>
+      <p style="margin:6px 0 0 0;font-size:1.12rem;line-height:1.4;">
+        <strong style="color:#fde047;">a = g(sin θ − μ<sub>k</sub> cos θ)</strong><br>
+        Locks if tan(θ) ≤ μ<sub>s</sub>
+      </p>
+    </div>
+  </div>
+
+  <!-- Interactive Handwritten Graph -->
+  <div style="margin-top:16px;padding:14px;border-radius:12px;border:2px dashed #34d399;background:rgba(2,6,23,0.55);">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+      <strong style="font-family:'Caveat',cursive;font-size:1.55rem;color:#34d399;">Live Graph: Acceleration a vs. Angle θ</strong>
+      <span id="hwGraphReadout" style="font-size:1.05rem;color:#fde047;">θ = 30° • μ_k = 0.15 • a = 3.63 m/s²</span>
+    </div>
+    <canvas id="hwGraphCanvas" width="640" height="220" style="width:100%;height:auto;display:block;border-radius:8px;background:rgba(15,23,42,0.75);"></canvas>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:10px;font-size:1.02rem;">
+      <label style="color:#7dd3fc;">Angle θ: <strong id="hwAngVal" style="color:#fde047;">30°</strong><br>
+        <input id="hwAng" type="range" min="0" max="60" value="30" style="width:100%;">
+      </label>
+      <label style="color:#7dd3fc;">Friction μ<sub>k</sub>: <strong id="hwMuVal" style="color:#fb7185;">0.15</strong><br>
+        <input id="hwMu" type="range" min="0" max="0.8" step="0.05" value="0.15" style="width:100%;">
+      </label>
+    </div>
+  </div>
+</section>
+<script>(function(){
+  var board = document.getElementById('azieHandwritingBoard');
+  if (!board || board.dataset.hwReady) return;
+  board.dataset.hwReady = '1';
+
+  var c = document.getElementById('hwGraphCanvas');
+  var ctx = c.getContext('2d');
+  var angIn = document.getElementById('hwAng');
+  var muIn = document.getElementById('hwMu');
+  var angVal = document.getElementById('hwAngVal');
+  var muVal = document.getElementById('hwMuVal');
+  var readout = document.getElementById('hwGraphReadout');
+  var themeBtn = document.getElementById('hwThemeBtn');
+  var jumpBtn = document.getElementById('hwJumpSimBtn');
+  var paper = false;
+
+  function drawGraph() {
+    var deg = Number(angIn.value) || 0;
+    var mk = Number(muIn.value) || 0;
+    var g = 9.81;
+    var w = c.width, h = c.height;
+    var padL = 48, padR = 20, padT = 20, padB = 34;
+    var plotW = w - padL - padR, plotH = h - padT - padB;
+    ctx.clearRect(0, 0, w, h);
+
+    var bg = paper ? '#fef9e7' : 'rgba(15,23,42,0.8)';
+    var ink = paper ? '#1e293b' : '#cbd5e1';
+    var grid = paper ? 'rgba(30,41,59,0.12)' : 'rgba(148,163,184,0.15)';
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Axes & subtle grid
+    ctx.strokeStyle = grid;
+    ctx.lineWidth = 1;
+    for (var i = 0; i <= 4; i++) {
+      var gy = padT + (plotH * i / 4);
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(w - padR, gy); ctx.stroke();
+    }
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, h - padB);
+    ctx.lineTo(w - padR, h - padB);
+    ctx.stroke();
+
+    // Axis labels
+    ctx.fillStyle = ink;
+    ctx.font = 'bold 14px "Patrick Hand", cursive, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Angle θ (0° to 60°)', padL + plotW / 2, h - 8);
+    ctx.textAlign = 'right';
+    ctx.fillText('9.8', padL - 6, padT + 5);
+    ctx.fillText('4.9', padL - 6, padT + plotH / 2 + 5);
+    ctx.fillText('0', padL - 6, h - padB + 4);
+
+    // Curve 1: Frictionless (dashed cyan)
+    ctx.save();
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    for (var d = 0; d <= 60; d += 1) {
+      var x = padL + (d / 60) * plotW;
+      var a0 = g * Math.sin(d * Math.PI / 180);
+      var y = h - padB - (Math.max(0, Math.min(9.81, a0)) / 9.81) * plotH;
+      if (d === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // Curve 2: With Friction (solid emerald)
+    ctx.strokeStyle = paper ? '#059669' : '#34d399';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    for (var d2 = 0; d2 <= 60; d2 += 1) {
+      var x2 = padL + (d2 / 60) * plotW;
+      var th2 = d2 * Math.PI / 180;
+      var a2 = Math.max(0, g * (Math.sin(th2) - mk * Math.cos(th2)));
+      var y2 = h - padB - (Math.min(9.81, a2) / 9.81) * plotH;
+      if (d2 === 0) ctx.moveTo(x2, y2); else ctx.lineTo(x2, y2);
+    }
+    ctx.stroke();
+
+    // Active marker dot
+    var th = deg * Math.PI / 180;
+    var aCur = Math.max(0, g * (Math.sin(th) - mk * Math.cos(th)));
+    var mx = padL + (deg / 60) * plotW;
+    var my = h - padB - (Math.min(9.81, aCur) / 9.81) * plotH;
+    ctx.fillStyle = '#fb7185';
+    ctx.beginPath(); ctx.arc(mx, my, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = paper ? '#1e293b' : '#ffffff';
+    ctx.lineWidth = 2; ctx.stroke();
+
+    angVal.textContent = deg + '°';
+    muVal.textContent = mk.toFixed(2);
+    readout.textContent = 'θ = ' + deg + '° • μ_k = ' + mk.toFixed(2) + ' • a = ' + aCur.toFixed(2) + ' m/s²';
+  }
+
+  angIn.addEventListener('input', drawGraph);
+  muIn.addEventListener('input', drawGraph);
+
+  themeBtn.addEventListener('click', function() {
+    paper = !paper;
+    if (paper) {
+      board.style.background = '#fef9e7';
+      board.style.backgroundImage = 'linear-gradient(rgba(56,189,248,0.22) 1px,transparent 1px)';
+      board.style.color = '#0f172a';
+      document.getElementById('hwTitle').style.color = '#b45309';
+      document.getElementById('hwSub').style.color = '#0369a1';
+      themeBtn.textContent = 'Chalkboard Mode';
+    } else {
+      board.style.background = '#0b1320';
+      board.style.backgroundImage = 'linear-gradient(rgba(148,163,184,0.08) 1px,transparent 1px)';
+      board.style.color = '#f8fafc';
+      document.getElementById('hwTitle').style.color = '#fde047';
+      document.getElementById('hwSub').style.color = '#7dd3fc';
+      themeBtn.textContent = 'Paper Mode';
+    }
+    drawGraph();
+  });
+
+  jumpBtn.addEventListener('click', function() {
+    var sim = document.getElementById('azieSimCenter');
+    if (sim) sim.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  drawGraph();
+})();</script>
+<!--AZIE_HW_BOARD_END-->
 <!--AZIE_CALL_CENTER_START-->
 <section id="azieCallCenter" style="margin:16px;padding:16px;border-radius:12px;border:1px solid #38bdf8;background:#071320;color:#e2e8f0;font-family:system-ui,sans-serif;">
   <!-- Header with Custom A + Phone + Sound Logo -->
