@@ -429,6 +429,9 @@
           <button id="slideNextBtn" type="button">Next</button>
           <button id="slideAddSnapBtn" type="button">+ Slide From Snapshot</button>
           <button id="slideExportBtn" type="button">Export Slides (.json)</button>
+          <button id="slideMoveUpBtn" type="button">Move Up</button>
+          <button id="slideMoveDownBtn" type="button">Move Down</button>
+          <button id="slideDeleteBtn" type="button">Delete Slide</button>
           <span id="slideCounter" style="align-self:center;font-size:0.9rem;color:#94a3b8;">Slide 1 / 1</span>
         </div>
         <input id="slideTitleInput" type="text" placeholder="Slide title" style="width:100%;margin-bottom:6px;padding:8px;border-radius:8px;" />
@@ -1809,6 +1812,70 @@ ${top.text}` : 'No snapshot saved yet.'
           }
         });
       }
+    })();
+</script>
+<script>
+    (function () {
+      const SLIDE_KEY = 'azie_avc_slides_v1';
+      const upBtn = document.getElementById('slideMoveUpBtn');
+      const downBtn = document.getElementById('slideMoveDownBtn');
+      const delBtn = document.getElementById('slideDeleteBtn');
+      const titleEl = document.getElementById('slideTitleInput');
+      const bodyEl = document.getElementById('slideBodyInput');
+      const counterEl = document.getElementById('slideCounter');
+      const prevBtn = document.getElementById('slidePrevBtn');
+      const nextBtn = document.getElementById('slideNextBtn');
+      if (!upBtn || !downBtn || !delBtn || !titleEl || !bodyEl) return;
+
+      function loadSlides() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(SLIDE_KEY) || '[]');
+          return Array.isArray(arr) && arr.length ? arr : [{ title: 'AZIE AVC Physics Lab', body: '' }];
+        } catch (e) {
+          return [{ title: 'AZIE AVC Physics Lab', body: '' }];
+        }
+      }
+
+      function currentIndex() {
+        const m = (counterEl && counterEl.textContent || '').match(/Slide\s+(\d+)\s*\/\s*(\d+)/i);
+        return m ? Math.max(0, parseInt(m[1], 10) - 1) : 0;
+      }
+
+      function saveAndRefresh(slides, idx) {
+        localStorage.setItem(SLIDE_KEY, JSON.stringify(slides));
+        const clamped = Math.max(0, Math.min(idx, slides.length - 1));
+        titleEl.value = slides[clamped].title || '';
+        bodyEl.value = slides[clamped].body || '';
+        if (counterEl) counterEl.textContent = `Slide ${clamped + 1} / ${slides.length}`;
+        if (prevBtn) prevBtn.dataset.idx = String(clamped);
+        if (nextBtn) nextBtn.dataset.idx = String(clamped);
+      }
+
+      upBtn.addEventListener('click', () => {
+        const slides = loadSlides();
+        const idx = currentIndex();
+        if (idx <= 0) return;
+        [slides[idx - 1], slides[idx]] = [slides[idx], slides[idx - 1]];
+        saveAndRefresh(slides, idx - 1);
+      });
+
+      downBtn.addEventListener('click', () => {
+        const slides = loadSlides();
+        const idx = currentIndex();
+        if (idx >= slides.length - 1) return;
+        [slides[idx + 1], slides[idx]] = [slides[idx], slides[idx + 1]];
+        saveAndRefresh(slides, idx + 1);
+      });
+
+      delBtn.addEventListener('click', () => {
+        let slides = loadSlides();
+        const idx = currentIndex();
+        slides.splice(idx, 1);
+        if (!slides.length) {
+          slides = [{ title: 'AZIE AVC Physics Lab', body: '' }];
+        }
+        saveAndRefresh(slides, idx);
+      });
     })();
 </script>
 </body></html>`);
