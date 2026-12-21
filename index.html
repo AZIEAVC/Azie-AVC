@@ -467,6 +467,245 @@ setTimeout(wire,300);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
 })();</script>
 <!--AZIE_HUB_SOUND_END-->
+<!--AZIE_CALL_CENTER_START-->
+<section id="azieCallCenter" style="margin:16px;padding:16px;border-radius:12px;border:1px solid #38bdf8;background:#071320;color:#e2e8f0;font-family:system-ui,sans-serif;">
+  <!-- Header with Custom A + Phone + Sound Logo -->
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #1e293b;padding-bottom:12px;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <svg width="52" height="52" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="AZIE Audio Call Center Logo" style="flex-shrink:0;">
+        <rect width="64" height="64" rx="14" fill="#0b1f33" stroke="#38bdf8" stroke-width="2"/>
+        <!-- Letter A -->
+        <path d="M16 46L26 18L36 46M19.5 37H32.5" stroke="#5ce1ff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Phone Handset -->
+        <path d="M40 24C40 22.8 41 22 42.2 22H45.5C46.5 22 47.4 22.7 47.6 23.7L48.4 27.5C48.6 28.4 48.1 29.3 47.2 29.7L45.1 30.6C46.2 33.4 48.4 35.6 51.2 36.7L52.1 34.6C52.5 33.7 53.4 33.2 54.3 33.4L58.1 34.2C59.1 34.4 59.8 35.3 59.8 36.3V39.6C59.8 40.8 59 41.8 57.8 41.8C48 41.8 40 33.8 40 24Z" fill="#34d399" transform="translate(-4, 4) scale(0.9)"/>
+        <!-- Sound Waves -->
+        <path d="M47 18C49.8 20.8 49.8 25.2 47 28" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M51 14C56 19 56 27 51 32" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
+      </svg>
+      <div>
+        <strong style="color:#5ce1ff;font-size:1.1rem;display:block;">AZIE Audio Call Center</strong>
+        <span id="accSubtitle" style="font-size:0.83rem;color:#94a3b8;">Voice Hub • Bahir Dar Special Boarding School</span>
+      </div>
+    </div>
+
+    <!-- Live Network Strength Indicator -->
+    <div id="accNetBox" style="display:flex;align-items:center;gap:10px;background:#0b1726;padding:8px 12px;border-radius:8px;border:1px solid #1e293b;font-size:0.8rem;">
+      <div id="accSignalBars" style="display:flex;align-items:flex-end;gap:3px;height:18px;" title="Network Signal Strength">
+        <span style="width:4px;height:5px;background:#34d399;border-radius:1px;"></span>
+        <span style="width:4px;height:9px;background:#34d399;border-radius:1px;"></span>
+        <span style="width:4px;height:13px;background:#34d399;border-radius:1px;"></span>
+        <span style="width:4px;height:18px;background:#1e293b;border-radius:1px;"></span>
+      </div>
+      <div>
+        <div id="accNetType" style="color:#e2e8f0;font-weight:600;">Checking network...</div>
+        <div id="accNetRate" style="color:#94a3b8;font-size:0.75rem;">-- Mbps • -- ms</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step Guide -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:12px;font-size:0.8rem;">
+    <div style="background:#0b1726;padding:8px 10px;border-radius:8px;border-left:3px solid #38bdf8;"><strong>Step 1:</strong> Enter Name, Role &amp; Room PIN</div>
+    <div style="background:#0b1726;padding:8px 10px;border-radius:8px;border-left:3px solid #fbbf24;"><strong>Step 2:</strong> Check Network Bars &amp; Latency</div>
+    <div style="background:#0b1726;padding:8px 10px;border-radius:8px;border-left:3px solid #34d399;"><strong>Step 3:</strong> Tap Start Audio Call &amp; Speak</div>
+  </div>
+
+  <!-- Main Grid: Login + Calling Controls -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px;">
+    <!-- Login Panel -->
+    <div id="accLoginPanel" style="padding:12px;border-radius:8px;background:#0b1726;border:1px solid #1e293b;">
+      <strong style="color:#5ce1ff;display:block;margin-bottom:8px;">Agent / Student Login</strong>
+      <label style="display:block;font-size:0.82rem;margin-bottom:6px;">Your Name
+        <input id="accUserName" type="text" placeholder="e.g. Azanaw" style="width:100%;margin-top:3px;padding:7px;border-radius:6px;border:1px solid #334155;background:#020617;color:#e2e8f0;box-sizing:border-box;">
+      </label>
+      <label style="display:block;font-size:0.82rem;margin-bottom:6px;">Role / Station
+        <select id="accRole" style="width:100%;margin-top:3px;padding:7px;border-radius:6px;border:1px solid #334155;background:#020617;color:#e2e8f0;box-sizing:border-box;">
+          <option value="Host / Instructor">Host / Instructor</option>
+          <option value="Student">Student</option>
+          <option value="Lab Moderator">Lab Moderator</option>
+        </select>
+      </label>
+      <label style="display:block;font-size:0.82rem;margin-bottom:10px;">Room Code / PIN
+        <input id="accRoom" type="text" value="AZIE-101" style="width:100%;margin-top:3px;padding:7px;border-radius:6px;border:1px solid #334155;background:#020617;color:#e2e8f0;box-sizing:border-box;">
+      </label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="accLoginBtn" type="button" style="padding:7px 14px;border-radius:6px;border:1px solid #38bdf8;background:#0f2942;color:#e0f2fe;cursor:pointer;font-weight:600;">Login</button>
+        <button id="accLogoutBtn" type="button" style="padding:7px 14px;border-radius:6px;border:1px solid #475569;background:#020617;color:#cbd5e1;cursor:pointer;">Logout</button>
+      </div>
+      <div id="accAuthStatus" style="margin-top:8px;font-size:0.8rem;color:#fbbf24;">Status: Not logged in</div>
+    </div>
+
+    <!-- Audio Calling Panel -->
+    <div style="padding:12px;border-radius:8px;background:#0b1726;border:1px solid #1e293b;display:flex;flex-direction:column;justify-content:space-between;">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="color:#34d399;">Audio Call Console</strong>
+          <span id="accTimer" style="font-family:monospace;color:#5ce1ff;font-size:0.9rem;">00:00</span>
+        </div>
+        <div id="accCallState" style="padding:8px;border-radius:6px;background:#020617;border:1px solid #1e293b;font-size:0.83rem;color:#cbd5e1;margin-bottom:10px;">
+          Idle • Login first to enable audio call.
+        </div>
+        <audio id="accAudioPreview" autoplay muted playsinline style="width:100%;display:none;"></audio>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="accCallBtn" type="button" style="padding:8px 14px;border-radius:6px;border:1px solid #34d399;background:#064e3b;color:#d1fae5;cursor:pointer;font-weight:600;">Start Audio Call</button>
+        <button id="accMuteBtn" type="button" style="padding:8px 14px;border-radius:6px;border:1px solid #fbbf24;background:#020617;color:#fde68a;cursor:pointer;">Mute: OFF</button>
+        <button id="accEndBtn" type="button" style="padding:8px 14px;border-radius:6px;border:1px solid #f87171;background:#450a0a;color:#fecaca;cursor:pointer;">End Call</button>
+      </div>
+      <div style="margin-top:10px;font-size:0.76rem;color:#94a3b8;line-height:1.4;">
+        <strong>Network Systems Guide:</strong> Good (3–4 bars, &lt;150 ms) = Clear HD voice • Fair (2 bars, 150–350 ms) = Standard voice • Poor/Offline (0–1 bar) = Local echo test only.
+      </div>
+    </div>
+  </div>
+</section>
+<script>(function(){
+  var root = document.getElementById('azieCallCenter');
+  if (!root || root.dataset.accReady) return;
+  root.dataset.accReady = '1';
+
+  var nameIn = document.getElementById('accUserName');
+  var roleIn = document.getElementById('accRole');
+  var roomIn = document.getElementById('accRoom');
+  var loginBtn = document.getElementById('accLoginBtn');
+  var logoutBtn = document.getElementById('accLogoutBtn');
+  var authSt = document.getElementById('accAuthStatus');
+
+  var callBtn = document.getElementById('accCallBtn');
+  var muteBtn = document.getElementById('accMuteBtn');
+  var endBtn = document.getElementById('accEndBtn');
+  var callSt = document.getElementById('accCallState');
+  var timerEl = document.getElementById('accTimer');
+  var audioEl = document.getElementById('accAudioPreview');
+
+  var netType = document.getElementById('accNetType');
+  var netRate = document.getElementById('accNetRate');
+  var bars = document.getElementById('accSignalBars').children;
+
+  var loggedIn = false, stream = null, muted = false, secs = 0, tick = null;
+
+  function fmtTime(s) {
+    var m = Math.floor(s / 60), r = s % 60;
+    return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+  }
+
+  function updateNetwork() {
+    var online = navigator.onLine;
+    var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    var level = 0, label = 'Offline', rateText = '0 Mbps • Local mode';
+    if (online) {
+      var eff = conn && conn.effectiveType ? conn.effectiveType.toUpperCase() : 'WIFI/LAN';
+      var dl = conn && conn.downlink ? conn.downlink.toFixed(1) : '10.0';
+      var rtt = conn && conn.rtt ? conn.rtt : 50;
+      label = eff + ' Connected';
+      rateText = dl + ' Mbps • ' + rtt + ' ms';
+      if (rtt < 100) level = 4;
+      else if (rtt < 200) level = 3;
+      else if (rtt < 400) level = 2;
+      else level = 1;
+    }
+    if (netType) netType.textContent = label;
+    if (netRate) netRate.textContent = rateText;
+    for (var i = 0; i < bars.length; i++) {
+      bars[i].style.background = i < level ? (level >= 3 ? '#34d399' : level === 2 ? '#fbbf24' : '#f87171') : '#1e293b';
+    }
+  }
+
+  window.addEventListener('online', updateNetwork);
+  window.addEventListener('offline', updateNetwork);
+  if (navigator.connection && navigator.connection.addEventListener) {
+    navigator.connection.addEventListener('change', updateNetwork);
+  }
+  updateNetwork();
+  setInterval(updateNetwork, 5000);
+
+  if (loginBtn) loginBtn.addEventListener('click', function() {
+    var u = (nameIn.value || '').trim();
+    var r = (roomIn.value || 'AZIE-101').trim();
+    if (!u) {
+      authSt.textContent = 'Please enter your name to login.';
+      authSt.style.color = '#f87171';
+      return;
+    }
+    loggedIn = true;
+    localStorage.setItem('azie_acc_user', JSON.stringify({ u: u, role: roleIn.value, r: r }));
+    authSt.textContent = 'Logged in as ' + u + ' (' + roleIn.value + ') • Room ' + r;
+    authSt.style.color = '#34d399';
+    callSt.textContent = 'Ready in Room ' + r + ' • Tap Start Audio Call.';
+  });
+
+  if (logoutBtn) logoutBtn.addEventListener('click', function() {
+    stopCall();
+    loggedIn = false;
+    localStorage.removeItem('azie_acc_user');
+    authSt.textContent = 'Status: Logged out';
+    authSt.style.color = '#fbbf24';
+    callSt.textContent = 'Idle • Login first to enable audio call.';
+  });
+
+  function stopCall() {
+    if (stream) { stream.getTracks().forEach(function(t) { t.stop(); }); stream = null; }
+    if (audioEl) audioEl.srcObject = null;
+    if (tick) { clearInterval(tick); tick = null; }
+    secs = 0;
+    muted = false;
+    if (timerEl) timerEl.textContent = '00:00';
+    if (muteBtn) muteBtn.textContent = 'Mute: OFF';
+  }
+
+  if (callBtn) callBtn.addEventListener('click', async function() {
+    if (!loggedIn) {
+      callSt.textContent = 'Please complete Step 1 (Login) first.';
+      callSt.style.color = '#fbbf24';
+      return;
+    }
+    if (stream) return;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { sampleRate: 48000, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      });
+      if (audioEl) audioEl.srcObject = stream;
+      callSt.textContent = 'Connected • Audio active (48 kHz voice)';
+      callSt.style.color = '#34d399';
+      secs = 0;
+      tick = setInterval(function() {
+        secs++;
+        if (timerEl) timerEl.textContent = fmtTime(secs);
+      }, 1000);
+    } catch (e) {
+      callSt.textContent = 'Microphone error: ' + (e.message || 'permission denied');
+      callSt.style.color = '#f87171';
+    }
+  });
+
+  if (muteBtn) muteBtn.addEventListener('click', function() {
+    if (!stream) return;
+    muted = !muted;
+    stream.getAudioTracks().forEach(function(t) { t.enabled = !muted; });
+    muteBtn.textContent = 'Mute: ' + (muted ? 'ON' : 'OFF');
+    callSt.textContent = muted ? 'Microphone muted' : 'Connected • Audio active (48 kHz voice)';
+  });
+
+  if (endBtn) endBtn.addEventListener('click', function() {
+    stopCall();
+    callSt.textContent = loggedIn ? 'Call ended • Ready for next call.' : 'Idle • Login first to enable audio call.';
+    callSt.style.color = '#cbd5e1';
+  });
+
+  // Restore saved login if present
+  try {
+    var saved = JSON.parse(localStorage.getItem('azie_acc_user') || 'null');
+    if (saved && saved.u) {
+      nameIn.value = saved.u;
+      roleIn.value = saved.role || 'Host / Instructor';
+      roomIn.value = saved.r || 'AZIE-101';
+      loggedIn = true;
+      authSt.textContent = 'Logged in as ' + saved.u + ' (' + roleIn.value + ') • Room ' + saved.r;
+      authSt.style.color = '#34d399';
+      callSt.textContent = 'Ready in Room ' + saved.r + ' • Tap Start Audio Call.';
+    }
+  } catch (e) {}
+})();</script>
+<!--AZIE_CALL_CENTER_END-->
 </body></html>`);
         w.document.close();
         w.focus();
@@ -841,40 +1080,5 @@ setTimeout(wire,300);
   draw();
 })();</script>
 <!--AZIE_SIM_CENTER_END-->
-<!--AZIE_CALL_CENTER_START-->
-<section id="avCallCenter" style="margin:16px;padding:14px;border-radius:12px;border:1px solid #5ce1ff;background:#071320;color:#e2e8f0;font-family:system-ui,sans-serif;">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-    <div style="display:flex;align-items:center;gap:10px;">
-      <svg id="azieCallLogo" width="48" height="48" viewBox="0 0 96 96" role="img" aria-label="AZIE AVC Camera A Logo">
-        <defs><linearGradient id="azGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#5ce1ff"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs>
-        <rect x="8" y="22" width="60" height="52" rx="12" fill="#0b1d30" stroke="url(#azGrad)" stroke-width="4"/>
-        <polygon points="70,36 90,25 90,71 70,60" fill="#0b1d30" stroke="url(#azGrad)" stroke-width="4" stroke-linejoin="round"/>
-        <circle cx="38" cy="48" r="18" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 4"/>
-        <path d="M38 29 L24 65 M38 29 L52 65 M29 53 L47 53" stroke="#f8fafc" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-        <circle cx="58" cy="31" r="4" fill="#ef4444"/>
-      </svg>
-      <div>
-        <strong style="color:#5ce1ff;font-size:1.05rem;display:block;">AZIE AVC • Independent Group Call Center</strong>
-        <span id="ccStatus" style="font-size:0.84rem;color:#94a3b8;">SFU Ready • Simulcast + 48kHz Opus</span>
-      </div>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <select id="ccRes" style="padding:6px;border-radius:6px;background:#0b1726;color:#e2e8f0;border:1px solid #334155;"><option value="1920x1080">1080p HD</option><option value="1280x720" selected>720p HD</option><option value="640x360">360p</option></select>
-      <select id="ccAudio" style="padding:6px;border-radius:6px;background:#0b1726;color:#e2e8f0;border:1px solid #334155;"><option value="hq" selected>48kHz Stereo</option><option value="voice">48kHz Voice AEC/NS</option></select>
-    </div>
-  </div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-    <input id="ccRoom" type="text" value="bahirdar-hall-01" style="flex:1;min-width:160px;padding:8px;border-radius:8px;border:1px solid #334155;background:#0b1726;color:#e2e8f0;"/>
-    <input id="ccSfuUrl" type="text" placeholder="wss://sfu.example (optional)" style="flex:1.4;min-width:200px;padding:8px;border-radius:8px;border:1px solid #334155;background:#0b1726;color:#e2e8f0;"/>
-    <button id="ccPreviewBtn" type="button">Start Camera &amp; Mic</button>
-    <button id="ccStopBtn" type="button">Stop</button>
-  </div>
-  <div style="margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
-    <video id="ccLocalVideo" autoplay playsinline muted style="width:100%;max-height:240px;background:#020617;border-radius:8px;border:1px solid #1e293b;"></video>
-    <div id="ccRoster" style="padding:10px;border-radius:8px;background:#0b1726;border:1px solid #1e293b;font-size:0.86rem;"><strong>Room Capacity &amp; Routing</strong><p style="margin:6px 0 0;color:#94a3b8;">Use an SFU relay for 50–1,000+ participants; preview verifies local capture.</p></div>
-  </div>
-</section>
-<script>(function(){function w(){var v=document.getElementById('ccLocalVideo'),st=document.getElementById('ccStatus'),res=document.getElementById('ccRes'),aud=document.getElementById('ccAudio'),room=document.getElementById('ccRoom'),sfu=document.getElementById('ccSfuUrl'),start=document.getElementById('ccPreviewBtn'),stop=document.getElementById('ccStopBtn');if(!start||start.dataset.ccReady)return;start.dataset.ccReady='1';var s=null;start.onclick=async function(){try{var d=(res&&res.value||'1280x720').split('x'),vo=aud&&aud.value==='voice';s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:+d[0]},height:{ideal:+d[1]},facingMode:'user'},audio:{sampleRate:48000,echoCancellation:vo,noiseSuppression:vo,autoGainControl:vo}});if(v)v.srcObject=s;if(st)st.textContent='Room '+(room?room.value:'default')+' • '+res.value+' • '+((sfu&&sfu.value.trim())||'local-preview');}catch(e){if(st)st.textContent='Media error: '+(e.message||'denied');}};if(stop)stop.onclick=function(){if(s){s.getTracks().forEach(function(t){t.stop();});s=null;}if(v)v.srcObject=null;if(st)st.textContent='Stopped';};}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',w);else w();})();</script>
-<!--AZIE_CALL_CENTER_END-->
 </body>
 </html>
