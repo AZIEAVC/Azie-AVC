@@ -663,6 +663,7 @@ setTimeout(wire,300);
       <button type="button" class="hw-color-btn" data-color="#fb7185" style="width:24px;height:24px;border-radius:50%;border:2px solid transparent;background:#fb7185;cursor:pointer;"></button>
       <button type="button" class="hw-color-btn" data-color="#ffffff" style="width:24px;height:24px;border-radius:50%;border:2px solid transparent;background:#ffffff;cursor:pointer;"></button>
       <label style="font-size:0.9rem;color:#cbd5e1;">Size <input id="hwBrushSize" type="range" min="2" max="14" value="4" style="width:68px;"></label>
+      <button id="hwUndoBtn" type="button" style="padding:4px 10px;border-radius:6px;border:1px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;font-weight:600;">Undo</button>
       <button id="hwEraserBtn" type="button" style="padding:4px 10px;border-radius:6px;border:1px solid #94a3b8;background:#0f172a;color:#e2e8f0;font-weight:600;">Eraser</button>
       <button id="hwClearPadBtn" type="button" style="padding:4px 10px;border-radius:6px;border:1px solid #fb7185;background:#450a0a;color:#fecaca;">Clear</button>
       <button id="hwSavePadBtn" type="button" style="padding:4px 10px;border-radius:6px;border:1px solid #34d399;background:#064e3b;color:#d1fae5;">Save PNG</button>
@@ -673,50 +674,23 @@ setTimeout(wire,300);
 </div>
 <script>(function(){
   var cv=document.getElementById('hwDrawCanvas'); if(!cv||cv.dataset.padReady)return; cv.dataset.padReady='1';
-  var ctx=cv.getContext('2d'), sizeIn=document.getElementById('hwBrushSize'), eraserBtn=document.getElementById('hwEraserBtn'),
-      clearBtn=document.getElementById('hwClearPadBtn'), saveBtn=document.getElementById('hwSavePadBtn'), statusEl=document.getElementById('hwPadStatus'),
-      colorBtns=document.querySelectorAll('.hw-color-btn'), drawing=false, color='#fde047', erasing=false, lx=0, ly=0;
-
+  var ctx=cv.getContext('2d'), sizeIn=document.getElementById('hwBrushSize'), undoBtn=document.getElementById('hwUndoBtn'),
+      eraserBtn=document.getElementById('hwEraserBtn'), clearBtn=document.getElementById('hwClearPadBtn'),
+      saveBtn=document.getElementById('hwSavePadBtn'), statusEl=document.getElementById('hwPadStatus'),
+      colorBtns=document.querySelectorAll('.hw-color-btn'), drawing=false, color='#fde047', erasing=false, lx=0, ly=0,
+      history=[], MAX_UNDO=25;
+  function saveState(){try{if(history.length>=MAX_UNDO)history.shift();history.push(ctx.getImageData(0,0,cv.width,cv.height));}catch(_){}}
   function pos(e){var r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*(cv.width/r.width),y:(e.clientY-r.top)*(cv.height/r.height)};}
   function eraseAt(x,y){var r=Math.max(10,(Number(sizeIn.value)||4)*3);ctx.clearRect(x-r,y-r,r*2,r*2);}
-  function eraseLine(x0,y0,x1,y1){
-    var dx=x1-x0,dy=y1-y0,dist=Math.hypot(dx,dy),steps=Math.max(1,Math.ceil(dist/Math.max(2,(Number(sizeIn.value)||4))));
-    for(var i=0;i<=steps;i++){eraseAt(x0+(dx*i)/steps,y0+(dy*i)/steps);}
-  }
-  function setEraser(on){
-    erasing=on;
-    eraserBtn.textContent=on?'Eraser: ON':'Eraser';
-    eraserBtn.style.background=on?'#fde047':'#0f172a';
-    eraserBtn.style.color=on?'#020617':'#e2e8f0';
-    eraserBtn.style.borderColor=on?'#fde047':'#94a3b8';
-    if(on){colorBtns.forEach(function(x){x.style.borderColor='transparent';});}
-    statusEl.textContent=on?'Eraser ON — drag over strokes to erase.':'Chalk / Marker active.';
-  }
-
-  cv.addEventListener('pointerdown',function(e){
-    e.preventDefault(); try{cv.setPointerCapture(e.pointerId);}catch(_){}
-    drawing=true; var p=pos(e); lx=p.x; ly=p.y;
-    if(erasing){eraseAt(p.x,p.y);}
-    else{ctx.fillStyle=color;ctx.beginPath();ctx.arc(p.x,p.y,(Number(sizeIn.value)||4)/2,0,Math.PI*2);ctx.fill();}
-  });
-  cv.addEventListener('pointermove',function(e){
-    if(!drawing)return; e.preventDefault(); var p=pos(e);
-    if(erasing){eraseLine(lx,ly,p.x,p.y);}
-    else{
-      ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=color;ctx.lineWidth=Number(sizeIn.value)||4;
-      ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(p.x,p.y);ctx.stroke();
-    }
-    lx=p.x; ly=p.y;
-  });
+  function eraseLine(x0,y0,x1,y1){var dx=x1-x0,dy=y1-y0,dist=Math.hypot(dx,dy),steps=Math.max(1,Math.ceil(dist/Math.max(2,(Number(sizeIn.value)||4))));for(var i=0;i<=steps;i++){eraseAt(x0+(dx*i)/steps,y0+(dy*i)/steps);}}
+  function setEraser(on){erasing=on;eraserBtn.textContent=on?'Eraser: ON':'Eraser';eraserBtn.style.background=on?'#fde047':'#0f172a';eraserBtn.style.color=on?'#020617':'#e2e8f0';eraserBtn.style.borderColor=on?'#fde047':'#94a3b8';if(on){colorBtns.forEach(function(x){x.style.borderColor='transparent';});}statusEl.textContent=on?'Eraser ON — drag over strokes to erase.':'Chalk / Marker active.';}
+  cv.addEventListener('pointerdown',function(e){e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(_){}saveState();drawing=true;var p=pos(e);lx=p.x;ly=p.y;if(erasing){eraseAt(p.x,p.y);}else{ctx.fillStyle=color;ctx.beginPath();ctx.arc(p.x,p.y,(Number(sizeIn.value)||4)/2,0,Math.PI*2);ctx.fill();}});
+  cv.addEventListener('pointermove',function(e){if(!drawing)return;e.preventDefault();var p=pos(e);if(erasing){eraseLine(lx,ly,p.x,p.y);}else{ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=color;ctx.lineWidth=Number(sizeIn.value)||4;ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(p.x,p.y);ctx.stroke();}lx=p.x;ly=p.y;});
   ['pointerup','pointerleave','pointercancel'].forEach(function(ev){cv.addEventListener(ev,function(){drawing=false;});});
-
-  colorBtns.forEach(function(b){b.addEventListener('click',function(){
-    setEraser(false); color=b.dataset.color||'#fde047';
-    colorBtns.forEach(function(x){x.style.borderColor='transparent';}); b.style.borderColor='#fff';
-    statusEl.textContent='Color: '+color;
-  });});
+  undoBtn.addEventListener('click',function(){if(!history.length){statusEl.textContent='Nothing to undo.';return;}ctx.putImageData(history.pop(),0,0);statusEl.textContent='Undid last stroke ('+history.length+' left).';});
+  colorBtns.forEach(function(b){b.addEventListener('click',function(){setEraser(false);color=b.dataset.color||'#fde047';colorBtns.forEach(function(x){x.style.borderColor='transparent';});b.style.borderColor='#fff';statusEl.textContent='Color: '+color;});});
   eraserBtn.addEventListener('click',function(){setEraser(!erasing);});
-  clearBtn.addEventListener('click',function(){ctx.clearRect(0,0,cv.width,cv.height);statusEl.textContent='Pad cleared.';});
+  clearBtn.addEventListener('click',function(){saveState();ctx.clearRect(0,0,cv.width,cv.height);statusEl.textContent='Pad cleared (tap Undo to restore).';});
   saveBtn.addEventListener('click',function(){var a=document.createElement('a');a.download='azie-avc-sketch.png';a.href=cv.toDataURL('image/png');a.click();statusEl.textContent='Saved PNG.';});
 })();</script>
 <!--AZIE_HW_PAD_END-->
