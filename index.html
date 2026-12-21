@@ -482,38 +482,53 @@ setTimeout(wire,300);
 </script>
 <!--AZIE_SIM_CENTER_START-->
 <section id="azieSimCenter" style="margin:16px;padding:14px;border-radius:12px;border:1px solid #38bdf8;background:#071320;color:#e2e8f0;font-family:system-ui,sans-serif;">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid #1e293b;padding-bottom:10px;">
     <div>
-      <strong style="color:#5ce1ff;font-size:1.05rem;display:block;">AZIE AVC • Simulation Center Practice Work</strong>
-      <span id="simStatus" style="font-size:0.84rem;color:#94a3b8;">Sections 4 &amp; 5: Frictionless vs. Frictional Incline</span>
+      <strong style="color:#5ce1ff;font-size:1.06rem;display:block;">AZIE AVC • Simulation Center — Inclined Plane Lab</strong>
+      <span id="simStatus" style="font-size:0.84rem;color:#94a3b8;">Ready • Adjust sliders or press Play</span>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button id="simPlayBtn" type="button">Play / Pause</button>
-      <button id="simResetBtn" type="button">Reset</button>
-      <button id="simSpeakBtn" type="button">Read Oral Notes</button>
+      <button id="simPlayBtn" type="button" style="padding:6px 12px;border-radius:6px;border:1px solid #38bdf8;background:#0f2942;color:#e0f2fe;cursor:pointer;">Play</button>
+      <button id="simResetBtn" type="button" style="padding:6px 12px;border-radius:6px;border:1px solid #475569;background:#0b1726;color:#e2e8f0;cursor:pointer;">Reset</button>
+      <button id="simVectorsBtn" type="button" style="padding:6px 12px;border-radius:6px;border:1px solid #34d399;background:#0b1726;color:#a7f3d0;cursor:pointer;">Vectors: ON</button>
+      <button id="simSpeakBtn" type="button" style="padding:6px 12px;border-radius:6px;border:1px solid #fbbf24;background:#0b1726;color:#fde68a;cursor:pointer;">Read Oral Notes</button>
     </div>
   </div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:10px;font-size:0.85rem;">
-    <label>Angle &theta;: <strong id="simAngleVal">30&deg;</strong><br><input id="simAngle" type="range" min="5" max="60" value="30" style="width:100%;"></label>
-    <label>Friction &mu;<sub>k</sub>: <strong id="simMuVal">0.15</strong><br><input id="simMu" type="range" min="0" max="0.8" step="0.05" value="0.15" style="width:100%;"></label>
-    <label>Mass m: <strong id="simMassVal">5 kg</strong><br><input id="simMass" type="range" min="1" max="20" step="0.5" value="5" style="width:100%;"></label>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px;font-size:0.85rem;background:#0b1726;padding:10px;border-radius:8px;border:1px solid #1e293b;">
+    <label>Angle &theta;: <strong id="simAngleVal" style="color:#5ce1ff;">30&deg;</strong><br><input id="simAngle" type="range" min="10" max="55" value="30" style="width:100%;"></label>
+    <label>Friction &mu;<sub>k</sub>: <strong id="simMuVal" style="color:#fbbf24;">0.15</strong><br><input id="simMu" type="range" min="0" max="0.8" step="0.05" value="0.15" style="width:100%;"></label>
+    <label>Mass m: <strong id="simMassVal" style="color:#34d399;">5.0 kg</strong><br><input id="simMass" type="range" min="1" max="20" step="0.5" value="5" style="width:100%;"></label>
   </div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px;">
-    <canvas id="simCanvas" width="520" height="230" style="width:100%;background:#020617;border-radius:8px;border:1px solid #1e293b;"></canvas>
-    <div style="padding:10px;border-radius:8px;background:#0b1726;border:1px solid #1e293b;font-size:0.85rem;line-height:1.45;">
-      <strong>Key Points &amp; Formulas</strong>
-      <ul style="margin:6px 0 8px 18px;padding:0;">
-        <li>Frictionless: <code>a = g sin(&theta;)</code> (mass cancels)</li>
-        <li>With friction: <code>a = g(sin(&theta;) - &mu;<sub>k</sub> cos(&theta;))</code></li>
-        <li>Static lock: if <code>tan(&theta;) &le; &mu;<sub>k</sub></code>, block stays at rest</li>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-top:12px;align-items:start;">
+    <div>
+      <canvas id="simCanvas" width="600" height="310" style="width:100%;height:auto;background:#020617;border-radius:8px;border:1px solid #1e293b;display:block;"></canvas>
+      <div id="simTelemetry" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;font-size:0.8rem;text-align:center;">
+        <div style="background:#0b1726;padding:6px;border-radius:6px;border:1px solid #1e293b;"><span style="color:#94a3b8;display:block;">Normal N</span><strong id="telN" style="color:#38bdf8;">--</strong></div>
+        <div style="background:#0b1726;padding:6px;border-radius:6px;border:1px solid #1e293b;"><span style="color:#94a3b8;display:block;">Friction f_k</span><strong id="telF" style="color:#fbbf24;">--</strong></div>
+        <div style="background:#0b1726;padding:6px;border-radius:6px;border:1px solid #1e293b;"><span style="color:#94a3b8;display:block;">Accel a</span><strong id="telA" style="color:#34d399;">--</strong></div>
+        <div style="background:#0b1726;padding:6px;border-radius:6px;border:1px solid #1e293b;"><span style="color:#94a3b8;display:block;">State</span><strong id="telS" style="color:#e2e8f0;">--</strong></div>
+      </div>
+    </div>
+
+    <div style="padding:12px;border-radius:8px;background:#0b1726;border:1px solid #1e293b;font-size:0.85rem;line-height:1.5;">
+      <strong style="color:#5ce1ff;">Key Points &amp; Written Notes</strong>
+      <ul style="margin:6px 0 10px 18px;padding:0;">
+        <li>Frictionless incline: <code>a = g sin(&theta;)</code> (mass <em>m</em> cancels)</li>
+        <li>With kinetic friction: <code>a = g(sin(&theta;) - &mu;<sub>k</sub> cos(&theta;))</code></li>
+        <li>Static lock: when <code>tan(&theta;) &le; &mu;<sub>k</sub></code>, block stays at rest (<code>a = 0</code>)</li>
       </ul>
-      <div id="simReadout" style="color:#5ce1ff;">a = 3.63 m/s&sup2; &bull; Sliding</div>
-      <p id="simOralNote" style="margin:8px 0 0;color:#cbd5e1;font-size:0.82rem;">Oral cue: Gravity splits into mg sin(&theta;) down the ramp and mg cos(&theta;) into the surface. Once sliding, mass cancels in ideal models.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:0.78rem;color:#cbd5e1;margin-bottom:8px;">
+        <span>&#9632; <span style="color:#38bdf8;">N</span> Normal</span>
+        <span>&#9632; <span style="color:#34d399;">mg sin&theta;</span> Pull</span>
+        <span>&#9632; <span style="color:#fbbf24;">f_k</span> Friction</span>
+        <span>&#9632; <span style="color:#f87171;">mg</span> Gravity</span>
+      </div>
+      <p id="simOralNote" style="margin:0;padding:8px;border-radius:6px;background:#071320;color:#cbd5e1;font-size:0.82rem;">Oral cue: Gravity splits into mg sin(&theta;) pulling the block down the slope and mg cos(&theta;) pressing into the ramp. Once sliding, mass cancels in ideal models.</p>
     </div>
   </div>
-</section>
-<script>(function(){function initSim(){var c=document.getElementById('simCanvas'),ang=document.getElementById('simAngle'),mu=document.getElementById('simMu'),mass=document.getElementById('simMass'),play=document.getElementById('simPlayBtn'),reset=document.getElementById('simResetBtn'),speak=document.getElementById('simSpeakBtn'),st=document.getElementById('simStatus'),ro=document.getElementById('simReadout'),note=document.getElementById('simOralNote');if(!c||c.dataset.simReady)return;c.dataset.simReady='1';var ctx=c.getContext('2d'),g=9.81,t=0,running=false,last=0;function metrics(){var th=+ang.value*Math.PI/180,m=+mu.value,a=g*(Math.sin(th)-m*Math.cos(th));if(a<0)a=0;return{th:th,m:m,a:a};}function syncLabels(){document.getElementById('simAngleVal').textContent=ang.value+'°';document.getElementById('simMuVal').textContent=(+mu.value).toFixed(2);document.getElementById('simMassVal').textContent=(+mass.value).toFixed(1)+' kg';var k=metrics();var sliding=k.a>0.01;if(ro)ro.textContent=(sliding?'a = '+k.a.toFixed(2)+' m/s² • Sliding':'a = 0.00 m/s² • Locked by friction');if(st)st.textContent=sliding?'Active slide • mass '+mass.value+' kg cancels':'Static threshold • increase angle or lower μ';}function draw(){var k=metrics(),s=Math.min(1,(0.5*k.a*t*t)/5.0);ctx.clearRect(0,0,c.width,c.height);var x0=60,y0=228,run=440,rise=Math.min(165,Math.tan(k.th)*run*0.58);var slopeAng=Math.atan2(rise,run);ctx.strokeStyle='#38bdf8';ctx.lineWidth=3;ctx.fillStyle='rgba(56,189,248,0.08)';ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0,y0-rise);ctx.lineTo(x0+run,y0);ctx.closePath();ctx.fill();ctx.stroke();var dist=0.12+s*0.72,bx=x0+run*dist,by=(y0-rise)+rise*dist;ctx.save();ctx.translate(bx,by);ctx.rotate(slopeAng);ctx.fillStyle='#0f2942';ctx.strokeStyle='#5ce1ff';ctx.lineWidth=2;ctx.fillRect(-20,-34,40,34);ctx.strokeRect(-20,-34,40,34);if(showVec){var nLen=Math.min(68,k.N*0.55),pLen=Math.min(78,k.fp*0.85),fLen=Math.min(64,k.fk*0.85);arrow(0,-17,0,-17-nLen,'#38bdf8','N');arrow(0,-17,pLen,-17,'#34d399','mg sinθ');if(k.fk>0.2)arrow(0,-17,-fLen,-17,'#fbbf24','f_k');}ctx.restore();if(showVec){var gLen=Math.min(80,k.m*g*0.85);arrow(bx,by-17,bx,by-17+gLen,'#f87171','mg');}}function step(ts){if(!last)last=ts;var dt=(ts-last)/1000;last=ts;if(running){t+=dt;var k=metrics();if(k.a<=0.01||0.5*k.a*t*t>=4.5)running=false;}syncLabels();draw();requestAnimationFrame(step);}if(play)play.onclick=function(){running=!running;last=0;};if(reset)reset.onclick=function(){running=false;t=0;syncLabels();draw();};if(speak)speak.onclick=function(){if('speechSynthesis' in window&&note){window.speechSynthesis.cancel();window.speechSynthesis.speak(new SpeechSynthesisUtterance(note.textContent));}};[ang,mu,mass].forEach(function(el){if(el)el.oninput=function(){t=0;syncLabels();draw();};});syncLabels();draw();requestAnimationFrame(step);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initSim);else initSim();})();</script>
-<!--AZIE_SIM_QUIZ_START-->
+  <!--AZIE_SIM_QUIZ_START-->
 <div id="simQuiz" style="margin-top:12px;padding:12px;border-radius:8px;background:#0b1726;border:1px solid #1e293b;font-size:0.86rem;">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
     <strong style="color:#5ce1ff;">Practice Check (Sections 4 &amp; 5 — 3 MCQs)</strong>
@@ -549,6 +564,258 @@ setTimeout(wire,300);
 </div>
 <script>(function(){function w(){var box=document.getElementById('simQuiz'),btn=document.getElementById('simQuizCheckBtn'),clr=document.getElementById('simQuizClearBtn'),sc=document.getElementById('simQuizScore');if(!box||box.dataset.qReady)return;box.dataset.qReady='1';var ans=['a','b','b'],exp=['Correct: mg sin(θ) = ma divides out m.','Correct: Net parallel force is mg(sin θ - μ_k cos θ).','Correct: Static friction prevents sliding when tan(θ) ≤ μ_s.'];if(btn)btn.onclick=function(){var ok=0;ans.forEach(function(right,i){var sel=box.querySelector('input[name="sq'+i+'"]:checked');var fb=box.querySelectorAll('.sq-fb')[i];if(sel&&sel.value===right){ok++;if(fb){fb.textContent=exp[i];fb.style.color='#34d399';}}else if(fb){fb.textContent='Review: '+exp[i].replace(/^Correct:\s*/,'');fb.style.color='#fbbf24';}});if(sc)sc.textContent='Score: '+ok+' / 3';};if(clr)clr.onclick=function(){box.querySelectorAll('input[type="radio"]').forEach(function(r){r.checked=false;});box.querySelectorAll('.sq-fb').forEach(function(f){f.textContent='';f.style.color='#94a3b8';});if(sc)sc.textContent='Score: 0 / 3';};}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',w);else w();})();</script>
 <!--AZIE_SIM_QUIZ_END-->
+</section>
+<script>(function(){
+  var root = document.getElementById('azieSimCenter');
+  if (!root) return;
+  var c = document.getElementById('simCanvas');
+  var ang = document.getElementById('simAngle');
+  var mu = document.getElementById('simMu');
+  var mass = document.getElementById('simMass');
+  var play = document.getElementById('simPlayBtn');
+  var reset = document.getElementById('simResetBtn');
+  var vecBtn = document.getElementById('simVectorsBtn');
+  var speak = document.getElementById('simSpeakBtn');
+  var st = document.getElementById('simStatus');
+  if (!c || !ang || !mu || !mass) return;
+
+  var ctx = c.getContext('2d');
+  var g = 9.81, progress = 0, running = false, showVec = true, rafId = 0, lastTs = 0;
+
+  function metrics() {
+    var deg = Number(ang.value) || 30;
+    var th = deg * Math.PI / 180;
+    var m = Number(mass.value) || 5;
+    var mk = Number(mu.value) || 0;
+    var N = m * g * Math.cos(th);
+    var fp = m * g * Math.sin(th);
+    var fk = mk * N;
+    var rawA = g * (Math.sin(th) - mk * Math.cos(th));
+    var sliding = rawA > 0.05;
+    return { deg: deg, th: th, m: m, mk: mk, N: N, fp: fp, fk: fk, a: sliding ? rawA : 0, sliding: sliding };
+  }
+
+  function pill(text, x, y, color) {
+    ctx.save();
+    ctx.font = '600 11px system-ui,sans-serif';
+    var w = ctx.measureText(text).width + 10;
+    ctx.fillStyle = 'rgba(2,6,23,0.88)';
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1;
+    ctx.fillRect(x - w / 2, y - 9, w, 17);
+    ctx.strokeRect(x - w / 2, y - 9, w, 17);
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y);
+    ctx.restore();
+  }
+
+  function arrow(x1, y1, x2, y2, color, label, lx, ly) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    var a = Math.atan2(y2 - y1, x2 - x1);
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - 9 * Math.cos(a - 0.42), y2 - 9 * Math.sin(a - 0.42));
+    ctx.lineTo(x2 - 9 * Math.cos(a + 0.42), y2 - 9 * Math.sin(a + 0.42));
+    ctx.closePath();
+    ctx.fill();
+    if (label) pill(label, lx, ly, color);
+    ctx.restore();
+  }
+
+  function syncUI() {
+    var k = metrics();
+    document.getElementById('simAngleVal').textContent = k.deg + '°';
+    document.getElementById('simMuVal').textContent = k.mk.toFixed(2);
+    document.getElementById('simMassVal').textContent = k.m.toFixed(1) + ' kg';
+    document.getElementById('telN').textContent = k.N.toFixed(1) + ' N';
+    document.getElementById('telF').textContent = k.fk.toFixed(1) + ' N';
+    document.getElementById('telA').textContent = k.a.toFixed(2) + ' m/s²';
+    document.getElementById('telS').textContent = k.sliding ? (running ? 'Sliding' : 'Ready') : 'Locked';
+    if (play) play.textContent = running ? 'Pause' : 'Play';
+    if (st) st.textContent = k.sliding
+      ? (running ? 'Sliding down-right • m cancels' : 'Ready to slide • press Play')
+      : 'Static lock • lower μ_k or raise θ';
+  }
+
+  function draw() {
+    var k = metrics();
+    ctx.clearRect(0, 0, c.width, c.height);
+
+    var baseX = 72, baseY = 278, run = 456;
+    var rise = Math.min(176, Math.max(54, Math.tan(k.th) * 235));
+    var topX = baseX, topY = baseY - rise;
+    var endX = baseX + run, endY = baseY;
+    var dx = endX - topX, dy = endY - topY;
+    var len = Math.hypot(dx, dy);
+    var tx = dx / len, ty = dy / len;        // unit tangent down-right
+    var nx = ty, ny = -tx;                  // unit normal pointing out/up-right from ramp
+
+    // Ramp triangle
+    ctx.fillStyle = 'rgba(56,189,248,0.10)';
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(baseX, baseY);
+    ctx.lineTo(topX, topY);
+    ctx.lineTo(endX, endY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Block contact point on ramp surface
+    var s = 0.16 + progress * 0.62;
+    var bw = 44, bh = 30;
+    var cx = topX + dx * s;
+    var cy = topY + dy * s;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(Math.atan2(ty, tx));
+    ctx.fillStyle = '#0f2942';
+    ctx.strokeStyle = '#5ce1ff';
+    ctx.lineWidth = 2;
+    ctx.fillRect(-bw / 2, -bh, bw, bh);
+    ctx.strokeRect(-bw / 2, -bh, bw, bh);
+    ctx.restore();
+
+    if (showVec) {
+      var originX = cx + nx * (bh * 0.55);
+      var originY = cy + ny * (bh * 0.55);
+
+      var nLen = Math.min(62, Math.max(20, k.N * 0.45));
+      var pLen = Math.min(72, Math.max(22, k.fp * 0.72));
+      var fLen = Math.min(60, Math.max(14, k.fk * 0.72));
+      var gLen = Math.min(74, Math.max(28, k.m * g * 0.65));
+
+      // Normal N (perpendicular out of ramp)
+      arrow(originX, originY, originX + nx * nLen, originY + ny * nLen, '#38bdf8', 'N',
+            originX + nx * (nLen + 18), originY + ny * (nLen + 18));
+      // Parallel pull mg sin(theta) (down-right)
+      arrow(originX, originY, originX + tx * pLen, originY + ty * pLen, '#34d399', 'mg sinθ',
+            originX + tx * (pLen + 34), originY + ty * (pLen + 26));
+      // Kinetic friction f_k (up-left)
+      if (k.fk > 0.3) {
+        arrow(originX, originY, originX - tx * fLen, originY - ty * fLen, '#fbbf24', 'f_k',
+              originX - tx * (fLen + 22), originY - ty * (fLen + 18));
+      }
+      // Gravity mg (straight down, offset slightly to avoid clashing with bottom text)
+      arrow(originX, originY, originX, Math.min(c.height - 24, originY + gLen), '#f87171', 'mg',
+            originX + 26, Math.min(c.height - 16, originY + gLen - 4));
+    }
+  }
+
+  function loop(ts) {
+    if (!running) { rafId = 0; return; }
+    if (!lastTs) lastTs = ts;
+    var dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    var k = metrics();
+    if (!k.sliding) {
+      running = false;
+      syncUI();
+      draw();
+      return;
+    }
+    progress += (0.14 + k.a * 0.045) * dt;
+    if (progress >= 1) {
+      progress = 1;
+      running = false;
+    }
+    syncUI();
+    draw();
+    if (running) rafId = requestAnimationFrame(loop);
+  }
+
+  if (play) play.addEventListener('click', function() {
+    var k = metrics();
+    if (!running && !k.sliding) {
+      if (st) st.textContent = 'Locked by friction • lower μ_k or raise θ to slide';
+      syncUI();
+      return;
+    }
+    if (progress >= 1) progress = 0;
+    running = !running;
+    lastTs = 0;
+    syncUI();
+    if (running && !rafId) rafId = requestAnimationFrame(loop);
+  });
+
+  if (reset) reset.addEventListener('click', function() {
+    running = false;
+    progress = 0;
+    lastTs = 0;
+    syncUI();
+    draw();
+  });
+
+  if (vecBtn) vecBtn.addEventListener('click', function() {
+    showVec = !showVec;
+    vecBtn.textContent = 'Vectors: ' + (showVec ? 'ON' : 'OFF');
+    draw();
+  });
+
+  if (speak) speak.addEventListener('click', function() {
+    var note = document.getElementById('simOralNote');
+    if ('speechSynthesis' in window && note) {
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(note.textContent));
+    }
+  });
+
+  [ang, mu, mass].forEach(function(el) {
+    el.addEventListener('input', function() {
+      running = false;
+      progress = 0;
+      lastTs = 0;
+      syncUI();
+      draw();
+    });
+  });
+
+  var quizBox = document.getElementById('simQuiz');
+  if (quizBox) {
+    var checkBtn = document.getElementById('simQuizCheckBtn');
+    var clearBtn = document.getElementById('simQuizClearBtn');
+    var scoreEl = document.getElementById('simQuizScore');
+    var ans = ['a', 'b', 'b'];
+    var exp = [
+      'mg sin(θ) = ma divides out m.',
+      'Net parallel force is mg(sin θ - μ_k cos θ).',
+      'Static friction locks the block when tan(θ) ≤ μ_s.'
+    ];
+    if (checkBtn) checkBtn.addEventListener('click', function() {
+      var ok = 0;
+      ans.forEach(function(right, i) {
+        var sel = quizBox.querySelector('input[name="sq' + i + '"]:checked');
+        var fb = quizBox.querySelectorAll('.sq-fb')[i];
+        if (sel && sel.value === right) {
+          ok++;
+          if (fb) { fb.textContent = 'Correct: ' + exp[i]; fb.style.color = '#34d399'; }
+        } else if (fb) {
+          fb.textContent = 'Review: ' + exp[i]; fb.style.color = '#fbbf24';
+        }
+      });
+      if (scoreEl) scoreEl.textContent = 'Score: ' + ok + ' / 3';
+    });
+    if (clearBtn) clearBtn.addEventListener('click', function() {
+      quizBox.querySelectorAll('input[type="radio"]').forEach(function(r) { r.checked = false; });
+      quizBox.querySelectorAll('.sq-fb').forEach(function(f) { f.textContent = ''; f.style.color = '#94a3b8'; });
+      if (scoreEl) scoreEl.textContent = 'Score: 0 / 3';
+    });
+  }
+
+  syncUI();
+  draw();
+})();</script>
 <!--AZIE_SIM_CENTER_END-->
 <!--AZIE_CALL_CENTER_START-->
 <section id="avCallCenter" style="margin:16px;padding:14px;border-radius:12px;border:1px solid #5ce1ff;background:#071320;color:#e2e8f0;font-family:system-ui,sans-serif;">
