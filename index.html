@@ -522,6 +522,120 @@ setTimeout(wire,300);
       </label>
     </div>
   </div>
+<!--AZIE_HW_PAD_START-->
+<div id="hwDrawPadWrap" style="margin-top:16px;padding:14px;border-radius:12px;border:2px dashed #5ce1ff;background:rgba(2,6,23,0.65);">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+    <strong style="font-family:'Caveat',cursive;font-size:1.55rem;color:#5ce1ff;">Freehand Chalk / Marker Pad</strong>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+      <button type="button" class="hw-color-btn" data-color="#fde047" title="Yellow Chalk" style="width:24px;height:24px;border-radius:50%;border:2px solid #ffffff;background:#fde047;cursor:pointer;"></button>
+      <button type="button" class="hw-color-btn" data-color="#5ce1ff" title="Cyan Chalk" style="width:24px;height:24px;border-radius:50%;border:2px solid transparent;background:#5ce1ff;cursor:pointer;"></button>
+      <button type="button" class="hw-color-btn" data-color="#34d399" title="Green Chalk" style="width:24px;height:24px;border-radius:50%;border:2px solid transparent;background:#34d399;cursor:pointer;"></button>
+      <button type="button" class="hw-color-btn" data-color="#fb7185" title="Pink Marker" style="width:24px;height:24px;border-radius:50%;border:2px solid transparent;background:#fb7185;cursor:pointer;"></button>
+      <button type="button" class="hw-color-btn" data-color="#ffffff" title="White Chalk" style="width:24px;height:24px;border-radius:50%;border:2px solid transparent;background:#ffffff;cursor:pointer;"></button>
+      <label style="font-size:0.9rem;color:#cbd5e1;display:flex;align-items:center;gap:4px;margin-left:4px;">Size
+        <input id="hwBrushSize" type="range" min="2" max="14" value="4" style="width:68px;">
+      </label>
+      <button id="hwEraserBtn" type="button" style="padding:4px 10px;border-radius:6px;border:1px solid #94a3b8;background:#0f172a;color:#e2e8f0;font-family:'Patrick Hand',cursive;font-size:0.92rem;cursor:pointer;">Eraser</button>
+      <button id="hwClearPadBtn" type="button" style="padding:4px 10px;border-radius:6px;border:1px solid #fb7185;background:#450a0a;color:#fecaca;font-family:'Patrick Hand',cursive;font-size:0.92rem;cursor:pointer;">Clear</button>
+      <button id="hwSavePadBtn" type="button" style="padding:4px 10px;border-radius:6px;border:1px solid #34d399;background:#064e3b;color:#d1fae5;font-family:'Patrick Hand',cursive;font-size:0.92rem;cursor:pointer;">Save PNG</button>
+    </div>
+  </div>
+  <canvas id="hwDrawCanvas" width="640" height="280" style="width:100%;height:auto;display:block;border-radius:8px;border:1px solid #334155;background:#0b1320;touch-action:none;cursor:crosshair;"></canvas>
+  <div id="hwPadStatus" style="margin-top:6px;font-size:0.86rem;color:#94a3b8;">Tip: Draw directly with your finger or mouse. Use Eraser to fix strokes.</div>
+</div>
+<script>(function(){
+  var cv = document.getElementById('hwDrawCanvas');
+  if (!cv || cv.dataset.padReady) return;
+  cv.dataset.padReady = '1';
+  var ctx = cv.getContext('2d');
+  var sizeIn = document.getElementById('hwBrushSize');
+  var eraserBtn = document.getElementById('hwEraserBtn');
+  var clearBtn = document.getElementById('hwClearPadBtn');
+  var saveBtn = document.getElementById('hwSavePadBtn');
+  var statusEl = document.getElementById('hwPadStatus');
+  var colorBtns = document.querySelectorAll('.hw-color-btn');
+
+  var drawing = false, color = '#fde047', erasing = false, lastX = 0, lastY = 0;
+
+  function pos(e) {
+    var rect = cv.getBoundingClientRect();
+    var scaleX = cv.width / rect.width;
+    var scaleY = cv.height / rect.height;
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY
+    };
+  }
+
+  function start(e) {
+    drawing = true;
+    var p = pos(e);
+    lastX = p.x; lastY = p.y;
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+  }
+
+  function move(e) {
+    if (!drawing) return;
+    var p = pos(e);
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Number(sizeIn.value) || 4;
+    if (erasing) {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.lineWidth = (Number(sizeIn.value) || 4) * 3.2;
+    } else {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = color;
+    }
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    ctx.restore();
+    lastX = p.x; lastY = p.y;
+  }
+
+  function stop() { drawing = false; }
+
+  cv.addEventListener('pointerdown', start);
+  cv.addEventListener('pointermove', move);
+  cv.addEventListener('pointerup', stop);
+  cv.addEventListener('pointerleave', stop);
+  cv.addEventListener('pointercancel', stop);
+
+  colorBtns.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      erasing = false;
+      color = btn.getAttribute('data-color') || '#fde047';
+      eraserBtn.style.background = '#0f172a';
+      colorBtns.forEach(function(b) { b.style.borderColor = 'transparent'; });
+      btn.style.borderColor = '#ffffff';
+      statusEl.textContent = 'Active tool: Chalk / Marker (' + color + ')';
+    });
+  });
+
+  eraserBtn.addEventListener('click', function() {
+    erasing = !erasing;
+    eraserBtn.style.background = erasing ? '#334155' : '#0f172a';
+    statusEl.textContent = erasing ? 'Active tool: Eraser' : 'Active tool: Chalk / Marker';
+  });
+
+  clearBtn.addEventListener('click', function() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    statusEl.textContent = 'Pad cleared.';
+  });
+
+  saveBtn.addEventListener('click', function() {
+    var link = document.createElement('a');
+    link.download = 'azie-avc-sketch.png';
+    link.href = cv.toDataURL('image/png');
+    link.click();
+    statusEl.textContent = 'Saved sketch as azie-avc-sketch.png';
+  });
+})();</script>
+<!--AZIE_HW_PAD_END-->
 </section>
 <script>(function(){
   var board = document.getElementById('azieHandwritingBoard');
