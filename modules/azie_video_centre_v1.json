@@ -1,0 +1,53 @@
+{
+  "module_id": "azie_video_centre_v1",
+  "brand": "Azie AVC",
+  "approved": true,
+  "admin": "Azanaw Eskeziaw",
+  "school": "Bahir Dar Special Boarding School",
+  "layout_mode": "managerial_table",
+  "available_layouts": [
+    "managerial_table",
+    "classroom_rows",
+    "orderly_grid"
+  ],
+  "dimension_tier": "3D_parallax",
+  "available_dimensions": [
+    "2D_lite",
+    "3D_parallax",
+    "4D_timeline",
+    "5D_context",
+    "6D_orbit"
+  ],
+  "resolution_profile": {
+    "desktop_pc": "1080p_high",
+    "mobile_android": "adaptive_480p_lite"
+  },
+  "admin_controls": {
+    "global_mute": true,
+    "program_mode": "scheduled_queue",
+    "allow_raise_hand": true,
+    "auto_spotlight_speaker": true,
+    "max_visible_tiles_per_page": 25
+  },
+  "speakers_queue": [],
+  "participants": [
+    {
+      "id": "p1",
+      "name": "Azanaw Eskeziaw",
+      "role": "admin",
+      "seat": 1,
+      "location": "Bahir Dar",
+      "mic": "unmuted",
+      "hand_raised": false
+    },
+    {
+      "id": "p2",
+      "name": "Guest Speaker",
+      "role": "speaker",
+      "seat": 2,
+      "location": "Addis Ababa",
+      "mic": "muted",
+      "hand_raised": true
+    }
+  ]
+}

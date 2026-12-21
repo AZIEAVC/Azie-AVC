@@ -1083,6 +1083,440 @@ setTimeout(wire,300);
 <!--AZIE_I18N_START--><section id="azieI18nPanel" style="margin:16px 0;padding:14px;border-radius:12px;border:2px solid #a78bfa;background:#0f172a;color:#e2e8f0;"><strong style="color:#c4b5fd;">Translation</strong> <select id="i18nLangSelect"><option value="en">EN</option><option value="am">አማርኛ</option><option value="gez">ግዕዝ</option><option value="om">Oromoo</option><option value="ti">ትግርኛ</option><option value="so">Soomaali</option><option value="aa">Qafar</option><option value="wal">Wolaytta</option><option value="sid">Sidaamu</option><option value="hdy">Hadiyya</option><option value="gmo">Gamo</option><option value="drs">Gedeo</option><option value="fr">FR</option><option value="ar">العربية</option><option value="zh">中文</option><option value="ru">Русский</option><option value="es">Español</option><option value="pt">Português</option><option value="hi">हिन्दी</option><option value="de">Deutsch</option><option value="ja">日本語</option><option value="ko">한국어</option></select> <button id="i18nPartialBtn" type="button">Partial</button> <button id="i18nFullBtn" type="button">Full</button> <button id="i18nResetBtn" type="button">Reset</button> <span id="i18nStatus">en</span></section><script>(function(){var s=document.getElementById("i18nLangSelect"),st=document.getElementById("i18nStatus"),d={en:{i:"AI Intro",t:"AI Physics Tip",a:"Start Live AV",x:"Stop Audio",q:"Ask AI",c:"Welcome to AZIE AVC."},am:{i:"የAI መግቢያ",t:"የፊዚክስ ምክር",a:"ቀጥታ AV ጀምር",x:"ድምፅ አቁም",q:"AI ጠይቅ",c:"እንኳን ወደ AZIE AVC በደህና መጡ።"},gez:{i:"መቅድም AI",t:"ምክረ ፊዚክስ",a:"አስጀምር AV",x:"አቁም ቃለ",q:"ተስእል AI",c:"ሰላም ለAZIE AVC።"},om:{i:"Seensa AI",t:"Gorsa Fiiziksii",a:"AV Eegali",x:"Sagalee Dhaabi",q:"AI Gaafadhu",c:"Baga nagaan gara AZIE AVC dhuftan."},ti:{i:"መእተዊ AI",t:"ምኽሪ ፊዚክስ",a:"ቀጥታ AV ጀምር",x:"ድምጺ ደው",q:"AI ሕተት",c:"እንቋዕ ናብ AZIE AVC ብደሓን መጻእኩም።"},so:{i:"Hordhac AI",t:"Talo Fiisigis",a:"Bilow AV",x:"Jooji Codka",q:"Weydii AI",c:"Ku soo dhawoow AZIE AVC."},aa:{i:"AI Elo",t:"Fiiziksih Qaddo",a:"AV Qembis",x:"Codda Waas",q:"AI Esset",c:"AZIE AVC fanah gexa."},wal:{i:"AI Doomuwaa",t:"Fiiziks Zoriyaa",a:"AV Doomma",x:"Cooda Teessa",q:"AI Oycha",c:"AZIE AVCn lo’o yootetta."},sid:{i:"AI Eessaa",t:"Fiizikse Amaale",a:"AV Hanafi",x:"Qaalete Qorri",q:"AI Xa’mi",c:"AZIE AVCra daafanno."},hdy:{i:"AI Eessaa",t:"Fiizikse Gorsa",a:"AV Eggi",x:"Qaale Uulli",q:"AI Xa’mi",c:"AZIE AVCn baxxoommo."},gmo:{i:"AI Doomuwaa",t:"Fiiziks Zoriyaa",a:"AV Doomma",x:"Cooda Teessa",q:"AI Oycha",c:"AZIE AVCn lo’o yootetta."},drs:{i:"AI Eessaa",t:"Fiizikse Gorsa",a:"AV Eggi",x:"Qaale Uulli",q:"AI Xa’mi",c:"AZIE AVCn baxxoommo."},fr:{i:"Intro IA",t:"Conseil Physique",a:"Lancer AV",x:"Couper Audio",q:"Demander IA",c:"Bienvenue sur AZIE AVC."},ar:{i:"مقدمة الذكاء",t:"نصيحة فيزياء",a:"بدء AV",x:"إيقاف الصوت",q:"اسأل الذكاء",c:"مرحبًا بك في AZIE AVC."},zh:{i:"AI 简介",t:"物理提示",a:"启动 AV",x:"停止音频",q:"询问 AI",c:"欢迎来到 AZIE AVC。"},ru:{i:"Введение ИИ",t:"Совет по физике",a:"Запуск AV",x:"Стоп звук",q:"Спросить ИИ",c:"Добро пожаловать в AZIE AVC."},es:{i:"Intro IA",t:"Consejo Física",a:"Iniciar AV",x:"Detener Audio",q:"Preguntar IA",c:"Bienvenido a AZIE AVC."},pt:{i:"Intro IA",t:"Dica Física",a:"Iniciar AV",x:"Parar Áudio",q:"Perguntar IA",c:"Bem-vindo ao AZIE AVC."},hi:{i:"AI परिचय",t:"भौतिकी सुझाव",a:"AV शुरू करें",x:"ऑडियो रोकें",q:"AI पूछें",c:"AZIE AVC में आपका स्वागत है।"},de:{i:"KI-Intro",t:"Physik-Tipp",a:"AV starten",x:"Audio aus",q:"KI fragen",c:"Willkommen bei AZIE AVC."},ja:{i:"AI 紹介",t:"物理のヒント",a:"AV 開始",x:"音声停止",q:"AI に質問",c:"AZIE AVC へようこそ。"},ko:{i:"AI 소개",t:"물리 팁",a:"AV 시작",x:"오디오 중지",q:"AI 질문",c:"AZIE AVC에 오신 것을 환영합니다।"}};var mapIds={aiIntroBtn:"i",aiCoachBtn:"t",avToggleBtn:"a",avStopBtn:"x",aiAskBtn:"q",avLiveCaption:"c"};function applyNodes(x,reset){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n;while((n=w.nextNode())){var pe=n.parentElement;if(!pe||pe.closest("#azieI18nPanel")||["SCRIPT","STYLE"].indexOf(pe.tagName)>=0)continue;if(!n._en)n._en=n.nodeValue;if(reset){n.nodeValue=n._en;continue;}var k=n._en.trim();if(k==="AI Intro")n.nodeValue=x.i;else if(k==="AI Physics Tip")n.nodeValue=x.t;else if(k==="Start Live AV")n.nodeValue=x.a;else if(k==="Stop Audio")n.nodeValue=x.x;else if(k==="Ask AI")n.nodeValue=x.q;}}function run(m){var l=s.value,x=d[l]||d.en;document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";Object.keys(mapIds).forEach(function(id){var e=document.getElementById(id);if(!e)return;if(!e.dataset.en)e.dataset.en=e.textContent;e.textContent=m==="r"?e.dataset.en:x[mapIds[id]];});if(m==="full")applyNodes(x,false);else if(m==="r")applyNodes(x,true);try{localStorage.setItem("azie_i18n_lang",l);}catch(_){}st.textContent=l+" • "+m;}document.getElementById("i18nPartialBtn").onclick=function(){run("partial");};document.getElementById("i18nFullBtn").onclick=function(){run("full");};document.getElementById("i18nResetBtn").onclick=function(){s.value="en";run("r");};s.onchange=function(){run("partial");};try{var sv=localStorage.getItem("azie_i18n_lang");if(sv&&d[sv]){s.value=sv;run("partial");}}catch(_){}})();</script><!--AZIE_I18N_END-->
 <!--AZIE_SHARE_START--><section id="azieProjSuite" style="margin:16px 0;padding:14px;border-radius:12px;border:2px solid #38bdf8;background:#0b1322;color:#e2e8f0;font-family:'Segoe Print','Comic Sans MS',cursive,sans-serif;"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;"><strong style="color:#7dd3fc;font-size:1.05rem;">Azie AVC — Projectile Notebook &amp; Ball Lab</strong><label style="display:flex;gap:6px;align-items:center;font-size:0.9rem;"><input id="projApproveChk" type="checkbox" checked> Approved by Azie AVC</label></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:0.88rem;"><label>Case <select id="projCase" style="color:#0f172a;"><option value="A">A: Ground-to-Ground</option><option value="B">B: Horizontal Cliff</option><option value="C">C: Elevated / h0</option><option value="D">D: Inclined Plane</option></select></label><label>v0 <input id="projV0" type="number" step="1" value="20" style="width:62px;color:#0f172a;"></label><label>θ° <input id="projAng" type="number" step="1" value="37" style="width:62px;color:#0f172a;"></label><label>h0 <input id="projH0" type="number" step="1" value="0" style="width:62px;color:#0f172a;"></label><label>Slope φ° <input id="projPhi" type="number" step="1" value="20" style="width:62px;color:#0f172a;"></label><label>g <input id="projG" type="number" step="0.1" value="9.8" style="width:64px;color:#0f172a;"></label><label style="flex:1 1 180px;">t/T <input id="projScrub" type="range" min="0" max="100" value="100" style="width:100%;"></label></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;"><button id="projPlayBtn" type="button">Animate Ball</button><button id="projBuildBtn" type="button">Build Branded PNG</button><button id="projShareBtn" type="button">Share to Apps</button><button id="projCopyBtn" type="button">Copy Proofs</button><a id="projDlBtn" download="azie-avc-projectile.png" style="padding:6px 10px;border:1px solid #64748b;border-radius:8px;color:#e2e8f0;text-decoration:none;">Download PNG</a></div><div style="display:flex;flex-wrap:wrap;gap:6px;font-size:0.88rem;margin-bottom:10px;"><a id="projFbLink" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fgithub.com%2FAZIEAVC%2FAzie-AVC" target="_blank" rel="noopener">Facebook</a><a id="projTgLink" href="https://t.me/share/url?url=https%3A%2F%2Fgithub.com%2FAZIEAVC%2FAzie-AVC" target="_blank" rel="noopener">Telegram</a><a id="projWaLink" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a><a href="https://www.youtube.com/upload" target="_blank" rel="noopener">YouTube</a><a href="https://www.tiktok.com/upload" target="_blank" rel="noopener">TikTok</a></div><details id="azieNotebook" open style="margin:10px 0;border:1px solid #38bdf8;border-radius:10px;background:#0f172a;padding:12px;"><summary style="cursor:pointer;color:#7dd3fc;font-weight:bold;font-size:0.96rem;">Open Notebook — Proofs, Subscripts/Superscripts &amp; Equations</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:10px;font-size:0.9rem;line-height:1.6;"><div><strong style="color:#38bdf8;">Left Leaf: Vectors &amp; Trajectory</strong><br>a&#775; = (0, &minus;g), |a&#775;| = g (270&deg;)<br>v<sub>x</sub>(t) = v<sub>0</sub> cos&theta;, &nbsp;v<sub>y</sub>(t) = v<sub>0</sub> sin&theta; &minus; gt<br>|v&#775;(t)| = &radic;(v<sub>x</sub><sup>2</sup> + v<sub>y</sub><sup>2</sup>), &nbsp;&alpha; = atan2(v<sub>y</sub>, v<sub>x</sub>)<br>y(x) = y<sub>0</sub> + x tan&theta; &minus; gx<sup>2</sup> / (2v<sub>0</sub><sup>2</sup> cos<sup>2</sup>&theta;)</div><div><strong style="color:#22c55e;">Right Leaf: Flight, Range &amp; Cases</strong><br>t<sub>peak</sub> = (v<sub>0</sub> sin&theta;) / g, &nbsp;H = y<sub>0</sub> + (v<sub>0</sub><sup>2</sup> sin<sup>2</sup>&theta;) / (2g)<br>T = (2v<sub>0</sub> sin&theta;) / g, &nbsp;R = (v<sub>0</sub><sup>2</sup> sin 2&theta;) / g<br>Cliff (&theta;=0): t = &radic;(2h/g), v = &radic;(v<sub>0</sub><sup>2</sup> + 2gh)<br>Ramp: T<sub>inc</sub> = 2v<sub>0</sub> sin(&theta;&minus;&phi;) / (g cos&phi;)</div></div></details><canvas id="projCanvas" width="960" height="540" style="width:100%;max-width:540px;border-radius:8px;border:1px solid #334155;background:#020617;"></canvas><pre id="projSteps" style="white-space:pre-wrap;margin-top:10px;padding:10px;border-radius:8px;background:#0f172a;border:1px solid #1e293b;color:#cbd5e1;font-size:0.9rem;"></pre><div id="projStatus" style="margin-top:6px;font-size:0.85rem;color:#94a3b8;">Ready</div></section><script>(function(){var cv=document.getElementById("projCanvas"),st=document.getElementById("projStatus"),stepsEl=document.getElementById("projSteps"),chk=document.getElementById("projApproveChk"),dl=document.getElementById("projDlBtn"),scrub=document.getElementById("projScrub"),raf=null;function arrow(ctx,x,y,dx,dy,col){ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dx,y+dy);ctx.stroke();var ang=Math.atan2(dy,dx),h=9;ctx.beginPath();ctx.moveTo(x+dx,y+dy);ctx.lineTo(x+dx-h*Math.cos(ang-0.5),y+dy-h*Math.sin(ang-0.5));ctx.lineTo(x+dx-h*Math.cos(ang+0.5),y+dy-h*Math.sin(ang+0.5));ctx.closePath();ctx.fill();}function params(){var c=document.getElementById("projCase").value,v0=parseFloat(document.getElementById("projV0").value)||20,ang=parseFloat(document.getElementById("projAng").value)||0,h0=Math.max(0,parseFloat(document.getElementById("projH0").value)||0),phi=parseFloat(document.getElementById("projPhi").value)||0,g=parseFloat(document.getElementById("projG").value)||9.8;var th=(c==="B")?0:ang,rad=th*Math.PI/180,phiR=phi*Math.PI/180,vx0=v0*Math.cos(rad),vy0=v0*Math.sin(rad),T,R,H,note;if(c==="A"){T=Math.max(0.1,(2*vy0)/g);H=(vy0*vy0)/(2*g);R=vx0*T;note="Case A: Ground-to-Ground";}else if(c==="B"){var h=h0||45;T=Math.sqrt(2*h/g);H=h;R=vx0*T;h0=h;note="Case B: Horizontal Cliff";}else if(c==="C"){T=(vy0+Math.sqrt(Math.max(0,vy0*vy0+2*g*h0)))/g;H=h0+(vy0*vy0)/(2*g);R=vx0*T;note="Case C: Elevated Launch";}else{var alpha=(ang-phi)*Math.PI/180;T=Math.max(0.1,(2*v0*Math.sin(alpha))/(g*Math.cos(phiR)));var xP=vx0*T,yP=vy0*T-0.5*g*T*T;R=Math.hypot(xP,yP);H=Math.max(0,yP);note="Case D: Inclined Plane";}var vyEnd=vy0-g*T,vImp=Math.hypot(vx0,vyEnd),angImp=(Math.atan2(vyEnd,vx0)*180/Math.PI).toFixed(1);return{c:c,v0:v0,th:th,rad:rad,h0:h0,phi:phi,phiR:phiR,g:g,vx0:vx0,vy0:vy0,T:T,H:H,R:R,vImp:vImp,angImp:angImp,note:note};}function buildSteps(p,tCur,vxCur,vyCur){var vCur=Math.hypot(vxCur,vyCur),aCur=(Math.atan2(vyCur,vxCur)*180/Math.PI).toFixed(1);return["[APPROVED: "+(chk.checked?"AZIE AVC":"DRAFT")+"] "+p.note+" | Teacher: Azanaw Eskeziaw", "t = "+tCur.toFixed(2)+" s / "+p.T.toFixed(2)+" s  |  |v| = "+vCur.toFixed(2)+" m/s  |  α = "+aCur+"°  |  a = (0, -"+p.g.toFixed(1)+") m/s²", "Impact: v_imp = "+p.vImp.toFixed(2)+" m/s  |  φ_imp = "+p.angImp+"°  |  H_max = "+p.H.toFixed(2)+" m  |  R = "+p.R.toFixed(2)+" m"].join("\n");}function render(frac,cb){var p=params(),ctx=cv.getContext("2d");ctx.fillStyle="#09111e";ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle="#38bdf8";ctx.font="bold 24px 'Segoe Print',sans-serif";ctx.fillText("AZIE AVC — Ball Projectile Lab ("+p.note+")",24,42);var baseY=488,leftX=58,spanX=590,spanY=325,pts=[],N=80;for(var i=0;i<=N;i++){var t=(i/N)*p.T;pts.push({x:p.vx0*t,y:p.h0+p.vy0*t-0.5*p.g*t*t});}var maxX=Math.max(10,p.R*1.12),maxY=Math.max(10,p.H*1.25);if(p.c==="D"){ctx.strokeStyle="#64748b";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(leftX,baseY);ctx.lineTo(leftX+spanX,baseY-Math.tan(p.phiR)*spanX*0.35);ctx.stroke();}ctx.strokeStyle="#334155";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(leftX,125);ctx.lineTo(leftX,baseY);ctx.lineTo(leftX+spanX,baseY);ctx.stroke();ctx.strokeStyle="#f59e0b";ctx.lineWidth=4;ctx.beginPath();pts.forEach(function(pt,idx){var px=leftX+(pt.x/maxX)*spanX,py=baseY-(Math.max(0,pt.y)/maxY)*spanY;if(idx===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);});ctx.stroke();var k=Math.min(N,Math.max(0,Math.round(frac*N))),tCur=(k/N)*p.T,vxCur=p.vx0,vyCur=p.vy0-p.g*tCur,cur=pts[k],cx=leftX+(cur.x/maxX)*spanX,cy=baseY-(Math.max(0,cur.y)/maxY)*spanY;arrow(ctx,cx,cy,vxCur*2.8,-vyCur*2.8,"#38bdf8");arrow(ctx,cx,cy,0,p.g*4.5,"#ef4444");ctx.fillStyle="#22c55e";ctx.beginPath();ctx.arc(cx,cy,11,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#f8fafc";ctx.lineWidth=2;ctx.stroke();if(chk.checked){ctx.strokeStyle="#22c55e";ctx.lineWidth=3;ctx.strokeRect(680,115,256,120);ctx.fillStyle="#22c55e";ctx.font="bold 17px sans-serif";ctx.fillText("APPROVED BY AZIE AVC",694,150);ctx.fillStyle="#e2e8f0";ctx.font="14px sans-serif";ctx.fillText("Azanaw Eskeziaw",694,180);ctx.fillText("Impact: "+p.vImp.toFixed(1)+"m/s @ "+p.angImp+"°",694,208);}var txt=buildSteps(p,tCur,vxCur,vyCur);stepsEl.textContent=txt;var enc=encodeURIComponent(txt);document.getElementById("projWaLink").href="https://wa.me/?text="+enc;document.getElementById("projTgLink").href="https://t.me/share/url?url=https%3A%2F%2Fgithub.com%2FAZIEAVC%2FAzie-AVC&text="+enc;var img=new Image();img.onload=function(){ctx.drawImage(img,680,252,126,126);done();};img.onerror=done;function done(){try{dl.href=cv.toDataURL("image/png");}catch(_){}st.textContent="Ball card ready";if(cb)cb(txt);}img.src="logo.png";}function currentFrac(){return(parseFloat(scrub.value)||100)/100;}document.getElementById("projBuildBtn").onclick=function(){render(currentFrac());};document.getElementById("projPlayBtn").onclick=function(){if(raf)cancelAnimationFrame(raf);var t0=performance.now();function step(now){var f=Math.min(1,(now-t0)/1800);scrub.value=Math.round(f*100);render(f);if(f<1)raf=requestAnimationFrame(step);}raf=requestAnimationFrame(step);};scrub.oninput=function(){render(currentFrac());};document.getElementById("projCopyBtn").onclick=function(){var p=params(),tCur=currentFrac()*p.T,txt=buildSteps(p,tCur,p.vx0,p.vy0-p.g*tCur);if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){st.textContent="Proofs copied";});else st.textContent=txt;};document.getElementById("projShareBtn").onclick=function(){render(currentFrac(),function(txt){if(!navigator.share){st.textContent="Use Download PNG + app button";return;}cv.toBlob(function(blob){var payload={title:"Azie AVC Projectile Lab",text:txt};if(blob&&navigator.canShare){var f=new File([blob],"azie-avc-projectile.png",{type:"image/png"});if(navigator.canShare({files:[f]}))payload.files=[f];}navigator.share(payload).then(function(){st.textContent="Shared";}).catch(function(){st.textContent="Share cancelled/unsupported";});},"image/png");});};["projCase","projV0","projAng","projH0","projPhi","projG","projApproveChk"].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener("input",function(){render(currentFrac());});});render(currentFrac());})();</script><!--AZIE_SHARE_END-->
 <!--AZIE_SHM_START--><section id="azieShmSuite" style="margin:16px 0;padding:14px;border-radius:12px;border:2px solid #22c55e;background:#0b1322;color:#e2e8f0;font-family:'Segoe Print','Comic Sans MS',cursive,sans-serif;"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;"><strong style="color:#86efac;font-size:1.05rem;">Azie AVC — Simple Harmonic Motion (SHM) Lab</strong><label style="display:flex;gap:6px;align-items:center;font-size:0.9rem;"><input id="shmApproveChk" type="checkbox" checked> Approved by Azie AVC</label></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:0.88rem;"><label>Mode <select id="shmMode" style="color:#0f172a;"><option value="spring">Mass–Spring</option><option value="pendulum">Simple Pendulum</option><option value="damped">Damped SHM</option></select></label><label>A (m) <input id="shmA" type="number" step="0.05" value="0.25" style="width:64px;color:#0f172a;"></label><label>m (kg) <input id="shmM" type="number" step="0.1" value="0.5" style="width:64px;color:#0f172a;"></label><label>k (N/m) <input id="shmK" type="number" step="0.5" value="8.0" style="width:66px;color:#0f172a;"></label><label>L (m) <input id="shmL" type="number" step="0.05" value="0.61" style="width:64px;color:#0f172a;"></label><label>b <input id="shmB" type="number" step="0.05" value="0.0" style="width:60px;color:#0f172a;"></label><label style="flex:1 1 160px;">Phase t <input id="shmT" type="range" min="0" max="400" value="60" style="width:100%;"></label></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;"><button id="shmPlayBtn" type="button">Animate SHM</button><button id="shmBuildBtn" type="button">Build Branded PNG</button><button id="shmCopyBtn" type="button">Copy Proofs</button><a id="shmDlBtn" download="azie-avc-shm.png" style="padding:6px 10px;border:1px solid #64748b;border-radius:8px;color:#e2e8f0;text-decoration:none;">Download PNG</a></div><details id="azieShmNotebook" open style="margin:10px 0;border:1px solid #22c55e;border-radius:10px;background:#0f172a;padding:12px;"><summary style="cursor:pointer;color:#86efac;font-weight:bold;font-size:0.95rem;">Open Notebook — SHM Proofs, Energy &amp; Period Cases</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:10px;font-size:0.9rem;line-height:1.6;"><div><strong style="color:#38bdf8;">Left Leaf: Restoring Law &amp; Waves</strong><br>F = &minus;kx, &nbsp;a = &minus;&omega;<sup>2</sup>x<br>x(t) = A cos(&omega;t + &phi;)<br>v(t) = &minus;A&omega; sin(&omega;t + &phi;), &nbsp;v<sub>max</sub> = &omega;A<br>v = &plusmn;&omega;&radic;(A<sup>2</sup> &minus; x<sup>2</sup>)</div><div><strong style="color:#86efac;">Right Leaf: Periods &amp; Energy</strong><br>Spring: &omega; = &radic;(k/m), &nbsp;T<sub>s</sub> = 2&pi;&radic;(m/k)<br>Pendulum: T<sub>p</sub> = 2&pi;&radic;(L/g)<br>E<sub>total</sub> = &frac{1}{2}kA<sup>2</sup> = K + U<br>Damped: A(t) = A<sub>0</sub> e<sup>&minus;bt/(2m)</sup></div></div></details><canvas id="shmCanvas" width="960" height="520" style="width:100%;max-width:520px;border-radius:8px;border:1px solid #334155;background:#020617;"></canvas><pre id="shmSteps" style="white-space:pre-wrap;margin-top:10px;padding:10px;border-radius:8px;background:#0f172a;border:1px solid #1e293b;color:#cbd5e1;font-size:0.88rem;"></pre><div id="shmStatus" style="margin-top:6px;font-size:0.85rem;color:#94a3b8;">Ready</div></section><script>(function(){var cv=document.getElementById("shmCanvas"),st=document.getElementById("shmStatus"),stepsEl=document.getElementById("shmSteps"),chk=document.getElementById("shmApproveChk"),dl=document.getElementById("shmDlBtn"),scrub=document.getElementById("shmT"),raf=null;function state(){var mode=document.getElementById("shmMode").value,A=Math.max(0.05,parseFloat(document.getElementById("shmA").value)||0.25),m=Math.max(0.1,parseFloat(document.getElementById("shmM").value)||0.5),k=Math.max(0.5,parseFloat(document.getElementById("shmK").value)||8.0),L=Math.max(0.1,parseFloat(document.getElementById("shmL").value)||0.61),b=Math.max(0,parseFloat(document.getElementById("shmB").value)||0),g=9.8,w=(mode==="pendulum")?Math.sqrt(g/L):Math.sqrt(k/m),T=(2*Math.PI)/w,t=((parseFloat(scrub.value)||0)/100)*T,env=(mode==="damped")?Math.exp(-(b/(2*m))*t):1,x=A*env*Math.cos(w*t),v=-A*w*env*Math.sin(w*t),a=-w*w*x,U=0.5*k*x*x,K=0.5*m*v*v,E=0.5*k*A*A*env*env;return{mode:mode,A:A,m:m,k:k,L:L,b:b,g:g,w:w,T:T,t:t,env:env,x:x,v:v,a:a,U:U,K:K,E:E};}function draw(){var s=state(),ctx=cv.getContext("2d");ctx.fillStyle="#09111e";ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle="#86efac";ctx.font="bold 23px 'Segoe Print',sans-serif";ctx.fillText("AZIE AVC — SHM Lab ("+s.mode+")",24,42);if(s.mode==="pendulum"){var pivX=340,pivY=58,len=165,maxAng=Math.min(0.65,s.A/Math.max(0.2,s.L)),theta=(s.x/Math.max(0.1,s.A))*maxAng,bobX=pivX+len*Math.sin(theta),bobY=pivY+len*Math.cos(theta);ctx.save();ctx.setLineDash([6,6]);ctx.strokeStyle="#475569";ctx.lineWidth=2;ctx.beginPath();ctx.arc(pivX,pivY,len,Math.PI/2-maxAng,Math.PI/2+maxAng);ctx.stroke();ctx.restore();ctx.fillStyle="#94a3b8";ctx.beginPath();ctx.arc(pivX,pivY,6,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#38bdf8";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(pivX,pivY);ctx.lineTo(bobX,bobY);ctx.stroke();var vScale=Math.min(75,Math.abs(s.v)*22),vDir=s.v>=0?1:-1,tx=Math.cos(theta)*vDir,ty=-Math.sin(theta)*vDir;ctx.strokeStyle="#f59e0b";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(bobX,bobY);ctx.lineTo(bobX+tx*vScale,bobY+ty*vScale);ctx.stroke();ctx.fillStyle="#22c55e";ctx.beginPath();ctx.arc(bobX,bobY,20,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#f8fafc";ctx.lineWidth=2;ctx.stroke();}else{var midX=340,baseY=165,px=midX+(s.x/Math.max(0.1,s.A))*180;ctx.strokeStyle="#334155";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(110,baseY);ctx.lineTo(570,baseY);ctx.stroke();ctx.strokeStyle="#38bdf8";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(midX,baseY-45);ctx.lineTo(px,baseY-45);ctx.stroke();ctx.fillStyle="#22c55e";ctx.beginPath();ctx.arc(px,baseY-45,22,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#f8fafc";ctx.stroke();}ctx.strokeStyle="#f59e0b";ctx.lineWidth=3;ctx.beginPath();for(var i=0;i<=120;i++){var tau=(i/120)*2*s.T,envI=(s.mode==="damped")?Math.exp(-(s.b/(2*s.m))*tau):1,xi=s.A*envI*Math.cos(s.w*tau),gx=95+(i/120)*530,gy=365-(xi/Math.max(0.1,s.A))*105;if(i===0)ctx.moveTo(gx,gy);else ctx.lineTo(gx,gy);}ctx.stroke();var mx=95+(s.t/(2*s.T))*530,my=365-(s.x/Math.max(0.1,s.A))*105;ctx.fillStyle="#38bdf8";ctx.beginPath();ctx.arc(mx,my,8,0,Math.PI*2);ctx.fill();if(chk.checked){ctx.strokeStyle="#22c55e";ctx.lineWidth=3;ctx.strokeRect(675,110,260,125);ctx.fillStyle="#22c55e";ctx.font="bold 17px sans-serif";ctx.fillText("APPROVED BY AZIE AVC",690,145);ctx.fillStyle="#e2e8f0";ctx.font="14px sans-serif";ctx.fillText("T = "+s.T.toFixed(2)+" s  |  ω = "+s.w.toFixed(2)+" rad/s",690,178);ctx.fillText("Azanaw Eskeziaw",690,208);}var txt=["[APPROVED: "+(chk.checked?"AZIE AVC":"DRAFT")+"] Mode: "+s.mode,"t = "+s.t.toFixed(2)+" s / T = "+s.T.toFixed(2)+" s  |  ω = "+s.w.toFixed(2)+" rad/s","x = "+s.x.toFixed(3)+" m  |  v = "+s.v.toFixed(3)+" m/s  |  a = "+s.a.toFixed(3)+" m/s²","K = "+s.K.toFixed(3)+" J  |  U = "+s.U.toFixed(3)+" J  |  E_env = "+s.E.toFixed(3)+" J"].join("\n");stepsEl.textContent=txt;var img=new Image();img.onload=function(){ctx.drawImage(img,675,255,120,120);finish();};img.onerror=finish;function finish(){try{dl.href=cv.toDataURL("image/png");}catch(_){}st.textContent="SHM card ready";}}document.getElementById("shmBuildBtn").onclick=draw;document.getElementById("shmPlayBtn").onclick=function(){if(raf)cancelAnimationFrame(raf);var t0=performance.now();function step(now){var f=((now-t0)%2800)/2800;scrub.value=Math.round(f*400);draw();raf=requestAnimationFrame(step);}raf=requestAnimationFrame(step);};document.getElementById("shmCopyBtn").onclick=function(){var txt=stepsEl.textContent;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){st.textContent="SHM proofs copied";});else st.textContent=txt;};["shmMode","shmA","shmM","shmK","shmL","shmB","shmT","shmApproveChk"].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener("input",draw);});draw();})();</script><!--AZIE_SHM_END-->
+<script>
+(() => {
+  // Exact mapping to YOUR real section IDs in index.html
+  const ROUTE_MAP = [
+    { key: "home",       targetId: "home",                 triggers: ["home"] },
+    { key: "simulation", targetId: "azieSimCenter",        triggers: ["open simulation lab", "open simulation", "simulation"] },
+    { key: "pages",      targetId: "azieI18nPanel",        triggers: ["open pages", "pages"] },
+    { key: "slides",     targetId: "azieProjSuite",        triggers: ["open slide deck", "slides"] },
+    { key: "canvas",     targetId: "azieHandwritingBoard", triggers: ["open canvas", "canvas"] },
+    { key: "av",         targetId: "avStudioSuite",        triggers: ["open av stage", "av"] },
+    { key: "governance", targetId: "azieCallCenter",       triggers: ["open governance", "governance"] }
+  ];
+
+  const norm = (s) => (s || "").replace(/\s+/g, " ").trim().toLowerCase();
+
+  function toast(msg) {
+    let el = document.getElementById("azie-fix-toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "azie-fix-toast";
+      el.style.cssText = "position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;z-index:99999;box-shadow:0 4px 12px rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:opacity .18s";
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.style.opacity = "1";
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { el.style.opacity = "0"; }, 1800);
+  }
+
+  function openSection(route) {
+    const el = document.getElementById(route.targetId);
+    if (!el) {
+      toast("Section missing: #" + route.targetId);
+      return;
+    }
+    // Ensure the target section and its parents are visible
+    let p = el;
+    while (p && p !== document.body) {
+      p.hidden = false;
+      if (p.style && p.style.display === "none") p.style.display = "";
+      p.classList && p.classList.remove("hidden");
+      p = p.parentElement;
+    }
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    el.style.outline = "2px solid #38bdf8";
+    setTimeout(() => { el.style.outline = ""; }, 900);
+    if (location.hash !== "#" + route.key) history.replaceState(null, "", "#" + route.key);
+    toast("Opened " + route.key.toUpperCase());
+  }
+
+  function getNearbyTextarea(btn) {
+    const container = btn.closest("section, .card, div[id]") || document;
+    return container.querySelector("textarea") || document.querySelector("textarea");
+  }
+
+  function safeCopy(text) {
+    if (!text) { toast("Nothing to copy"); return; }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(() => toast("Copied!")).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand("copy");
+      toast("Copied!");
+    } catch (_) {
+      toast("Long-press text to copy");
+    }
+    document.body.removeChild(ta);
+  }
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button, a, [role='button']");
+    if (!btn) return;
+    const label = norm(btn.textContent);
+
+    // 1. Wire all 6 home cards & top nav tabs
+    for (const r of ROUTE_MAP) {
+      if (r.triggers.includes(label)) {
+        e.preventDefault();
+        openSection(r);
+        return;
+      }
+    }
+
+    // 2. Offline-safe Copy
+    if (label === "copy") {
+      const ta = getNearbyTextarea(btn);
+      if (ta) safeCopy(ta.value || ta.textContent);
+      return;
+    }
+
+    // 3. Offline-safe Paste helper
+    if (label === "paste") {
+      const ta = getNearbyTextarea(btn);
+      if (!ta) return;
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        navigator.clipboard.readText()
+          .then((txt) => { ta.value = txt; toast("Pasted!"); })
+          .catch(() => { ta.focus(); toast("Long-press box to Paste"); });
+      } else {
+        ta.focus();
+        toast("Long-press box to Paste");
+      }
+      return;
+    }
+
+    // 4. Speak Notes / Read Oral Notes
+    if (label === "speak notes" || label === "read oral notes") {
+      const ta = getNearbyTextarea(btn);
+      const text = (ta && ta.value.trim()) || "AZIE AVC ready.";
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        window.speechSynthesis.speak(u);
+        toast("Speaking notes...");
+      } else {
+        toast("Speech not supported on this browser");
+      }
+      return;
+    }
+
+    // 5. Stop Audio
+    if (label === "stop audio") {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      toast("Audio stopped");
+      return;
+    }
+  }, true);
+})();
+</script>
+
+<script>(()=>{if(window.__AZIE_MULTI_I18N__)return;window.__AZIE_MULTI_I18N__=true;const LANGS={en:{label:"English",dir:"ltr",speech:"en-US"},am:{label:"Amharic (አማርኛ)",dir:"ltr",speech:"am-ET"},om:{label:"Afaan Oromoo",dir:"ltr",speech:"om-ET"},ti:{label:"Tigrigna (ትግርኛ)",dir:"ltr",speech:"ti-ET"},fr:{label:"Français",dir:"ltr",speech:"fr-FR"},es:{label:"Español",dir:"ltr",speech:"es-ES"},ar:{label:"العربية",dir:"rtl",speech:"ar-SA"},de:{label:"Deutsch",dir:"ltr",speech:"de-DE"},zh:{label:"中文",dir:"ltr",speech:"zh-CN"}};const GLOSSARY={am:{home:"መነሻ",simulation:"ማስመሰል","simulation lab":"የማስመሰል ላብራቶሪ","open simulation lab":"የማስመሰል ላብራቶሪ ክፈት",pages:"ገጾች","open pages":"ገጾችን ክፈት",slides:"ስላይዶች","open slide deck":"የስላይድ መድረክ ክፈት",canvas:"ሸራ","open canvas":"ሸራ ክፈት","av stage":"የድምጽና ምስል መድረክ","open av stage":"የድምጽና ምስል መድረክ ክፈት",governance:"አስተዳደር","open governance":"አስተዳደር ክፈት",paste:"ለጥፍ",copy:"ቅዳ","speak notes":"ማስታወሻ አንብብ","stop audio":"ድምጽ አቁም",fullscreen:"ሙሉ ማያ",play:"አጫውት",reset:"ዳግም አስጀምር","projectile motion":"የውርወራ እንቅስቃሴ","launch angle":"የመወርወሪያ ማዕዘን","initial speed":"የመነሻ ፍጥነት",range:"ርቀት","time of flight":"የበረራ ጊዜ",partial:"ከፊል",full:"ሙሉ",presentation:"አቀራረብ"},om:{home:"Mana",simulation:"Fakeessuu",pages:"Fuulota",slides:"Islaayidii",canvas:"Kaansii",governance:"Bulchiinsa",paste:"Maxxansi",copy:"Garagalchi",play:"Taphachiisi",reset:"Deebisi",presentation:"Dhiyeessa"},ti:{home:"መበገሲ",simulation:"ምምሳል",pages:"ገጻት",slides:"ስላይድታት",canvas:"ካንቫስ",governance:"ምሕደራ",paste:"ለጥፍ",copy:"ቅዳ",play:"ኣጻውት",reset:"ዳግማይ ጀምር",presentation:"ኣቀራርባ"},fr:{home:"Accueil",simulation:"Simulation",pages:"Pages",slides:"Diapositives",canvas:"Canevas",governance:"Gouvernance",paste:"Coller",copy:"Copier",play:"Lire",reset:"Réinitialiser",presentation:"Présentation"},es:{home:"Inicio",simulation:"Simulación",pages:"Páginas",slides:"Diapositivas",canvas:"Lienzo",governance:"Gobernanza",paste:"Pegar",copy:"Copiar",play:"Reproducir",reset:"Reiniciar",presentation:"Presentación"},ar:{home:"الرئيسية",simulation:"المحاكاة",pages:"الصفحات",slides:"الشرائح",canvas:"اللوحة",governance:"الحوكمة",paste:"لصق",copy:"نسخ",play:"تشغيل",reset:"إعادة ضبط",presentation:"العرض التقديمي"},de:{home:"Start",simulation:"Simulation",pages:"Seiten",slides:"Folien",canvas:"Leinwand",governance:"Governance",paste:"Einfügen",copy:"Kopieren",play:"Abspielen",reset:"Zurücksetzen",presentation:"Präsentation"},zh:{home:"主页",simulation:"模拟",pages:"页面",slides:"幻灯片",canvas:"画布",governance:"治理",paste:"粘贴",copy:"复制",play:"播放",reset:"重置",presentation:"演示文稿"}};const state={lang:"am",scope:"partial",lastSelection:""};const norm=s=>(s||"").replace(/\s+/g," ").trim().toLowerCase();document.addEventListener("selectionchange",()=>{const s=(window.getSelection&&window.getSelection().toString().trim())||"";if(s)state.lastSelection=s;});function offlineTranslate(t,l){if(!t||l==="en")return t;const m=GLOSSARY[l]||{};const k=norm(t);if(m[k])return m[k];let o=t;for(const[en,tr]of Object.entries(m)){o=o.replace(new RegExp("\b"+en.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\b","gi"),tr);}return o;}async function translateString(t,l){const local=offlineTranslate(t,l);if(l==="en"||local!==t||!navigator.onLine||t.length>500)return local;try{const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl="+encodeURIComponent(l)+"&dt=t&q="+encodeURIComponent(t));if(!r.ok)return local;const d=await r.json();return(d[0]||[]).map(x=>x[0]).join("")||local;}catch(_){return local;}}function collectTextNodes(root,all){const out=[];const skip=new Set(["SCRIPT","STYLE","NOSCRIPT","TEXTAREA","CODE","PRE"]);const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const p=n.parentElement;if(!p||skip.has(p.tagName)||p.closest("#azie-i18n-bar")||!n.nodeValue||!n.nodeValue.trim())continue;if(!all&&!p.closest("h1,h2,h3,h4,button,label,th,td,[data-slide],[class*='slide' i],[class*='deck' i]"))continue;out.push(n);}return out;}async function runTranslation(scope,lang){state.scope=scope||state.scope;state.lang=lang||state.lang;const meta=LANGS[state.lang]||LANGS.en;document.documentElement.lang=state.lang;document.documentElement.dir=meta.dir;const st=document.getElementById("azie-i18n-status");if(state.scope==="selected"){const raw=(window.getSelection&&window.getSelection().toString().trim())||state.lastSelection;if(!raw){if(st)st.textContent="Highlight text first, then tap Selected.";return;}const tr=await translateString(raw,state.lang);let box=document.getElementById("azie-selected-translation");if(!box){box=document.createElement("div");box.id="azie-selected-translation";box.style.cssText="margin:8px 0;padding:10px 12px;border-radius:8px;background:#1e293b;color:#f8fafc;border:1px solid #38bdf8;font-size:14px;";(document.getElementById("azieI18nPanel")||document.body.firstElementChild).insertAdjacentElement("afterend",box);}box.dir=meta.dir;box.textContent="["+meta.label+"] "+tr;if(st)st.textContent="Selected -> "+meta.label;return;}const ids=["home","azieSimCenter","azieI18nPanel","azieProjSuite","azieHandwritingBoard","avStudioSuite","avStageScreen","avMonitorScreen","azieCallCenter"];const targets=ids.map(id=>document.getElementById(id)).filter(Boolean);const roots=state.scope==="full"?[document.body]:targets;const nodes=roots.flatMap(r=>collectTextNodes(r,state.scope==="full"));for(const n of nodes){if(!n.__azieOrig)n.__azieOrig=n.nodeValue;if(state.lang==="en"){n.nodeValue=n.__azieOrig;}else{const trm=n.__azieOrig.trim();const out=await translateString(trm,state.lang);n.nodeValue=n.__azieOrig.replace(trm,out);}}document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el=>{if(!el.dataset.aziePh)el.dataset.aziePh=el.placeholder;el.placeholder=state.lang==="en"?el.dataset.aziePh:offlineTranslate(el.dataset.aziePh,state.lang);});window.__AZIE_SPEECH_LANG__=meta.speech;if(st)st.textContent=state.scope.toUpperCase()+" -> "+meta.label;}function mountBar(){const host=document.getElementById("azieI18nPanel");if(!host||document.getElementById("azie-i18n-bar"))return;const bar=document.createElement("div");bar.id="azie-i18n-bar";bar.style.cssText="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;";const opts=Object.entries(LANGS).map(([c,m])=>`<option value="${c}" ${c===state.lang?"selected":""}>${m.label}</option>`).join("");bar.innerHTML=`<select id="azie-lang-select" style="padding:6px 10px;border-radius:6px;">${opts}</select><button type="button" data-i18n-scope="selected">Translate Selected</button><button type="button" data-i18n-scope="partial">Partial (UI & Slides)</button><button type="button" data-i18n-scope="full">Whole Content & AI Deck</button><button type="button" data-i18n-scope="reset-en">Reset English</button><span id="azie-i18n-status" style="font-size:12px;opacity:.85;">Ready</span>`;host.appendChild(bar);bar.querySelector("#azie-lang-select").addEventListener("change",e=>runTranslation(state.scope,e.target.value));bar.addEventListener("click",e=>{const b=e.target.closest("button[data-i18n-scope]");if(!b)return;const sc=b.dataset.i18nScope;const lg=bar.querySelector("#azie-lang-select").value;if(sc==="reset-en"){bar.querySelector("#azie-lang-select").value="en";runTranslation("full","en");}else{runTranslation(sc,lg);}});}document.addEventListener("click",e=>{const b=e.target.closest("button,[role='button']");if(!b||b.closest("#azie-i18n-bar"))return;const lbl=norm(b.textContent);const sel=document.getElementById("azie-lang-select");const lg=sel?sel.value:state.lang;if(lbl==="partial"){e.preventDefault();runTranslation("partial",lg);}else if(lbl==="full"){e.preventDefault();runTranslation("full",lg);}},true);if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",mountBar);}else{mountBar();}window.azieTranslateAll=runTranslation;})();</script>
+<script>(() => {
+  if (window.__AZIE_MULTI_I18N_V2__) return;
+  window.__AZIE_MULTI_I18N_V2__ = true;
+
+  const LANGS = {
+    en: { label: "English", dir: "ltr", speech: "en-US" },
+    am: { label: "Amharic (አማርኛ)", dir: "ltr", speech: "am-ET" },
+    om: { label: "Afaan Oromoo", dir: "ltr", speech: "om-ET" },
+    ti: { label: "Tigrigna (ትግርኛ)", dir: "ltr", speech: "ti-ET" },
+    fr: { label: "Français", dir: "ltr", speech: "fr-FR" },
+    es: { label: "Español", dir: "ltr", speech: "es-ES" },
+    ar: { label: "العربية", dir: "rtl", speech: "ar-SA" },
+    de: { label: "Deutsch", dir: "ltr", speech: "de-DE" },
+    zh: { label: "中文", dir: "ltr", speech: "zh-CN" }
+  };
+
+  const GLOSSARY = {
+    am: {
+      "home": "መነሻ", "simulation": "ማስመሰል", "simulation lab": "የማስመሰል ላብራቶሪ",
+      "open simulation lab": "የማስመሰል ላብራቶሪ ክፈት", "pages": "ገጾች", "open pages": "ገጾችን ክፈት",
+      "slides": "ስላይዶች", "open slide deck": "የስላይድ መድረክ ክፈት", "canvas": "ሸራ",
+      "open canvas": "ሸራ ክፈት", "av stage": "የድምጽና ምስል መድረክ", "open av stage": "የድምጽና ምስል መድረክ ክፈት",
+      "governance": "አስተዳደር", "open governance": "አስተዳደር ክፈት", "paste": "ለጥፍ", "copy": "ቅዳ",
+      "speak notes": "ማስታወሻ አንብብ", "stop audio": "ድምጽ አቁም", "fullscreen": "ሙሉ ማያ",
+      "play": "አጫውት", "reset": "ዳግም አስጀምር", "projectile motion": "የውርወራ እንቅስቃሴ",
+      "launch angle": "የመወርወሪያ ማዕዘን", "initial speed": "የመነሻ ፍጥነት", "range": "ርቀት",
+      "time of flight": "የበረራ ጊዜ", "partial": "ከፊል", "full": "ሙሉ", "presentation": "አቀራረብ"
+    },
+    om: { "home": "Mana", "simulation": "Fakeessuu", "pages": "Fuulota", "slides": "Islaayidii", "canvas": "Kaansii", "governance": "Bulchiinsa", "paste": "Maxxansi", "copy": "Garagalchi", "play": "Taphachiisi", "reset": "Deebisi", "presentation": "Dhiyeessa" },
+    ti: { "home": "መበገሲ", "simulation": "ምምሳል", "pages": "ገጻት", "slides": "ስላይድታት", "canvas": "ካንቫስ", "governance": "ምሕደራ", "paste": "ለጥፍ", "copy": "ቅዳ", "play": "ኣጻውት", "reset": "ዳግማይ ጀምር", "presentation": "ኣቀራርባ" },
+    fr: { "home": "Accueil", "simulation": "Simulation", "pages": "Pages", "slides": "Diapositives", "canvas": "Canevas", "governance": "Gouvernance", "paste": "Coller", "copy": "Copier", "play": "Lire", "reset": "Réinitialiser", "presentation": "Présentation" },
+    es: { "home": "Inicio", "simulation": "Simulación", "pages": "Páginas", "slides": "Diapositivas", "canvas": "Lienzo", "governance": "Gobernanza", "paste": "Pegar", "copy": "Copiar", "play": "Reproducir", "reset": "Reiniciar", "presentation": "Presentación" },
+    ar: { "home": "الرئيسية", "simulation": "المحاكاة", "pages": "الصفحات", "slides": "الشرائح", "canvas": "اللوحة", "governance": "الحوكمة", "paste": "لصق", "copy": "نسخ", "play": "تشغيل", "reset": "إعادة ضبط", "presentation": "العرض التقديمي" },
+    de: { "home": "Start", "simulation": "Simulation", "pages": "Seiten", "slides": "Folien", "canvas": "Leinwand", "governance": "Governance", "paste": "Einfügen", "copy": "Kopieren", "play": "Abspielen", "reset": "Zurücksetzen", "presentation": "Präsentation" },
+    zh: { "home": "主页", "simulation": "模拟", "pages": "页面", "slides": "幻灯片", "canvas": "画布", "governance": "治理", "paste": "粘贴", "copy": "复制", "play": "播放", "reset": "重置", "presentation": "演示文稿" }
+  };
+
+  const CACHE_KEY = "azie_i18n_cache_v2";
+  const cache = (() => { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "{}"); } catch (_) { return {}; } })();
+  const state = { lang: "am", scope: "partial", lastSelection: "" };
+  const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const norm = (s) => (s || "").replace(/\s+/g, " ").trim().toLowerCase();
+
+  document.addEventListener("selectionchange", () => {
+    const s = (window.getSelection && window.getSelection().toString().trim()) || "";
+    if (s) state.lastSelection = s;
+  });
+
+  function glossaryTranslate(text, lang) {
+    if (!text || lang === "en") return text;
+    const map = GLOSSARY[lang] || {};
+    const exact = map[norm(text)];
+    if (exact) return exact;
+    let out = text;
+    const keys = Object.keys(map).sort((a, b) => b.length - a.length);
+    for (const k of keys) {
+      out = out.replace(new RegExp("\\b" + escRe(k) + "\\b", "gi"), map[k]);
+    }
+    return out;
+  }
+
+  async function translatePhrase(text, lang, stats) {
+    const trimmed = text.trim();
+    if (!trimmed || lang === "en") return text;
+    const cacheId = lang + "::" + trimmed;
+    if (cache[cacheId]) { stats.cached++; return text.replace(trimmed, cache[cacheId]); }
+
+    const gloss = glossaryTranslate(trimmed, lang);
+    if (gloss !== trimmed) {
+      cache[cacheId] = gloss;
+      stats.glossary++;
+      return text.replace(trimmed, gloss);
+    }
+
+    if (!navigator.onLine || trimmed.length > 500) {
+      stats.offlineSkipped++;
+      return text;
+    }
+
+    try {
+      const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" +
+        encodeURIComponent(lang) + "&dt=t&q=" + encodeURIComponent(trimmed);
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const tr = (data[0] || []).map((r) => r[0]).join("").trim();
+      if (tr && tr !== trimmed) {
+        cache[cacheId] = tr;
+        stats.remote++;
+        return text.replace(trimmed, tr);
+      }
+    } catch (_) {
+      stats.remoteFailed++;
+    }
+    return text;
+  }
+
+  function collectNodes(root, full) {
+    const out = [];
+    const skip = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEXTAREA", "CODE", "PRE"]);
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = w.nextNode())) {
+      const p = n.parentElement;
+      if (!p || skip.has(p.tagName) || p.closest("#azie-i18n-bar") || !n.nodeValue.trim()) continue;
+      if (!full && !p.closest("h1,h2,h3,h4,button,label,th,td,[data-slide],[class*='slide' i],[class*='deck' i]")) continue;
+      out.push(n);
+    }
+    return out;
+  }
+
+  async function runTranslation(scope, lang) {
+    state.scope = scope || state.scope;
+    state.lang = lang || state.lang;
+    const meta = LANGS[state.lang] || LANGS.en;
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = meta.dir;
+    window.__AZIE_SPEECH_LANG__ = meta.speech;
+
+    const st = document.getElementById("azie-i18n-status");
+    const stats = { glossary: 0, cached: 0, remote: 0, remoteFailed: 0, offlineSkipped: 0 };
+
+    if (state.scope === "selected") {
+      const raw = (window.getSelection && window.getSelection().toString().trim()) || state.lastSelection;
+      if (!raw) { if (st) st.textContent = "Highlight text first, then tap Selected."; return; }
+      const out = await translatePhrase(raw, state.lang, stats);
+      let box = document.getElementById("azie-selected-translation");
+      if (!box) {
+        box = document.createElement("div");
+        box.id = "azie-selected-translation";
+        box.style.cssText = "margin:8px 0;padding:10px 12px;border-radius:8px;background:#1e293b;color:#f8fafc;border:1px solid #38bdf8;font-size:14px;";
+        (document.getElementById("azieI18nPanel") || document.body.firstElementChild).insertAdjacentElement("afterend", box);
+      }
+      box.dir = meta.dir;
+      box.textContent = "[" + meta.label + "] " + out;
+      if (st) st.textContent = `${meta.label} (offline:${stats.glossary + stats.cached}, net:${stats.remote}, miss:${stats.remoteFailed + stats.offlineSkipped})`;
+      return;
+    }
+
+    const ids = ["home","azieSimCenter","azieI18nPanel","azieProjSuite","azieHandwritingBoard","avStudioSuite","avStageScreen","avMonitorScreen","azieCallCenter"];
+    const roots = state.scope === "full" ? [document.body] : ids.map((id) => document.getElementById(id)).filter(Boolean);
+    const nodes = Array.from(new Set(roots.flatMap((r) => collectNodes(r, state.scope === "full"))));
+
+    if (st) st.textContent = `Translating ${nodes.length} items -> ${meta.label}...`;
+
+    const batchSize = 8;
+    for (let i = 0; i < nodes.length; i += batchSize) {
+      const batch = nodes.slice(i, i + batchSize);
+      await Promise.all(batch.map(async (n) => {
+        if (!n.__azieOrig) n.__azieOrig = n.nodeValue;
+        n.nodeValue = state.lang === "en" ? n.__azieOrig : await translatePhrase(n.__azieOrig, state.lang, stats);
+      }));
+    }
+
+    document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach((el) => {
+      if (!el.dataset.aziePh) el.dataset.aziePh = el.placeholder;
+      el.placeholder = state.lang === "en" ? el.dataset.aziePh : glossaryTranslate(el.dataset.aziePh, state.lang);
+    });
+
+    if (typeof window.onAzieSlidesTranslated === "function") {
+      try { window.onAzieSlidesTranslated(state.lang, state.scope); } catch (_) {}
+    }
+
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch (_) {}
+    if (st) {
+      const note = (!navigator.onLine && stats.offlineSkipped > 0) ? " [OFFLINE: glossary/cache only]" : "";
+      st.textContent = `${meta.label} | gloss:${stats.glossary} cache:${stats.cached} net:${stats.remote} skip:${stats.offlineSkipped + stats.remoteFailed}${note}`;
+    }
+  }
+
+  function mountBar() {
+    const host = document.getElementById("azieI18nPanel");
+    if (!host || document.getElementById("azie-i18n-bar")) return;
+    const bar = document.createElement("div");
+    bar.id = "azie-i18n-bar";
+    bar.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;";
+    const opts = Object.entries(LANGS).map(([c, m]) => `<option value="${c}" ${c === state.lang ? "selected" : ""}>${m.label}</option>`).join("");
+    bar.innerHTML = `<select id="azie-lang-select" style="padding:6px 10px;border-radius:6px;">${opts}</select>` +
+      `<button type="button" data-i18n-scope="selected">Translate Selected</button>` +
+      `<button type="button" data-i18n-scope="partial">Partial (UI & Slides)</button>` +
+      `<button type="button" data-i18n-scope="full">Whole Content & AI Deck</button>` +
+      `<button type="button" data-i18n-scope="reset-en">Reset English</button>` +
+      `<span id="azie-i18n-status" style="font-size:12px;opacity:.9;">Ready</span>`;
+    host.appendChild(bar);
+
+    bar.querySelector("#azie-lang-select").addEventListener("change", (e) => runTranslation(state.scope, e.target.value));
+    bar.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-i18n-scope]");
+      if (!b) return;
+      const lg = bar.querySelector("#azie-lang-select").value;
+      if (b.dataset.i18nScope === "reset-en") { bar.querySelector("#azie-lang-select").value = "en"; runTranslation("full", "en"); }
+      else runTranslation(b.dataset.i18nScope, lg);
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountBar);
+  else mountBar();
+  window.azieTranslateAll = runTranslation;
+})();</script>
+<script src="/azie_i18n_v2.js"></script>
+<script src="/azie_board_tools.js"></script>
+<script src="/azie_slide_tools.js"></script>
+<!--AZIE_VC_START-->
+<section id="azieVideoCentre" style="margin:16px 0;padding:14px;border-radius:12px;border:2px solid #38bdf8;background:#09111e;color:#e2e8f0;font-family:'Segoe Print','Comic Sans MS',cursive,sans-serif;">
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;">
+    <strong style="color:#7dd3fc;font-size:1.05rem;">Azie AVC — Video Centre (Spatial Stage &amp; Admin Queue)</strong>
+    <span id="vcProfileBadge" style="font-size:0.82rem;padding:3px 8px;border-radius:999px;border:1px solid #38bdf8;color:#bae6fd;">Detecting device...</span>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:0.86rem;">
+    <label>Layout <select id="vcLayout" style="color:#0f172a;"><option value="managerial_table">Managerial Table</option><option value="classroom_rows">Classroom Rows</option><option value="orderly_grid">Orderly Grid</option></select></label>
+    <label>Dimension <select id="vcDim" style="color:#0f172a;"><option value="2D_lite">2D Lite</option><option value="3D_parallax" selected>3D Parallax</option><option value="4D_timeline">4D Timeline</option><option value="5D_context">5D Context</option><option value="6D_orbit">6D Orbit</option></select></label>
+    <label>Add Participant <input id="vcName" type="text" placeholder="Name" style="width:110px;color:#0f172a;"></label>
+    <label>City <input id="vcCity" type="text" placeholder="City" style="width:95px;color:#0f172a;"></label>
+    <button id="vcAddBtn" type="button">Join Room</button>
+    <button id="vcMuteAllBtn" type="button">Mute All</button>
+    <button id="vcNextBtn" type="button">Accept Next Speaker</button>
+  </div>
+  <div id="vcStage" style="display:grid;gap:10px;padding:12px;border-radius:10px;background:#0f172a;border:1px solid #1e293b;min-height:150px;"></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px;">
+    <div style="padding:10px;border-radius:8px;background:#0f172a;border:1px solid #334155;">
+      <strong style="color:#86efac;">Ordered Speakers Queue</strong>
+      <ol id="vcQueue" style="margin:6px 0 0 18px;font-size:0.86rem;"></ol>
+    </div>
+    <div style="padding:10px;border-radius:8px;background:#0f172a;border:1px solid #334155;">
+      <strong style="color:#f59e0b;">Admin Program Log</strong>
+      <pre id="vcLog" style="margin:6px 0 0;white-space:pre-wrap;font-size:0.82rem;color:#cbd5e1;"></pre>
+    </div>
+  </div>
+</section>
+<script>(function(){
+var state={layout_mode:"managerial_table",dimension_tier:"3D_parallax",global_mute:false,queue:[],participants:[
+  {id:"p1",name:"Azanaw Eskeziaw",role:"admin",seat:1,location:"Bahir Dar",mic:"unmuted",hand_raised:false},
+  {id:"p2",name:"Guest Speaker",role:"speaker",seat:2,location:"Addis Ababa",mic:"muted",hand_raised:true}
+]};
+var stage=document.getElementById("vcStage"),qEl=document.getElementById("vcQueue"),logEl=document.getElementById("vcLog"),badge=document.getElementById("vcProfileBadge");
+var isLowMem=(navigator.deviceMemory&&navigator.deviceMemory<=4)||/Android/i.test(navigator.userAgent);
+badge.textContent=isLowMem?"Adaptive Mobile (2D/480p safe)":"Desktop HD (3D/6D ready)";
+function syncQueue(){
+  var ids=new Set(state.queue.filter(function(id){var p=state.participants.find(function(x){return x.id===id;});return p&&p.hand_raised;}));
+  state.participants.forEach(function(p){if(p.hand_raised&&!ids.has(p.id))ids.add(p.id);});
+  state.queue=Array.from(ids);
+}
+function render(){
+  syncQueue();
+  var mode=document.getElementById("vcLayout").value;
+  var dim=document.getElementById("vcDim").value;
+  stage.style.transform=dim==="6D_orbit"&&!isLowMem?"perspective(900px) rotateX(6deg)":dim==="3D_parallax"&&!isLowMem?"perspective(900px) rotateX(3deg)":"none";
+  stage.style.gridTemplateColumns=mode==="managerial_table"?"repeat(auto-fit,minmax(170px,1fr))":mode==="classroom_rows"?"repeat(auto-fit,minmax(145px,1fr))":"repeat(auto-fill,minmax(130px,1fr))";
+  stage.innerHTML=state.participants.map(function(p,idx){
+    var border=p.role==="admin"?"#22c55e":p.hand_raised?"#f59e0b":"#334155";
+    return '<div style="padding:10px;border-radius:10px;border:2px solid '+border+';background:#020617;font-size:0.84rem;">'
+      +'<div style="font-weight:bold;color:#f8fafc;">#'+(idx+1)+' '+p.name+'</div>'
+      +'<div style="color:#94a3b8;">'+p.role+' · '+p.location+'</div>'
+      +'<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">'
+      +'<button type="button" data-act="hand" data-id="'+p.id+'">'+(p.hand_raised?'Hand Down':'Raise Hand')+'</button>'
+      +'<button type="button" data-act="mic" data-id="'+p.id+'">'+(p.mic==='muted'?'Unmute':'Mute')+'</button>'
+      +'</div></div>';
+  }).join("");
+  qEl.innerHTML=state.queue.length?state.queue.map(function(id,i){var p=state.participants.find(function(x){return x.id===id;});return '<li>'+(i+1)+'. '+p.name+' ('+p.location+')</li>';}).join(""): "<li>No raised hands</li>";
+  logEl.textContent="Approved by Azie AVC | Layout: "+mode+" | Dim: "+dim+" | Global mute: "+(state.global_mute?"ON":"OFF")+" | Seats: "+state.participants.length;
+}
+stage.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  var p=state.participants.find(function(x){return x.id===b.dataset.id;});if(!p)return;
+  if(b.dataset.act==="hand"){p.hand_raised=!p.hand_raised;}
+  if(b.dataset.act==="mic"){p.mic=(p.mic==="muted")?"unmuted":"muted";}
+  render();
+});
+document.getElementById("vcAddBtn").onclick=function(){
+  var n=(document.getElementById("vcName").value||"").trim()||("Participant "+(state.participants.length+1));
+  var c=(document.getElementById("vcCity").value||"").trim()||"Bahir Dar";
+  state.participants.push({id:"p"+(Date.now()),name:n,role:"participant",seat:state.participants.length+1,location:c,mic:"muted",hand_raised:false});
+  document.getElementById("vcName").value="";render();
+};
+document.getElementById("vcMuteAllBtn").onclick=function(){
+  state.global_mute=!state.global_mute;
+  state.participants.forEach(function(p){if(p.role!=="admin")p.mic=state.global_mute?"muted":"unmuted";});
+  render();
+};
+document.getElementById("vcNextBtn").onclick=function(){
+  syncQueue();var nextId=state.queue.shift();if(!nextId)return;
+  state.participants.forEach(function(p){if(p.role!=="admin")p.mic=(p.id===nextId)?"unmuted":"muted";if(p.id===nextId)p.hand_raised=false;});
+  render();
+};
+["vcLayout","vcDim"].forEach(function(id){document.getElementById(id).addEventListener("input",render);});
+fetch("modules/azie_video_centre_v1.json").then(function(r){return r.ok?r.json():null;}).then(function(cfg){
+  if(cfg&&Array.isArray(cfg.participants)&&cfg.participants.length){state.participants=cfg.participants;}
+  render();
+}).catch(render);
+})();</script>
+<!--AZIE_VC_END-->
 </body></html>`);
         w.document.close();
         w.focus();
