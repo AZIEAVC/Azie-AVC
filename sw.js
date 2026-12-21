@@ -1,6 +1,9 @@
-const CACHE_NAME = 'azie-avc-v1.5.1';
+const CACHE_NAME = 'azie-avc-v1.5.2';
 const ASSETS = [
+  './seal-meta.json',
+  './stamp.png',
   './assets/founder.png',
+  './assets/official_seal.jpg',
   './assets/promo_students_ai.jpg',
   './logo.jpg',
   './',

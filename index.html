@@ -71,40 +71,6 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./logo.jpg" type="image/jpeg" />
 
-<style id="avc-direct-stamp-style">
-  /* Component 1: Oval-cropped stamp without extra outer wrappers */
-  .avc-stamp {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    border: none;
-    outline: none;
-    padding: 0;
-    margin: 0 auto 0.75rem;
-  }
-  .avc-stamp img {
-    width: 220px;
-    max-width: 100%;
-    height: 156px;
-    object-fit: cover;
-    object-position: center;
-    clip-path: ellipse(48% 44% at 50% 50%);
-    border-radius: 50%;
-    filter: contrast(1.18) saturate(1.2);
-  }
-
-  /* Component 2: Rectangular lined box ONLY for theater cards */
-  .avc-theaters-grid .avc-theater.avc-theater--lined {
-    border: 2px solid #1d4ed8;
-    outline: 1px solid #93c5fd;
-    outline-offset: -5px;
-    border-radius: 2px;
-    background: #0f172a;
-    padding: 1rem 1.25rem;
-  }
-</style>
-
 </head>
 <body>
   <header>
@@ -359,7 +325,8 @@
       </div>
       <div class="card">
         <h2>Official Stamp Preview</h2>
-        </div>
+        <div class="stamp" id="stampOutput"></div>
+      </div>
       <div class="card">
         <h2>Offline Status</h2>
         <p id="swStatus" class="status">Checking service worker...</p>
@@ -1878,160 +1845,215 @@ ${top.text}` : 'No snapshot saved yet.'
 </script>
 <script>
     (function () {
-      function fitPromoMedia() {
-        document.querySelectorAll('#promoFallbackScreen, [data-az-seal-meta], #azieSingleStamp').forEach((el) => el.remove());
+      const stampImg = document.querySelector('#promoStampImg, #promoScreen img[src*="stamp"], img[alt*="stamp" i]');
+      if (stampImg) {
+        stampImg.src = './stamp.png';
+        stampImg.style.borderRadius = '12px';
+        stampImg.style.objectFit = 'contain';
+        stampImg.style.maxWidth = '100%';
+      }
 
-        const host =
-          document.getElementById('promoScreen') ||
-          document.querySelector('[data-promo-screen], .promo-screen, [id*="promo" i]') ||
-          document.querySelector('main');
-        if (!host) return;
+      const genBtn = document.getElementById('promoVideoBtn') ||
+                     Array.from(document.querySelectorAll('button')).find((b) => /8\s*s|promo.*video|short video/i.test(b.textContent || ''));
+      const statusEl = document.getElementById('promoVideoStatus') || document.getElementById('wsBackupStatus');
+      const previewVideo = document.getElementById('promoVideoPreview');
 
-        let frame = document.getElementById('aziePromoShowcase');
-        if (!frame) {
-          frame = document.createElement('section');
-          frame.id = 'aziePromoShowcase';
-          frame.style.cssText =
-            'margin:14px 0;padding:14px;border-radius:12px;background:#08121e;border:1px solid #1e3a5f;color:#e2e8f0;';
-          frame.innerHTML =
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">' +
-              '<strong>AZIE AVC Promotional Showcase</strong>' +
-              '<span id="aziePromoStatus" style="font-size:0.85rem;color:#94a3b8;">Uncropped 16:9 ready</span>' +
-            '</div>' +
-            '<div style="background:#050a12;border-radius:10px;padding:8px;display:flex;justify-content:center;align-items:center;">' +
-              '<img id="aziePromoPhoto" src="./logo.jpg" alt="AZIE AVC Logo" style="display:block;max-width:100%;width:auto;max-height:60vh;height:auto;object-fit:contain;" />' +
-            '</div>' +
-            '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;">' +
-              '<button type="button" class="primary" id="azieExport8sBtn">Export 8s Promo Video</button>' +
-            '</div>' +
-            '<video id="aziePromoVideo" controls playsinline style="display:none;width:100%;max-height:60vh;margin-top:10px;border-radius:10px;background:#050a12;object-fit:contain;"></video>';
-          host.appendChild(frame);
+      async function render8sPromo() {
+        const c = document.createElement('canvas');
+        c.width = 960;
+        c.height = 540;
+        const ctx = c.getContext('2d');
+        const stamp = new Image();
+        stamp.src = './stamp.png';
+        await new Promise((res) => { stamp.onload = res; stamp.onerror = res; });
+
+        const mimeCandidates = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+        const mime = (window.MediaRecorder && mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m))) || '';
+        const canRecord = Boolean(window.MediaRecorder && c.captureStream && mime);
+
+        let recorder = null;
+        const chunks = [];
+        if (canRecord) {
+          const stream = c.captureStream(30);
+          recorder = new MediaRecorder(stream, { mimeType: mime });
+          recorder.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
         }
 
-        const photo = document.getElementById('aziePromoPhoto');
-        if (photo) {
-          photo.src = './logo.jpg';
-          photo.style.objectFit = 'contain';
-          photo.style.maxWidth = '100%';
-          photo.style.maxHeight = '60vh';
-          photo.style.height = 'auto';
-        }
+        const durationMs = 8000;
+        const start = performance.now();
+        if (recorder) recorder.start();
 
-        const btn = document.getElementById('azieExport8sBtn');
-        const status = document.getElementById('aziePromoStatus');
-        const video = document.getElementById('aziePromoVideo');
-        if (btn && !btn.dataset.bound) {
-          btn.dataset.bound = '1';
-          btn.addEventListener('click', async () => {
-            btn.disabled = true;
-            if (status) status.textContent = 'Recording 8s uncropped video...';
-            try {
-              const canvas = document.createElement('canvas');
-              canvas.width = 1280;
-              canvas.height = 720;
-              const ctx = canvas.getContext('2d');
-              const img = new Image();
-              img.src = './logo.jpg';
-              await new Promise((r) => { img.onload = r; img.onerror = r; });
+        await new Promise((resolve) => {
+          function frame(now) {
+            const t = Math.min(1, (now - start) / durationMs);
+            ctx.fillStyle = '#07111a';
+            ctx.fillRect(0, 0, c.width, c.height);
 
-              const mimeList = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
-              const mime = (window.MediaRecorder && mimeList.find((m) => MediaRecorder.isTypeSupported(m))) || '';
-              const recorder = (window.MediaRecorder && canvas.captureStream && mime)
-                ? new MediaRecorder(canvas.captureStream(30), { mimeType: mime })
-                : null;
-              const chunks = [];
-              if (recorder) {
-                recorder.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
-                recorder.start();
-              }
-
-              const start = performance.now();
-              const duration = 8000;
-              await new Promise((resolve) => {
-                function draw(now) {
-                  const p = Math.min(1, (now - start) / duration);
-                  ctx.fillStyle = '#050a12';
-                  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-                  ctx.fillStyle = '#e2e8f0';
-                  ctx.font = '700 32px system-ui, sans-serif';
-                  ctx.fillText('AZIE AVC • Physics Lab (Grades 9–12)', 48, 64);
-
-                  if (img.complete && img.naturalWidth && img.naturalHeight) {
-                    const maxW = canvas.width - 160;
-                    const maxH = canvas.height - 200;
-                    const scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
-                    const dw = img.naturalWidth * scale;
-                    const dh = img.naturalHeight * scale;
-                    const dx = (canvas.width - dw) / 2;
-                    const dy = 96 + (maxH - dh) / 2;
-                    ctx.drawImage(img, dx, dy, dw, dh);
-                  }
-
-                  ctx.fillStyle = '#94a3b8';
-                  ctx.font = '600 22px monospace';
-                  ctx.fillText(`Bahir Dar Special Boarding School • ${(p * 8).toFixed(1)}s / 8.0s`, 48, 686);
-
-                  if (p < 1) requestAnimationFrame(draw);
-                  else resolve();
-                }
-                requestAnimationFrame(draw);
-              });
-
-              if (recorder) {
-                const done = new Promise((r) => { recorder.onstop = r; });
-                recorder.stop();
-                await done;
-                const blob = new Blob(chunks, { type: mime });
-                const url = URL.createObjectURL(blob);
-                if (video) {
-                  video.src = url;
-                  video.style.display = 'block';
-                  video.play().catch(() => {});
-                }
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'azie-avc-promo-8s.webm';
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                if (status) status.textContent = 'Exported 8s video (azie-avc-promo-8s.webm)';
-              } else {
-                const url = canvas.toDataURL('image/png');
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'azie-avc-promo-1280x720.png';
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                if (status) status.textContent = 'Saved uncropped 1280x720 PNG frame';
-              }
-            } finally {
-              btn.disabled = false;
+            // Subtle animated physics wave
+            ctx.strokeStyle = '#5ce1ff';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            for (let x = 0; x <= c.width; x += 12) {
+              const y = 135 + Math.sin(x * 0.02 + t * Math.PI * 6) * 28;
+              if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
             }
-          });
+            ctx.stroke();
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '700 34px system-ui, sans-serif';
+            ctx.fillText('AZIE AVC • Grade 9–12 Physics Lab', 48, 76);
+
+            if (stamp.complete && stamp.naturalWidth) {
+              const pulse = 1 + Math.sin(t * Math.PI * 2) * 0.02;
+              const dw = 680 * pulse;
+              const dh = (stamp.naturalHeight / stamp.naturalWidth) * dw;
+              ctx.drawImage(stamp, (c.width - dw) / 2, 185, dw, dh);
+            }
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '600 20px monospace';
+            ctx.fillText(`Promo Short • ${(t * 8).toFixed(1)}s / 8.0s`, 48, 505);
+
+            if (t < 1) requestAnimationFrame(frame);
+            else resolve();
+          }
+          requestAnimationFrame(frame);
+        });
+
+        if (recorder) {
+          const done = new Promise((res) => { recorder.onstop = res; });
+          recorder.stop();
+          await done;
+          const blob = new Blob(chunks, { type: mime });
+          const url = URL.createObjectURL(blob);
+          if (previewVideo) {
+            previewVideo.src = url;
+            previewVideo.play().catch(() => {});
+          }
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'azie-avc-promo-8s.webm';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          if (statusEl) statusEl.textContent = '8s promo video exported (azie-avc-promo-8s.webm).';
+        } else {
+          const url = c.toDataURL('image/png');
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'azie-avc-promo-frame.png';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          if (statusEl) statusEl.textContent = 'MediaRecorder unsupported here; saved promo frame PNG instead.';
         }
       }
 
-      document.addEventListener('DOMContentLoaded', fitPromoMedia);
-      document.addEventListener('click', () => setTimeout(fitPromoMedia, 60), true);
-      fitPromoMedia();
+      if (genBtn) {
+        genBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          if (statusEl) statusEl.textContent = 'Rendering 8s promo short...';
+          render8sPromo().catch(() => {
+            if (statusEl) statusEl.textContent = 'Promo video failed; check browser media permissions.';
+          });
+        });
+      }
     })();
 </script>
 <script>
     (function () {
-      function purgeOwnerStamp() {
-        document.querySelectorAll(
-          '#azieSingleStamp, #promoFallbackScreen, [data-az-seal-meta], img[src*="stamp"], img[src*="official_seal"], [class*="stamp" i], [id*="stamp" i]'
-        ).forEach((el) => {
-          if (el.id === 'aziePromoShowcase' || el.id === 'aziePromoPhoto' || el.id === 'azieExport8sBtn' || el.id === 'aziePromoVideo') return;
-          if (el.closest('#aziePromoShowcase')) return;
-          el.remove();
-        });
+      function findPromoBox() {
+        return (
+          document.getElementById('promoScreen') ||
+          document.getElementById('promoModal') ||
+          document.getElementById('promoDrawer') ||
+          document.querySelector('[data-promo-screen], .promo-screen, .promo-modal, [id*="promo" i]')
+        );
       }
-      document.addEventListener('DOMContentLoaded', purgeOwnerStamp);
-      document.addEventListener('click', () => setTimeout(purgeOwnerStamp, 50), true);
-      purgeOwnerStamp();
+
+      function ensurePromoVisible() {
+        let box = findPromoBox();
+        if (!box) {
+          box = document.createElement('section');
+          box.id = 'promoFallbackScreen';
+          box.style.cssText = 'margin:16px 0;padding:16px;border:1px solid #38bdf8;border-radius:12px;background:#0b1726;color:#e2e8f0;';
+          box.innerHTML =
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+              '<strong>AZIE AVC Promotional Screen</strong>' +
+              '<button type="button" id="promoCloseFallbackBtn">Close</button>' +
+            '</div>' +
+            '<img src="./stamp.png" alt="AZIE AVC Stamp" style="display:block;max-width:100%;margin:12px 0;border-radius:8px;" />' +
+            '<div id="promoFallbackStatus" style="font-size:0.9rem;color:#94a3b8;">Ready for 8s promo export.</div>';
+          const main = document.querySelector('main') || document.body;
+          main.prepend(box);
+          document.getElementById('promoCloseFallbackBtn')?.addEventListener('click', () => {
+            box.style.display = 'none';
+          });
+        }
+        box.hidden = false;
+        box.style.display = 'block';
+        box.classList.remove('hidden', 'is-hidden', 'd-none');
+        box.querySelectorAll('img[src*="seal"], img[src*="stamp"]').forEach((img) => {
+          img.src = './stamp.png';
+        });
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      document.addEventListener('click', (e) => {
+        const trigger = e.target.closest('button, a, [role="button"]');
+        if (!trigger) return;
+        const label = ((trigger.id || '') + ' ' + (trigger.className || '') + ' ' + (trigger.textContent || '')).toLowerCase();
+        if (label.includes('promo') && !label.includes('close')) {
+          ensurePromoVisible();
+        }
+      }, true);
+    })();
+</script>
+<script>
+    (function () {
+      const META = {
+        brand: 'AZIE AVC',
+        org: 'AZIE AUDIO-VISUAL, INTERACTIVE LEARNING AND RESEARCH CENTRE PLC',
+        seal: 'OFFICIAL VERIFIED SEAL',
+        badge: 'VERIFIED • FNV-1A',
+        founder: 'Azanaw Eskeziaw Alemneh',
+        role: 'Founder, Owner & General Director'
+      };
+
+      function normalizeSingleStamp() {
+        const hosts = Array.from(document.querySelectorAll('#promoFallbackScreen, #promoScreen, [data-promo-screen], .promo-screen'));
+        const primary = hosts[0] || document.getElementById('avStageCard') || document.querySelector('main');
+        if (!primary) return;
+
+        // Collapse extra duplicate promo/stamp blocks into one
+        hosts.slice(1).forEach((extra) => extra.remove());
+        primary.querySelectorAll('[data-az-seal-meta]').forEach((el, i) => { if (i > 0) el.remove(); });
+
+        let wrap = document.getElementById('azieSingleStamp');
+        if (!wrap) {
+          wrap = document.createElement('figure');
+          wrap.id = 'azieSingleStamp';
+          wrap.setAttribute('data-az-seal-meta', '1');
+          wrap.style.cssText = 'margin:12px 0;padding:12px;border-radius:10px;background:#070b10;color:#e2e8f0;';
+          wrap.innerHTML =
+            '<img src="./stamp.png" alt="AZIE AVC Official Stamp and Theater Seal" style="display:block;width:100%;max-width:760px;height:auto;border-radius:8px;" />' +
+            '<figcaption style="margin-top:8px;font-size:0.85rem;line-height:1.45;color:#cbd5e1;"></figcaption>';
+          primary.appendChild(wrap);
+        }
+
+        const img = wrap.querySelector('img');
+        if (img && img.getAttribute('src') !== './stamp.png') img.src = './stamp.png';
+
+        const cap = wrap.querySelector('figcaption');
+        if (cap) {
+          cap.innerHTML =
+            `<strong>${META.brand}</strong> — ${META.org} (${META.seal} • <code>${META.badge}</code>)<br>` +
+            `<span style="color:#94a3b8;">${META.founder} — ${META.role}</span>`;
+        }
+      }
+
+      document.addEventListener('click', () => setTimeout(normalizeSingleStamp, 60), true);
+      normalizeSingleStamp();
     })();
 </script>
 </body></html>`);
