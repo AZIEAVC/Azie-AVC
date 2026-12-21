@@ -6,6 +6,7 @@
   "code": "FNV-1A",
   "founder": "Azanaw Eskeziaw Alemneh",
   "role": "Founder, Owner & General Director",
+  "layout": "single-composite-oval-theater",
   "stampImage": "./stamp.png",
   "logoImage": "./logo.jpg"
 }
