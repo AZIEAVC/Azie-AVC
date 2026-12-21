@@ -934,6 +934,152 @@ setTimeout(wire,300);
   } catch (e) {}
 })();</script>
 <!--AZIE_CALL_CENTER_END-->
+<!--AZIE_AI_AV_A11Y_START-->
+<section id="azieAiAvA11yPanel" aria-label="AI Introduction, Live Audio-Visual Support, and Accessibility" style="margin-top:18px;padding:16px;border-radius:14px;border:2px solid #38bdf8;background:linear-gradient(180deg,rgba(15,23,42,0.92),rgba(2,6,23,0.95));color:#e2e8f0;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+    <div>
+      <strong style="font-family:'Caveat',cursive;font-size:1.75rem;color:#fde047;display:block;line-height:1.1;">AZIE AVC — AI Intro, Live AV &amp; Accessibility</strong>
+      <span style="font-size:0.88rem;color:#94a3b8;">Offline-first physics guide for Bahir Dar Special Boarding School</span>
+    </div>
+    <span id="avLiveBadge" role="status" aria-live="polite" style="padding:4px 10px;border-radius:999px;font-size:0.8rem;font-weight:700;background:#064e3b;color:#a7f3d0;border:1px solid #10b981;">AV READY</span>
+  </div>
+
+  <div id="avLiveCaption" role="region" aria-label="Live captions and AI guidance" aria-live="polite" style="padding:10px 12px;border-radius:10px;background:#0b1320;border:1px solid #334155;font-size:1rem;line-height:1.5;min-height:54px;margin-bottom:12px;">
+    Welcome to AZIE AVC. Explore inclined-plane acceleration a = g(sin θ − μ_k cos θ), sketch on the Freehand Chalk / Marker Pad, and use AI narration, live captions, or accessibility controls below.
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+    <button id="aiIntroBtn" type="button" style="padding:7px 12px;border-radius:8px;border:1px solid #fde047;background:#422006;color:#fef08a;font-weight:700;cursor:pointer;">AI Intro</button>
+    <button id="aiCoachBtn" type="button" style="padding:7px 12px;border-radius:8px;border:1px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;font-weight:700;cursor:pointer;">AI Physics Tip</button>
+    <button id="avToggleBtn" type="button" style="padding:7px 12px;border-radius:8px;border:1px solid #34d399;background:#064e3b;color:#d1fae5;font-weight:700;cursor:pointer;">Start Live AV</button>
+    <button id="avStopBtn" type="button" style="padding:7px 12px;border-radius:8px;border:1px solid #fb7185;background:#450a0a;color:#fecaca;font-weight:700;cursor:pointer;">Stop Audio</button>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin-bottom:12px;">
+    <label style="display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px;background:#0f172a;border:1px solid #334155;font-size:0.9rem;cursor:pointer;">
+      <input id="a11yContrastChk" type="checkbox"> High Contrast
+    </label>
+    <label style="display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px;background:#0f172a;border:1px solid #334155;font-size:0.9rem;cursor:pointer;">
+      <input id="a11yCaptionsChk" type="checkbox" checked> Live Captions
+    </label>
+    <label style="display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px;background:#0f172a;border:1px solid #334155;font-size:0.9rem;cursor:pointer;">
+      <input id="a11yMotionChk" type="checkbox"> Reduce Motion
+    </label>
+    <label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:#0f172a;border:1px solid #334155;font-size:0.9rem;">
+      <span>Text Size</span>
+      <input id="a11yFontRange" type="range" min="90" max="135" value="100" step="5" style="width:76px;">
+      <span id="a11yFontVal">100%</span>
+    </label>
+  </div>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <input id="aiAskInput" type="text" placeholder="Ask offline AI tutor (e.g., friction, angle, eraser, undo)..." aria-label="Ask offline AI tutor" style="flex:1;min-width:210px;padding:8px 11px;border-radius:8px;border:1px solid #475569;background:#020617;color:#f8fafc;">
+    <button id="aiAskBtn" type="button" style="padding:8px 14px;border-radius:8px;border:1px solid #a78bfa;background:#3b0764;color:#f3e8ff;font-weight:700;cursor:pointer;">Ask AI</button>
+  </div>
+</section>
+<style id="azieA11yStyle">
+  .azie-high-contrast #azieAiAvA11yPanel,
+  .azie-high-contrast #hwDrawPadWrap { background:#000000 !important; border-color:#fde047 !important; color:#ffffff !important; }
+  .azie-high-contrast #avLiveCaption,
+  .azie-high-contrast #aiAskInput { background:#000000 !important; color:#fde047 !important; border-color:#fde047 !important; }
+  .azie-reduce-motion *, .azie-reduce-motion *::before, .azie-reduce-motion *::after { transition:none !important; animation:none !important; }
+</style>
+<script>(function(){
+  var panel=document.getElementById('azieAiAvA11yPanel'); if(!panel||panel.dataset.ready)return; panel.dataset.ready='1';
+  var badge=document.getElementById('avLiveBadge'), caption=document.getElementById('avLiveCaption'),
+      introBtn=document.getElementById('aiIntroBtn'), coachBtn=document.getElementById('aiCoachBtn'),
+      avBtn=document.getElementById('avToggleBtn'), stopBtn=document.getElementById('avStopBtn'),
+      askInput=document.getElementById('aiAskInput'), askBtn=document.getElementById('aiAskBtn'),
+      contrastChk=document.getElementById('a11yContrastChk'), captionsChk=document.getElementById('a11yCaptionsChk'),
+      motionChk=document.getElementById('a11yMotionChk'), fontRange=document.getElementById('a11yFontRange'),
+      fontVal=document.getElementById('a11yFontVal');
+
+  var audioCtx=null, osc=null, gain=null, avActive=false, tipIdx=0;
+  var tips=[
+    'Inclined plane check: when sin θ equals μ_k cos θ, net acceleration drops to zero and sliding becomes uniform.',
+    'Free-body habit: draw normal force perpendicular to the surface before writing μ_k cos θ.',
+    'Board workflow: use Undo (up to 25 steps) to recover a stroke, or Save PNG to archive your diagram.'
+  ];
+
+  function speak(text, allowTone){
+    caption.textContent=text;
+    caption.style.display=captionsChk.checked?'block':'none';
+    try{
+      if('speechSynthesis' in window){
+        window.speechSynthesis.cancel();
+        var u=new SpeechSynthesisUtterance(text);
+        u.rate=0.96; u.pitch=1.0;
+        window.speechSynthesis.speak(u);
+      }
+    }catch(_){}
+    if(allowTone && avActive){
+      try{
+        audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+        if(audioCtx.state==='suspended') audioCtx.resume();
+        var g=audioCtx.createGain(); g.gain.value=0.025;
+        var o=audioCtx.createOscillator(); o.type='sine'; o.frequency.value=528;
+        o.connect(g); g.connect(audioCtx.destination); o.start();
+        setTimeout(function(){try{o.stop();o.disconnect();}catch(_){}},180);
+      }catch(_){}
+    }
+  }
+
+  function answerQuestion(q){
+    var s=(q||'').toLowerCase();
+    if(s.indexOf('frict')>=0||s.indexOf('mu')>=0) return 'Kinetic friction opposes sliding and scales with normal force N = mg cos θ, giving the −μ_k cos θ term.';
+    if(s.indexOf('angle')>=0||s.indexOf('theta')>=0||s.indexOf('sin')>=0) return 'Increasing θ raises g sin θ and lowers g cos θ, accelerating the block down the incline.';
+    if(s.indexOf('undo')>=0||s.indexOf('eras')>=0||s.indexOf('clear')>=0) return 'The drawing pad stores up to 25 snapshots for Undo and uses direct clearRect erasing.';
+    return 'AZIE AVC runs offline: adjust sliders for the acceleration graph, use AI Intro for a guided walkthrough, and toggle High Contrast or Text Size for readability.';
+  }
+
+  function applyPrefs(){
+    document.documentElement.classList.toggle('azie-high-contrast', contrastChk.checked);
+    document.documentElement.classList.toggle('azie-reduce-motion', motionChk.checked);
+    var pct=Number(fontRange.value)||100;
+    document.documentElement.style.fontSize=pct+'%';
+    fontVal.textContent=pct+'%';
+    caption.style.display=captionsChk.checked?'block':'none';
+    try{
+      localStorage.setItem('azie_a11y_prefs',JSON.stringify({
+        contrast:contrastChk.checked,captions:captionsChk.checked,motion:motionChk.checked,font:pct
+      }));
+    }catch(_){}
+  }
+
+  try{
+    var saved=JSON.parse(localStorage.getItem('azie_a11y_prefs')||'{}');
+    if(saved.contrast) contrastChk.checked=true;
+    if(saved.captions===false) captionsChk.checked=false;
+    if(saved.motion) motionChk.checked=true;
+    if(saved.font){fontRange.value=saved.font;}
+  }catch(_){}
+  applyPrefs();
+
+  introBtn.addEventListener('click',function(){
+    speak('Welcome to AZIE AVC at Bahir Dar Special Boarding School. This offline workspace combines an interactive inclined-plane graph, a freehand chalk pad with Undo and PNG export, and accessibility controls.', true);
+  });
+  coachBtn.addEventListener('click',function(){
+    var msg=tips[tipIdx%tips.length]; tipIdx++;
+    speak(msg, true);
+  });
+  avBtn.addEventListener('click',function(){
+    avActive=!avActive;
+    avBtn.textContent=avActive?'Live AV: ON':'Start Live AV';
+    badge.textContent=avActive?'AV LIVE':'AV READY';
+    badge.style.background=avActive?'#0c4a6e':'#064e3b';
+    badge.style.color=avActive?'#bae6fd':'#a7f3d0';
+    speak(avActive?'Live audio-visual cue channel active. Captions and gentle audio cues are synchronized.':'Live audio-visual cue channel paused.', avActive);
+  });
+  stopBtn.addEventListener('click',function(){
+    avActive=false; avBtn.textContent='Start Live AV'; badge.textContent='AV READY';
+    try{if('speechSynthesis' in window) window.speechSynthesis.cancel();}catch(_){}
+    caption.textContent='Audio playback stopped.';
+  });
+  askBtn.addEventListener('click',function(){speak(answerQuestion(askInput.value), true);});
+  askInput.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();speak(answerQuestion(askInput.value), true);}});
+  [contrastChk,captionsChk,motionChk,fontRange].forEach(function(el){el.addEventListener('change',applyPrefs);el.addEventListener('input',applyPrefs);});
+})();</script>
+<!--AZIE_AI_AV_A11Y_END-->
 </body></html>`);
         w.document.close();
         w.focus();
