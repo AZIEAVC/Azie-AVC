@@ -467,6 +467,41 @@ setTimeout(wire,300);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
 })();</script>
 <!--AZIE_HUB_SOUND_END-->
+<!--AZIE_CALL_CENTER_START-->
+<section id="avCallCenter" style="margin:16px;padding:14px;border-radius:12px;border:1px solid #5ce1ff;background:#071320;color:#e2e8f0;font-family:system-ui,sans-serif;">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <svg id="azieCallLogo" width="48" height="48" viewBox="0 0 96 96" role="img" aria-label="AZIE AVC Camera A Logo">
+        <defs><linearGradient id="azGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#5ce1ff"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs>
+        <rect x="8" y="22" width="60" height="52" rx="12" fill="#0b1d30" stroke="url(#azGrad)" stroke-width="4"/>
+        <polygon points="70,36 90,25 90,71 70,60" fill="#0b1d30" stroke="url(#azGrad)" stroke-width="4" stroke-linejoin="round"/>
+        <circle cx="38" cy="48" r="18" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <path d="M38 29 L24 65 M38 29 L52 65 M29 53 L47 53" stroke="#f8fafc" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="58" cy="31" r="4" fill="#ef4444"/>
+      </svg>
+      <div>
+        <strong style="color:#5ce1ff;font-size:1.05rem;display:block;">AZIE AVC • Independent Group Call Center</strong>
+        <span id="ccStatus" style="font-size:0.84rem;color:#94a3b8;">SFU Ready • Simulcast + 48kHz Opus</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <select id="ccRes" style="padding:6px;border-radius:6px;background:#0b1726;color:#e2e8f0;border:1px solid #334155;"><option value="1920x1080">1080p HD</option><option value="1280x720" selected>720p HD</option><option value="640x360">360p</option></select>
+      <select id="ccAudio" style="padding:6px;border-radius:6px;background:#0b1726;color:#e2e8f0;border:1px solid #334155;"><option value="hq" selected>48kHz Stereo</option><option value="voice">48kHz Voice AEC/NS</option></select>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+    <input id="ccRoom" type="text" value="bahirdar-hall-01" style="flex:1;min-width:160px;padding:8px;border-radius:8px;border:1px solid #334155;background:#0b1726;color:#e2e8f0;"/>
+    <input id="ccSfuUrl" type="text" placeholder="wss://sfu.example (optional)" style="flex:1.4;min-width:200px;padding:8px;border-radius:8px;border:1px solid #334155;background:#0b1726;color:#e2e8f0;"/>
+    <button id="ccPreviewBtn" type="button">Start Camera &amp; Mic</button>
+    <button id="ccStopBtn" type="button">Stop</button>
+  </div>
+  <div style="margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
+    <video id="ccLocalVideo" autoplay playsinline muted style="width:100%;max-height:240px;background:#020617;border-radius:8px;border:1px solid #1e293b;"></video>
+    <div id="ccRoster" style="padding:10px;border-radius:8px;background:#0b1726;border:1px solid #1e293b;font-size:0.86rem;"><strong>Room Capacity &amp; Routing</strong><p style="margin:6px 0 0;color:#94a3b8;">Use an SFU relay for 50–1,000+ participants; preview verifies local capture.</p></div>
+  </div>
+</section>
+<script>(function(){function w(){var v=document.getElementById('ccLocalVideo'),st=document.getElementById('ccStatus'),res=document.getElementById('ccRes'),aud=document.getElementById('ccAudio'),room=document.getElementById('ccRoom'),sfu=document.getElementById('ccSfuUrl'),start=document.getElementById('ccPreviewBtn'),stop=document.getElementById('ccStopBtn');if(!start||start.dataset.ccReady)return;start.dataset.ccReady='1';var s=null;start.onclick=async function(){try{var d=(res&&res.value||'1280x720').split('x'),vo=aud&&aud.value==='voice';s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:+d[0]},height:{ideal:+d[1]},facingMode:'user'},audio:{sampleRate:48000,echoCancellation:vo,noiseSuppression:vo,autoGainControl:vo}});if(v)v.srcObject=s;if(st)st.textContent='Room '+(room?room.value:'default')+' • '+res.value+' • '+((sfu&&sfu.value.trim())||'local-preview');}catch(e){if(st)st.textContent='Media error: '+(e.message||'denied');}};if(stop)stop.onclick=function(){if(s){s.getTracks().forEach(function(t){t.stop();});s=null;}if(v)v.srcObject=null;if(st)st.textContent='Stopped';};}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',w);else w();})();</script>
+<!--AZIE_CALL_CENTER_END-->
 </body></html>`);
         w.document.close();
         w.focus();
