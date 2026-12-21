@@ -467,6 +467,19 @@ setTimeout(wire,300);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
 })();</script>
 <!--AZIE_HUB_SOUND_END-->
+</body></html>`);
+        w.document.close();
+        w.focus();
+      }
+
+      const saved = localStorage.getItem(LANG_KEY) || 'en';
+      sel.value = saved;
+      applyLang(saved);
+
+      sel.addEventListener('change', () => applyLang(sel.value));
+      pdfBtn && pdfBtn.addEventListener('click', printLabSheet);
+    })();
+</script>
 <!--AZIE_CALL_CENTER_START-->
 <section id="avCallCenter" style="margin:16px;padding:14px;border-radius:12px;border:1px solid #5ce1ff;background:#071320;color:#e2e8f0;font-family:system-ui,sans-serif;">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
@@ -502,18 +515,5 @@ setTimeout(wire,300);
 </section>
 <script>(function(){function w(){var v=document.getElementById('ccLocalVideo'),st=document.getElementById('ccStatus'),res=document.getElementById('ccRes'),aud=document.getElementById('ccAudio'),room=document.getElementById('ccRoom'),sfu=document.getElementById('ccSfuUrl'),start=document.getElementById('ccPreviewBtn'),stop=document.getElementById('ccStopBtn');if(!start||start.dataset.ccReady)return;start.dataset.ccReady='1';var s=null;start.onclick=async function(){try{var d=(res&&res.value||'1280x720').split('x'),vo=aud&&aud.value==='voice';s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:+d[0]},height:{ideal:+d[1]},facingMode:'user'},audio:{sampleRate:48000,echoCancellation:vo,noiseSuppression:vo,autoGainControl:vo}});if(v)v.srcObject=s;if(st)st.textContent='Room '+(room?room.value:'default')+' • '+res.value+' • '+((sfu&&sfu.value.trim())||'local-preview');}catch(e){if(st)st.textContent='Media error: '+(e.message||'denied');}};if(stop)stop.onclick=function(){if(s){s.getTracks().forEach(function(t){t.stop();});s=null;}if(v)v.srcObject=null;if(st)st.textContent='Stopped';};}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',w);else w();})();</script>
 <!--AZIE_CALL_CENTER_END-->
-</body></html>`);
-        w.document.close();
-        w.focus();
-      }
-
-      const saved = localStorage.getItem(LANG_KEY) || 'en';
-      sel.value = saved;
-      applyLang(saved);
-
-      sel.addEventListener('change', () => applyLang(sel.value));
-      pdfBtn && pdfBtn.addEventListener('click', printLabSheet);
-    })();
-</script>
 </body>
 </html>
