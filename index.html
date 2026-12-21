@@ -324,6 +324,141 @@ setTimeout(wire,300);
   });
   syncScreens(hub.placeholder);
 })();</script>
+<section id="avStudioSuite" style="margin:16px;padding:16px;border-radius:12px;border:1px solid #38bdf8;background:#0b1726;color:#e2e8f0;font-family:system-ui,sans-serif;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+    <h2 style="margin:0;font-size:1.15rem;color:#5ce1ff;">AZIE AVC AV Suite, Copy-Paste Hub &amp; Sound</h2>
+    <span id="avSoundStatus" style="font-size:0.85rem;color:#94a3b8;">Ready</span>
+  </div>
+  <ol style="margin:8px 0 10px;padding-left:20px;font-size:0.9rem;color:#cbd5e1;">
+    <li>Paste a physics problem, script, or note below.</li>
+    <li>Tap <strong>Load into Creator</strong> to run the simulation.</li>
+    <li>Use <strong>Fullscreen</strong>, <strong>Mirror Creator</strong>, or <strong>Sound</strong> controls.</li>
+  </ol>
+  <textarea id="avCopyPasteHub" rows="3" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #334155;background:#07111a;color:#e2e8f0;" placeholder="Paste instructions or physics problems here..."></textarea>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+    <button id="avPasteBtn" type="button">Paste</button>
+    <button id="avCopyBtn" type="button">Copy</button>
+    <button id="avToCreatorBtn" type="button">Load into Creator</button>
+    <button id="avSpeakBtn" type="button">Speak Notes</button>
+    <button id="avStopAudioBtn" type="button">Stop Audio</button>
+  </div>
+  <div style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;">
+    <div style="padding:10px;border-radius:8px;background:#07111a;border:1px solid #1e293b;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong style="color:#5ce1ff;">Screen 1: AV Stage</strong><button id="avFocusStageBtn" type="button">Fullscreen</button></div>
+      <div id="avStageScreen" style="min-height:90px;padding:8px;border-radius:6px;background:#0f172a;white-space:pre-wrap;">Waiting for content...</div>
+    </div>
+    <div style="padding:10px;border-radius:8px;background:#07111a;border:1px solid #1e293b;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong style="color:#5ce1ff;">Screen 2: Monitor</strong><button id="avSyncSimBtn" type="button">Mirror Creator</button></div>
+      <div id="avMonitorScreen" style="min-height:90px;padding:8px;border-radius:6px;background:#0f172a;white-space:pre-wrap;">AZIE AVC Monitor</div>
+    </div>
+  </div>
+  <div style="margin-top:12px;padding:10px;border-radius:8px;background:#07111a;border:1px solid #1e293b;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+    <strong style="color:#5ce1ff;">Sound:</strong>
+    <label>Vol <input id="avVolSlider" type="range" min="0" max="1" step="0.05" value="0.8" /></label>
+    <button id="avChimeBtn" type="button">Test Chime</button>
+    <button id="avMuteBtn" type="button">Mute</button>
+    <input id="avAudioFile" type="file" accept="audio/*" />
+    <audio id="avAudioPlayer" controls style="max-width:220px;height:30px;"></audio>
+  </div>
+</section>
+<script>(function(){
+  function init(){
+    const hub=document.getElementById('avCopyPasteHub'),stage=document.getElementById('avStageScreen'),mon=document.getElementById('avMonitorScreen'),vol=document.getElementById('avVolSlider'),player=document.getElementById('avAudioPlayer'),st=document.getElementById('avSoundStatus');
+    if(!hub||hub.dataset.avReady)return;hub.dataset.avReady='1';
+    let ctx=null,muted=false;
+    const sync=(t)=>{const v=(t||'').trim()||'AZIE AVC Ready';if(stage)stage.textContent=v;if(mon)mon.textContent='MONITOR\n'+v.slice(0,200);};
+    hub.addEventListener('input',()=>sync(hub.value));
+    document.getElementById('avPasteBtn')?.addEventListener('click',async()=>{try{const t=await navigator.clipboard.readText();hub.value=t;sync(t);}catch{hub.focus();if(st)st.textContent='Long-press to paste';}});
+    document.getElementById('avCopyBtn')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(hub.value||'');if(st)st.textContent='Copied';}catch{if(st)st.textContent='Copy manually';}});
+    document.getElementById('avToCreatorBtn')?.addEventListener('click',()=>{const inp=document.getElementById('scInputText');if(inp){inp.value=hub.value;inp.dispatchEvent(new Event('input',{bubbles:true}));}document.getElementById('scGenerateBtn')?.click();sync(hub.value);});
+    document.getElementById('avSyncSimBtn')?.addEventListener('click',()=>sync(document.getElementById('scInputText')?.value||hub.value));
+    document.getElementById('avFocusStageBtn')?.addEventListener('click',()=>stage?.requestFullscreen?.().catch(()=>{}));
+    document.getElementById('avSpeakBtn')?.addEventListener('click',()=>{if(!('speechSynthesis' in window)){if(st)st.textContent='No TTS';return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(hub.value||'AZIE AVC ready');u.volume=muted?0:parseFloat(vol?.value||'0.8');speechSynthesis.speak(u);if(st)st.textContent='Speaking';});
+    document.getElementById('avStopAudioBtn')?.addEventListener('click',()=>{speechSynthesis?.cancel?.();player?.pause?.();if(st)st.textContent='Stopped';});
+    document.getElementById('avChimeBtn')?.addEventListener('click',()=>{try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=528;g.gain.value=muted?0:parseFloat(vol?.value||'0.8')*0.2;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.25);if(st)st.textContent=muted?'Muted':'Chime OK';}catch{if(st)st.textContent='Tap again for audio';}});
+    document.getElementById('avMuteBtn')?.addEventListener('click',()=>{muted=!muted;if(player)player.muted=muted;if(st)st.textContent=muted?'Muted':'Ready';});
+    vol?.addEventListener('input',()=>{if(player)player.volume=parseFloat(vol.value);});
+    document.getElementById('avAudioFile')?.addEventListener('change',(e)=>{const f=e.target.files?.[0];if(f&&player){player.src=URL.createObjectURL(f);player.play().catch(()=>{});}});
+    sync(hub.placeholder);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();</script>
+<!--AZIE_HUB_SOUND_START-->
+<section id="avHubSound" style="margin:16px;padding:14px;border-radius:12px;border:1px solid #38bdf8;background:#0b1726;color:#e2e8f0;font-family:system-ui,sans-serif;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+    <strong style="color:#5ce1ff;font-size:1rem;">AZIE AVC • Copy-Paste Hub &amp; Sound Controls</strong>
+    <span id="hsStatus" style="font-size:0.85rem;color:#94a3b8;">Ready</span>
+  </div>
+  <textarea id="hsBox" rows="3" style="width:100%;box-sizing:border-box;margin-top:8px;padding:10px;border-radius:8px;border:1px solid #334155;background:#07111a;color:#e2e8f0;" placeholder="Paste instructions, lesson notes, or physics problems here..."></textarea>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+    <button id="hsPasteBtn" type="button">Paste</button>
+    <button id="hsCopyBtn" type="button">Copy</button>
+    <button id="hsSpeakBtn" type="button">Speak Notes</button>
+    <button id="hsStopBtn" type="button">Stop Audio</button>
+  </div>
+  <div style="margin-top:10px;padding:10px;border-radius:8px;background:#07111a;border:1px solid #1e293b;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+    <label style="font-size:0.88rem;">Vol <input id="hsVol" type="range" min="0" max="1" step="0.05" value="0.8" /></label>
+    <button id="hsChimeBtn" type="button">Test Chime</button>
+    <button id="hsMuteBtn" type="button">Mute</button>
+    <input id="hsFile" type="file" accept="audio/*" />
+    <audio id="hsPlayer" controls style="max-width:220px;height:30px;"></audio>
+  </div>
+</section>
+<script>(function(){
+  function wire(){
+    var box=document.getElementById('hsBox'),st=document.getElementById('hsStatus'),vol=document.getElementById('hsVol'),pl=document.getElementById('hsPlayer');
+    if(!box||box.dataset.hsReady)return;box.dataset.hsReady='1';
+    var ctx=null,muted=false;
+    function set(m){if(st)st.textContent=m;}
+    function on(id,fn){var el=document.getElementById(id);if(el)el.onclick=fn;}
+    on('hsPasteBtn',function(){
+      if(navigator.clipboard&&navigator.clipboard.readText){
+        navigator.clipboard.readText().then(function(t){box.value=t;set('Pasted');}).catch(function(){box.focus();set('Long-press box to paste');});
+      }else{box.focus();set('Long-press box to paste');}
+    });
+    on('hsCopyBtn',function(){
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(box.value||'').then(function(){set('Copied');}).catch(function(){set('Select text to copy');});
+      }else{box.select();set('Copy manually');}
+    });
+    on('hsSpeakBtn',function(){
+      if(!('speechSynthesis' in window)){set('TTS unavailable');return;}
+      speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(box.value||'AZIE AVC ready');
+      u.volume=muted?0:parseFloat(vol.value||'0.8');
+      speechSynthesis.speak(u);set('Speaking');
+    });
+    on('hsStopBtn',function(){
+      if(window.speechSynthesis)speechSynthesis.cancel();
+      if(pl)pl.pause();
+      set('Stopped');
+    });
+    on('hsChimeBtn',function(){
+      try{
+        ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
+        var o=ctx.createOscillator(),g=ctx.createGain();
+        o.frequency.value=528;
+        g.gain.value=muted?0:parseFloat(vol.value||'0.8')*0.2;
+        o.connect(g);g.connect(ctx.destination);
+        o.start();o.stop(ctx.currentTime+0.25);
+        set(muted?'Muted':'Chime OK');
+      }catch(e){set('Tap again for audio');}
+    });
+    on('hsMuteBtn',function(){
+      muted=!muted;
+      if(pl)pl.muted=muted;
+      set(muted?'Muted':'Ready');
+    });
+    if(vol)vol.oninput=function(){if(pl)pl.volume=parseFloat(vol.value);};
+    var f=document.getElementById('hsFile');
+    if(f)f.onchange=function(e){
+      var file=e.target.files&&e.target.files[0];
+      if(file&&pl){pl.src=URL.createObjectURL(file);pl.play().catch(function(){});set('Playing file');}
+    };
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
+})();</script>
+<!--AZIE_HUB_SOUND_END-->
 </body></html>`);
         w.document.close();
         w.focus();
