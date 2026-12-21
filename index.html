@@ -513,6 +513,42 @@ setTimeout(wire,300);
   </div>
 </section>
 <script>(function(){function initSim(){var c=document.getElementById('simCanvas'),ang=document.getElementById('simAngle'),mu=document.getElementById('simMu'),mass=document.getElementById('simMass'),play=document.getElementById('simPlayBtn'),reset=document.getElementById('simResetBtn'),speak=document.getElementById('simSpeakBtn'),st=document.getElementById('simStatus'),ro=document.getElementById('simReadout'),note=document.getElementById('simOralNote');if(!c||c.dataset.simReady)return;c.dataset.simReady='1';var ctx=c.getContext('2d'),g=9.81,t=0,running=false,last=0;function metrics(){var th=+ang.value*Math.PI/180,m=+mu.value,a=g*(Math.sin(th)-m*Math.cos(th));if(a<0)a=0;return{th:th,m:m,a:a};}function syncLabels(){document.getElementById('simAngleVal').textContent=ang.value+'°';document.getElementById('simMuVal').textContent=(+mu.value).toFixed(2);document.getElementById('simMassVal').textContent=(+mass.value).toFixed(1)+' kg';var k=metrics();var sliding=k.a>0.01;if(ro)ro.textContent=(sliding?'a = '+k.a.toFixed(2)+' m/s² • Sliding':'a = 0.00 m/s² • Locked by friction');if(st)st.textContent=sliding?'Active slide • mass '+mass.value+' kg cancels':'Static threshold • increase angle or lower μ';}function draw(){var k=metrics(),s=Math.min(1,0.5*k.a*t*t/4.5);ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle='#38bdf8';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(40,195);ctx.lineTo(470,195);ctx.lineTo(470,195-Math.min(150,Math.tan(k.th)*260));ctx.closePath();ctx.stroke();var bx=70+s*350,by=195-Math.tan(k.th)*Math.min(150,Math.tan(k.th)*260)*(1-s)-18;ctx.save();ctx.translate(bx,by);ctx.rotate(-Math.min(0.65,k.th));ctx.fillStyle='#5ce1ff';ctx.fillRect(-16,-16,32,24);ctx.restore();}function step(ts){if(!last)last=ts;var dt=(ts-last)/1000;last=ts;if(running){t+=dt;var k=metrics();if(k.a<=0.01||0.5*k.a*t*t>=4.5)running=false;}syncLabels();draw();requestAnimationFrame(step);}if(play)play.onclick=function(){running=!running;last=0;};if(reset)reset.onclick=function(){running=false;t=0;syncLabels();draw();};if(speak)speak.onclick=function(){if('speechSynthesis' in window&&note){window.speechSynthesis.cancel();window.speechSynthesis.speak(new SpeechSynthesisUtterance(note.textContent));}};[ang,mu,mass].forEach(function(el){if(el)el.oninput=function(){t=0;syncLabels();draw();};});syncLabels();draw();requestAnimationFrame(step);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initSim);else initSim();})();</script>
+<!--AZIE_SIM_QUIZ_START-->
+<div id="simQuiz" style="margin-top:12px;padding:12px;border-radius:8px;background:#0b1726;border:1px solid #1e293b;font-size:0.86rem;">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+    <strong style="color:#5ce1ff;">Practice Check (Sections 4 &amp; 5 — 3 MCQs)</strong>
+    <span id="simQuizScore" style="color:#94a3b8;">Score: 0 / 3</span>
+  </div>
+  <div style="margin-top:10px;display:grid;gap:10px;">
+    <div data-q="0">
+      <div><strong>1.</strong> On a frictionless incline, why does mass <em>m</em> cancel out of <em>a = g sin(&theta;)</em>?</div>
+      <label style="display:block;margin-top:4px;"><input type="radio" name="sq0" value="a"> Gravity parallel to the ramp is proportional to <em>m</em>, matching <em>ma</em></label>
+      <label style="display:block;"><input type="radio" name="sq0" value="b"> Normal force equals zero on an incline</label>
+      <label style="display:block;"><input type="radio" name="sq0" value="c"> Gravitational acceleration <em>g</em> becomes zero</label>
+      <div class="sq-fb" style="margin-top:3px;font-size:0.8rem;color:#94a3b8;"></div>
+    </div>
+    <div data-q="1">
+      <div><strong>2.</strong> Which equation gives acceleration down a rough incline with kinetic friction &mu;<sub>k</sub>?</div>
+      <label style="display:block;margin-top:4px;"><input type="radio" name="sq1" value="a"> <em>a = g(cos(&theta;) - &mu;<sub>k</sub> sin(&theta;))</em></label>
+      <label style="display:block;"><input type="radio" name="sq1" value="b"> <em>a = g(sin(&theta;) - &mu;<sub>k</sub> cos(&theta;))</em></label>
+      <label style="display:block;"><input type="radio" name="sq1" value="c"> <em>a = &mu;<sub>k</sub> g sin(&theta;)</em></label>
+      <div class="sq-fb" style="margin-top:3px;font-size:0.8rem;color:#94a3b8;"></div>
+    </div>
+    <div data-q="2">
+      <div><strong>3.</strong> When is a block locked at rest on the incline (<em>a = 0</em>)?</div>
+      <label style="display:block;margin-top:4px;"><input type="radio" name="sq2" value="a"> Whenever the block is heavier than 10 kg</label>
+      <label style="display:block;"><input type="radio" name="sq2" value="b"> When static friction can hold it (tan(&theta;) &le; &mu;<sub>s</sub>)</label>
+      <label style="display:block;"><input type="radio" name="sq2" value="c"> Only when &theta; = 90&deg;</label>
+      <div class="sq-fb" style="margin-top:3px;font-size:0.8rem;color:#94a3b8;"></div>
+    </div>
+  </div>
+  <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+    <button id="simQuizCheckBtn" type="button">Check Answers</button>
+    <button id="simQuizClearBtn" type="button">Clear</button>
+  </div>
+</div>
+<script>(function(){function w(){var box=document.getElementById('simQuiz'),btn=document.getElementById('simQuizCheckBtn'),clr=document.getElementById('simQuizClearBtn'),sc=document.getElementById('simQuizScore');if(!box||box.dataset.qReady)return;box.dataset.qReady='1';var ans=['a','b','b'],exp=['Correct: mg sin(θ) = ma divides out m.','Correct: Net parallel force is mg(sin θ - μ_k cos θ).','Correct: Static friction prevents sliding when tan(θ) ≤ μ_s.'];if(btn)btn.onclick=function(){var ok=0;ans.forEach(function(right,i){var sel=box.querySelector('input[name="sq'+i+'"]:checked');var fb=box.querySelectorAll('.sq-fb')[i];if(sel&&sel.value===right){ok++;if(fb){fb.textContent=exp[i];fb.style.color='#34d399';}}else if(fb){fb.textContent='Review: '+exp[i].replace(/^Correct:\s*/,'');fb.style.color='#fbbf24';}});if(sc)sc.textContent='Score: '+ok+' / 3';};if(clr)clr.onclick=function(){box.querySelectorAll('input[type="radio"]').forEach(function(r){r.checked=false;});box.querySelectorAll('.sq-fb').forEach(function(f){f.textContent='';f.style.color='#94a3b8';});if(sc)sc.textContent='Score: 0 / 3';};}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',w);else w();})();</script>
+<!--AZIE_SIM_QUIZ_END-->
 <!--AZIE_SIM_CENTER_END-->
 <!--AZIE_CALL_CENTER_START-->
 <section id="avCallCenter" style="margin:16px;padding:14px;border-radius:12px;border:1px solid #5ce1ff;background:#071320;color:#e2e8f0;font-family:system-ui,sans-serif;">

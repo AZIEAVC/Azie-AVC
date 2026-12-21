@@ -1,4 +1,4 @@
-const CACHE_NAME = 'azie-avc-v1.4.20-sim-1797844423';
+const CACHE_NAME = 'azie-avc-v1.4.20-quiz-1797844472';
 const ASSETS = [
 './assets/founder.png',
   './assets/official_seal.jpg',
