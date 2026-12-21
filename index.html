@@ -653,9 +653,9 @@ setTimeout(wire,300);
     var topX = baseX, topY = baseY - rise;
     var endX = baseX + run, endY = baseY;
     var dx = endX - topX, dy = endY - topY;
-    var len = Math.hypot(dx, dy);
-    var tx = dx / len, ty = dy / len;        // unit tangent down-right
-    var nx = ty, ny = -tx;                  // unit normal pointing out/up-right from ramp
+    var len = Math.hypot(dx, dy) || 1;
+    var tx = dx / len, ty = dy / len;
+    var nx = ty, ny = -tx;
 
     // Ramp triangle
     ctx.fillStyle = 'rgba(56,189,248,0.10)';
@@ -668,6 +668,21 @@ setTimeout(wire,300);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+
+    // Angle arc and numeric label inside the triangle at the right-hand base corner
+    var slopeFromRight = Math.atan2(rise, run);
+    ctx.save();
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(endX, endY, 44, Math.PI - slopeFromRight, Math.PI);
+    ctx.stroke();
+    ctx.fillStyle = '#fde68a';
+    ctx.font = '700 12px system-ui,sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('θ = ' + k.deg + '°', endX - 50, endY - 8);
+    ctx.restore();
 
     // Block contact point on ramp surface
     var s = 0.16 + progress * 0.62;
@@ -688,27 +703,28 @@ setTimeout(wire,300);
     if (showVec) {
       var originX = cx + nx * (bh * 0.55);
       var originY = cy + ny * (bh * 0.55);
-
       var nLen = Math.min(62, Math.max(20, k.N * 0.45));
       var pLen = Math.min(72, Math.max(22, k.fp * 0.72));
       var fLen = Math.min(60, Math.max(14, k.fk * 0.72));
       var gLen = Math.min(74, Math.max(28, k.m * g * 0.65));
 
-      // Normal N (perpendicular out of ramp)
       arrow(originX, originY, originX + nx * nLen, originY + ny * nLen, '#38bdf8', 'N',
             originX + nx * (nLen + 18), originY + ny * (nLen + 18));
-      // Parallel pull mg sin(theta) (down-right)
       arrow(originX, originY, originX + tx * pLen, originY + ty * pLen, '#34d399', 'mg sinθ',
             originX + tx * (pLen + 34), originY + ty * (pLen + 26));
-      // Kinetic friction f_k (up-left)
       if (k.fk > 0.3) {
         arrow(originX, originY, originX - tx * fLen, originY - ty * fLen, '#fbbf24', 'f_k',
               originX - tx * (fLen + 22), originY - ty * (fLen + 18));
       }
-      // Gravity mg (straight down, offset slightly to avoid clashing with bottom text)
       arrow(originX, originY, originX, Math.min(c.height - 24, originY + gLen), '#f87171', 'mg',
             originX + 26, Math.min(c.height - 16, originY + gLen - 4));
     }
+  }
+
+  function stopLoop() {
+    running = false;
+    lastTs = 0;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
   }
 
   function loop(ts) {
@@ -718,7 +734,7 @@ setTimeout(wire,300);
     lastTs = ts;
     var k = metrics();
     if (!k.sliding) {
-      running = false;
+      stopLoop();
       syncUI();
       draw();
       return;
@@ -726,31 +742,40 @@ setTimeout(wire,300);
     progress += (0.14 + k.a * 0.045) * dt;
     if (progress >= 1) {
       progress = 1;
-      running = false;
+      stopLoop();
+      syncUI();
+      draw();
+      return;
     }
     syncUI();
     draw();
-    if (running) rafId = requestAnimationFrame(loop);
+    rafId = requestAnimationFrame(loop);
   }
 
   if (play) play.addEventListener('click', function() {
     var k = metrics();
-    if (!running && !k.sliding) {
+    if (running) {
+      stopLoop();
+      syncUI();
+      draw();
+      return;
+    }
+    if (!k.sliding) {
       if (st) st.textContent = 'Locked by friction • lower μ_k or raise θ to slide';
       syncUI();
+      draw();
       return;
     }
     if (progress >= 1) progress = 0;
-    running = !running;
+    running = true;
     lastTs = 0;
     syncUI();
-    if (running && !rafId) rafId = requestAnimationFrame(loop);
+    if (!rafId) rafId = requestAnimationFrame(loop);
   });
 
   if (reset) reset.addEventListener('click', function() {
-    running = false;
+    stopLoop();
     progress = 0;
-    lastTs = 0;
     syncUI();
     draw();
   });
@@ -769,14 +794,15 @@ setTimeout(wire,300);
     }
   });
 
+  function onParamChange() {
+    stopLoop();
+    progress = 0;
+    syncUI();
+    draw();
+  }
   [ang, mu, mass].forEach(function(el) {
-    el.addEventListener('input', function() {
-      running = false;
-      progress = 0;
-      lastTs = 0;
-      syncUI();
-      draw();
-    });
+    el.addEventListener('input', onParamChange);
+    el.addEventListener('change', onParamChange);
   });
 
   var quizBox = document.getElementById('simQuiz');
