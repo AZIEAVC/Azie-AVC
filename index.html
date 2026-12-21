@@ -562,7 +562,6 @@ setTimeout(wire,300);
     <button id="simQuizClearBtn" type="button">Clear</button>
   </div>
 </div>
-<script>(function(){function w(){var box=document.getElementById('simQuiz'),btn=document.getElementById('simQuizCheckBtn'),clr=document.getElementById('simQuizClearBtn'),sc=document.getElementById('simQuizScore');if(!box||box.dataset.qReady)return;box.dataset.qReady='1';var ans=['a','b','b'],exp=['Correct: mg sin(θ) = ma divides out m.','Correct: Net parallel force is mg(sin θ - μ_k cos θ).','Correct: Static friction prevents sliding when tan(θ) ≤ μ_s.'];if(btn)btn.onclick=function(){var ok=0;ans.forEach(function(right,i){var sel=box.querySelector('input[name="sq'+i+'"]:checked');var fb=box.querySelectorAll('.sq-fb')[i];if(sel&&sel.value===right){ok++;if(fb){fb.textContent=exp[i];fb.style.color='#34d399';}}else if(fb){fb.textContent='Review: '+exp[i].replace(/^Correct:\s*/,'');fb.style.color='#fbbf24';}});if(sc)sc.textContent='Score: '+ok+' / 3';};if(clr)clr.onclick=function(){box.querySelectorAll('input[type="radio"]').forEach(function(r){r.checked=false;});box.querySelectorAll('.sq-fb').forEach(function(f){f.textContent='';f.style.color='#94a3b8';});if(sc)sc.textContent='Score: 0 / 3';};}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',w);else w();})();</script>
 <!--AZIE_SIM_QUIZ_END-->
 </section>
 <script>(function(){
