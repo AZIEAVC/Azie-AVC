@@ -537,6 +537,18 @@
         <div id="diagDetails" style="padding:10px;border-radius:8px;background:#0f172a;color:#e2e8f0;font-family:monospace;font-size:0.84rem;line-height:1.55;"></div>
       </div>
 
+    
+      <div class="card" id="workspaceBackupCard">
+        <h2>Full Workspace Backup &amp; Restore</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <button class="primary" id="wsBackupBtn" type="button">Backup Workspace (.json)</button>
+          <label style="padding:7px 12px;border-radius:8px;border:1px solid #64748b;cursor:pointer;">
+            Restore Backup <input id="wsRestoreFile" type="file" accept=".json,.azie" style="display:none;" />
+          </label>
+          <span id="wsBackupStatus" class="status">Ready</span>
+        </div>
+      </div>
+
     </main>
 
   <script>
@@ -1718,6 +1730,87 @@ ${top.text}` : 'No snapshot saved yet.'
   </div>
 </section>
 
+<script>
+    (function () {
+      const WS_KEYS = [
+        'azie_avc_snapshots',
+        'azie_avc_slides_v1',
+        'azie_avc_stage_cue_v1',
+        'azie_avc_quiz_score_v1',
+        'azie_avc_lang_v1'
+      ];
+      const backupBtn = document.getElementById('wsBackupBtn');
+      const restoreInput = document.getElementById('wsRestoreFile');
+      const statusEl = document.getElementById('wsBackupStatus');
+      if (!backupBtn && !restoreInput) return;
+
+      function readWorkspace() {
+        const state = {};
+        WS_KEYS.forEach((k) => {
+          state[k] = localStorage.getItem(k);
+        });
+        return state;
+      }
+
+      if (backupBtn) {
+        backupBtn.addEventListener('click', () => {
+          const payload = {
+            format: 'azie-avc-workspace-backup',
+            version: '1.4.2',
+            exportedAt: new Date().toISOString(),
+            data: readWorkspace()
+          };
+          const stamp = new Date().toISOString().slice(0, 10);
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `azie-avc-backup-${stamp}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          if (statusEl) statusEl.textContent = `Exported azie-avc-backup-${stamp}.json`;
+        });
+      }
+
+      if (restoreInput) {
+        restoreInput.addEventListener('change', async () => {
+          const file = restoreInput.files && restoreInput.files[0];
+          if (!file) return;
+          try {
+            const parsed = JSON.parse(await file.text());
+            const bundle = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+            let restored = 0;
+            WS_KEYS.forEach((k) => {
+              if (Object.prototype.hasOwnProperty.call(bundle, k) && bundle[k] !== null && bundle[k] !== undefined) {
+                const val = typeof bundle[k] === 'string' ? bundle[k] : JSON.stringify(bundle[k]);
+                localStorage.setItem(k, val);
+                restored += 1;
+              }
+            });
+
+            const langSel = document.getElementById('avcLangSelect');
+            const savedLang = localStorage.getItem('azie_avc_lang_v1');
+            if (langSel && savedLang) {
+              langSel.value = savedLang;
+              langSel.dispatchEvent(new Event('change'));
+            }
+            const cueInput = document.getElementById('avCueInput');
+            if (cueInput) cueInput.value = localStorage.getItem('azie_avc_stage_cue_v1') || '';
+            document.getElementById('snapRefreshBtn')?.click();
+            document.getElementById('diagRefreshBtn')?.click();
+
+            if (statusEl) statusEl.textContent = `Restored ${restored} workspace keys from ${file.name}.`;
+          } catch (err) {
+            if (statusEl) statusEl.textContent = 'Restore failed: invalid JSON backup.';
+          } finally {
+            restoreInput.value = '';
+          }
+        });
+      }
+    })();
+</script>
 </body></html>`);
         w.document.close();
         w.focus();
