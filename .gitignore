@@ -1,35 +1,35 @@
+
+# Environment & Secrets
+# Flutter/Dart/Pub related
+# IntelliJ / Android Studio / VS Code
 # Miscellaneous
+**/doc/api/
+**/ios/Flutter/.last_build_id
 *.class
+*.iml
+*.ipr
+*.iws
+*.key
 *.log
+*.pem
 *.pyc
 *.swp
 .DS_Store
 .atom/
 .buildlog/
-.history
-.svn/
-migrate_working_dir/
-
-# IntelliJ / Android Studio / VS Code
-*.iml
-*.ipr
-*.iws
-.idea/
-.vscode/
-
-# Flutter/Dart/Pub related
-**/doc/api/
-**/ios/Flutter/.last_build_id
 .dart_tool/
+.env
+.env.*
 .flutter-plugins
 .flutter-plugins-dependencies
+.history
+.idea/
 .packages
 .pub-cache/
 .pub/
+.svn/
+.vscode/
 /build/
-
-# Environment & Secrets
-.env
-.env.*
-*.key
-*.pem
+index.html.bak
+migrate_working_dir/
+pp/
